@@ -12,14 +12,17 @@ INK = most(lambda c: sum(c) < 150, (37, 23, 18))
 BROWN = most(lambda c: c[0] > 95 and c[0] - c[2] > 45 and sum(c) < 470, (130, 80, 45))
 SHINE = most(lambda c: sum(c) > 600 and c[0] - c[2] > 18, (245, 227, 206))
 WHITE = most(lambda c: sum(c) > 720 and c[0] - c[2] <= 18, (255, 255, 255))
-PAL = [INK, BROWN, SHINE, WHITE]
+# A second, darker shade of the iris (a two-tone iris), when the drawing has one.
+DEEP = most(lambda c: c[0] > 60 and c[0] - c[2] >= 35 and sum(BROWN) - 75 <= sum(c) <= sum(BROWN) - 18, None)
+if DEEP and cols[DEEP] * 40 < sum(n for c, n in cols.items() if c == BROWN): DEEP = None
+PAL = [INK, BROWN, SHINE, WHITE] + ([DEEP] if DEEP else [])
 print('palette', PAL)
 for y in range(H):
     for x in range(W):
         p = px[x, y]
         if p[3] < 30: continue
         # Grey edges of black lines (little color) become ink or white, never brown or catchlight.
-        pal = PAL if p[0] - p[2] >= 30 else [INK, WHITE]
+        pal = PAL if p[0] - p[2] >= 30 else [INK, WHITE]  # (the second iris shade is warm, so it is kept)
         c = min(pal, key=lambda q: sum((q[i] - p[i]) ** 2 for i in range(3)))
         px[x, y] = (*c, 255 if p[3] > 127 else p[3])
 im.save(sys.argv[2])

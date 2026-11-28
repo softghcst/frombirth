@@ -491,13 +491,22 @@ def recolour(folder, name, elements):
         candidates = {c: w for c, w in candidates.items() if lum(c) >= INK}
     if folder == 'eyes':  # irises are drawn in browns; tears and sparkles keep their colours
         candidates = {c: w for c, w in candidates.items() if 5 <= hls(c)[0] * 360 <= 50}
-    if folder == 'eyes' and name.startswith('eyes_kid_'):  # drawn on the kid template: the dark browns are the outline and pupil
-        candidates = {c: w for c, w in candidates.items() if lum(c) >= 0.2}
+    kid_main = None
+    if folder == 'eyes' and name.startswith('eyes_kid_'):
+        # Drawn on the kid template. The outline and pupil are a near-neutral ink; the iris is warm browns: the main brown
+        # and, in a two-tone iris, a darker shade, which becomes a darker shade of the kid's eye color. Not the cream
+        # catchlights. The main brown is the largest warm color light enough to be one.
+        warm = lambda c: int(c[1:3], 16) - int(c[5:7], 16) >= 35
+        candidates = {c: w for c, w in weights.items() if warm(c) and not is_white(c) and 0.02 <= lum(c) <= 0.6}
+        light_enough = [c for c in candidates if lum(c) >= 0.2]
+        kid_main = max(light_enough, key=candidates.get) if light_enough else None
     if folder == 'makeup':  # only blush-like pinks and peaches are recoloured; liner, glitter and freckles keep theirs
         candidates = {c: w for c, w in candidates.items() if (hls(c)[0] * 360 > 330 or hls(c)[0] * 360 < 30) and hls(c)[1] > 0.55}
     if not candidates:
         return None
     main = max(set(marked) & set(candidates), key=lambda c: candidates[c]) if set(marked) & set(candidates) else max(candidates, key=candidates.get)
+    if kid_main:
+        main = kid_main
     lm = max(lum(main), 0.01)
     mapping = {main: f'var(--{var},{main})'}
     for c in candidates:
