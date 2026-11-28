@@ -29,7 +29,7 @@ export const AVATAR_MANIFEST = {
     {"id": "eyes_9", "file": "avatars/eyes/eyes_9.svg", "label": "Eyes 9", "shape": {"y": 268, "bottom": 317.7, "inner": [38.0, 26.7, 22.2, 19.0, 16.7, 15.0, 67.8, null, null, 11.7, 11.5, 12.8, 12.7, 12.9, 13.3, 13.9, 14.7, 15.7, 16.7, 18.0, 19.7, 21.7, 24.2, 27.2, 32.4]}},
     {"id": "eyes_kid_girl_01_round", "file": "avatars/eyes/eyes_kid_girl_01_round.svg", "label": "Kid round", "shape": {"y": 293, "bottom": 330.8, "inner": [null, 39.0, 34.0, 30.6, 28.0, 25.8, 23.9, 22.3, 20.9, 19.6, 18.5, 17.4, 16.5, 15.8, 15.4, 15.7, 18.6, 22.7, 29.8]}},
     {"id": "eyes_kid_girl_02_long_almond", "file": "avatars/eyes/eyes_kid_girl_02_long_almond.svg", "label": "Kid almond", "shape": {"y": 294, "bottom": 329.5, "inner": [null, 42.5, 36.0, 31.9, 28.6, 34.5, 30.4, 27.0, 24.2, 21.6, 19.8, 17.7, 16.0, 16.5, 19.9, 24.2, 29.1, 37.0]}},
-    {"id": "eyes_kid_girl_03_monolid", "file": "avatars/eyes/eyes_kid_girl_03_monolid.svg", "label": "Kid monolid", "shape": {"y": 297, "bottom": 326.9, "inner": [50.6, 34.9, 30.5, 27.5, 25.0, 22.9, 21.1, 19.6, 18.5, 17.7, 17.4, 19.3, 22.3, 26.6, 33.4]}},
+    {"id": "eyes_kid_girl_03_monolid", "file": "avatars/eyes/eyes_kid_girl_03_monolid.svg", "label": "Kid monolid", "shape": {"y": 295, "bottom": 328.3, "inner": [null, 35.9, 30.8, 27.2, 25.1, 22.7, 20.7, 19.3, 18.1, 17.1, 16.2, 15.6, 15.3, 17.9, 22.0, 27.0, 35.4]}},
   ],
   eyebrows: [
     {"id": "brows_04", "file": "avatars/eyebrows/brows_04.svg", "label": "Brows 4"},
