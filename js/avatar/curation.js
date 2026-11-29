@@ -253,6 +253,7 @@ export const BABY_HAIR_BY_TEXTURE = { straight: ['hair_baby_straight_01_soft_fri
 export const KID_EYES = {
   female: {
     eyes_kid_girl_01_round: ['european', 'latino', 'mena', 'african', 'south_asian', 'pacific_islander'],
+    eyes_kid_girl_02_long_almond: ['south_asian', 'mena', 'latino', 'southeast_asian', 'european'],
     eyes_kid_girl_03_monolid: ['east_asian', 'central_asian', 'southeast_asian', 'indigenous_americas'],
     eyes_kid_girl_05_double_crease: ['east_asian', 'southeast_asian', 'pacific_islander', 'central_asian'],
     eyes_kid_girl_06_hooded: ['european', 'east_asian', 'mena', 'indigenous_americas', 'central_asian'],
