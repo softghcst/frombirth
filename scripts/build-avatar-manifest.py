@@ -1405,7 +1405,8 @@ def process(path, folder, force=False):
                 elements[skin[0]]['stroke'] = d['fill']
             notes.append('outline moved under the skin')
     main = recolour(folder, name, elements)
-    if folder == 'eyes':
+    # Kid eyes are drawn with their own whites; a narrow one shows so little that adding more would ring the pupil.
+    if folder == 'eyes' and not name.startswith('eyes_kid_'):
         n = add_eye_whites(elements)
         if n:
             notes.append(f'added whites to {n} opening(s)')
