@@ -1,0 +1,37 @@
+# Traces a snapped kid eye (few exact colors) one color at a time and stacks the layers in a fixed order: whites, iris
+# shades (lightest first), ink, catchlights. The lower layers are grown a little so they reach under the next, leaving no
+# gaps and nothing under the pupil but iris. Usage: trace_layers.py <snapped.png> <out.svg> <work dir>
+import sys, os, re
+from collections import Counter
+from PIL import Image, ImageFilter
+import vtracer
+src, out, work = sys.argv[1:4]
+K = 2
+im = Image.open(src).convert('RGBA'); W, H = im.size; px = im.load()
+cols = Counter(px[x, y][:3] for x in range(W) for y in range(H) if px[x, y][3] > 127)
+pal = [c for c, n in cols.items() if n > 30]
+lum = lambda c: sum(c)
+warm = lambda c: c[0] - c[2] >= 35
+white = [c for c in pal if lum(c) > 720 and not warm(c)]
+shine = [c for c in pal if lum(c) > 520 and c not in white]
+ink = [c for c in pal if lum(c) < 150 and not warm(c)]
+iris = sorted([c for c in pal if c not in white + shine + ink], key=lum, reverse=True)
+order = [(c, True) for c in white] + [(c, True) for c in iris] + [(c, False) for c in ink] + [(c, False) for c in shine]
+paths = []
+for i, (c, grow) in enumerate(order):
+    m = Image.new('L', (W, H), 0); mp = m.load()
+    for y in range(H):
+        for x in range(W):
+            p = px[x, y]
+            if p[3] > 127 and p[:3] == c: mp[x, y] = 255
+    if grow: m = m.filter(ImageFilter.MaxFilter(5))
+    big = m.resize((W * K, H * K), Image.BICUBIC).filter(ImageFilter.GaussianBlur(K * 0.8)).point(lambda v: 0 if v > 127 else 255)
+    f = os.path.join(work, f'layer{i}.png'); g = os.path.join(work, f'layer{i}.svg')
+    big.convert('RGB').save(f)
+    vtracer.convert_image_to_svg_py(f, g, colormode='binary', mode='spline', filter_speckle=6, corner_threshold=90,
+                                    length_threshold=6.0, max_iterations=10, splice_threshold=60, path_precision=1)
+    hexc = '#%02x%02x%02x' % c
+    for d, tr in re.findall(r'<path d="([^"]+)"[^>]*?transform="([^"]+)"', open(g).read()):
+        paths.append(f'<path d="{d}" fill="{hexc}" transform="{tr}"/>')
+    print('layer', i, hexc, 'grown' if grow else '', len(paths))
+open(out, 'w').write(f'<svg xmlns="http://www.w3.org/2000/svg" width="{W*K}" height="{H*K}" viewBox="0 0 {W*K} {H*K}">' + ''.join(paths) + '</svg>\n')
