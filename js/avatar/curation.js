@@ -281,7 +281,7 @@ export const KID_EYES = {
  */
 export const KID_BROWS = {
   female: ['brows_kid_girl_01_soft_arch', 'brows_kid_girl_02_straight_soft', 'brows_kid_girl_03_high_round_arch', 'brows_kid_girl_04_full_natural', 'brows_kid_girl_05_thin_delicate', 'brows_kid_girl_06_soft_angled'],
-  male: ['brows_kid_boy_01_straight_thick'],
+  male: ['brows_kid_boy_01_straight_thick', 'brows_kid_boy_02_soft_straight', 'brows_kid_boy_03_low_arch', 'brows_kid_boy_04_bushy', 'brows_kid_boy_05_flat_thin', 'brows_kid_boy_06_slight_angle'],
 };
 
 export const KID_HAIR = {
