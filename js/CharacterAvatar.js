@@ -362,6 +362,9 @@ export const deepness = (skin) => Math.max(0, Math.min(1, (DEEP.from - luminance
  * adjusted: it is drawn in exactly the face's skin color on every tone; only its lines get heavier.
  * The brows are left as they are: a light edge round them read as a white outline on the deepest skin.
  */
+/** How big a kid's drawn nose is worn, about the middle of the template's nose box (256, 346 in the 512 frame). */
+export const KID_NOSE = { scale: 1 };
+
 export const READABLE = { white: 0.2, line: 1.4, nose: 1.2, ink: '#170b06', noseInk: '#1a0c06' };
 
 /** The outline of hairstyles drawn with color variables (var(--hair-stroke)): the heads' own outline color. */
@@ -507,7 +510,7 @@ export function characterAvatarSvg(look, ctx = {}, opts = {}) {
     /^eyes_kid_/.test(d.eyes ?? '') ? pair(d.eyes, '', '', weigh(READABLE.line)) : pair(d.eyes, f.eyesL, f.eyesR, weigh(READABLE.line)),
     // A baby's, toddler's or child's brows: one soft pair, lifted, set as wide as their eyes.
     /^brows_kid_/.test(d.eyebrows ?? '') ? pair(d.eyebrows, '', '') : youngFace ? pair(d.eyebrows, f.browsL, f.browsR) : use(d.eyebrows, f.eyebrows),
-    use(d.nose, `${/^nose_kid_/.test(d.nose ?? '') ? '' : f.nose ?? ''}${deep ? ` style="--line-ink:${READABLE.noseInk};--line-width:${n1(READABLE.nose * deep)}"` : ''}`),
+    use(d.nose, `${/^nose_kid_/.test(d.nose ?? '') ? (KID_NOSE.scale !== 1 ? ` transform="translate(256 346) scale(${KID_NOSE.scale}) translate(-256 -346)"` : '') : f.nose ?? ''}${deep ? ` style="--line-ink:${READABLE.noseInk};--line-width:${n1(READABLE.nose * deep)}"` : ''}`),
     // A beard sits under the mouth, so a full one does not swallow it.
     d.beard && (ctx.age ?? 25) >= 16 ? use(d.beard, f.beard) : '',
     d.pacifier ? use(d.pacifier, f.lips) : use(d.lips, `${f.lips ?? ''}${weigh(READABLE.line * 0.6)}`),  // a baby's binky, blue or pink, in place of the mouth
