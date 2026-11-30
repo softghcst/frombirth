@@ -7,7 +7,7 @@ import { CATALOG, normalize, part, stylesFor, fittedFor, TWEAKS, shownTweaks, li
 import { avatarSvg } from './render.js';
 import { randomAppearance, defaultStyle, cloneAppearance, fitHairToTexture } from './inherit.js';
 import { rng } from '../rng.js';
-import { ELDER_BROWS, ELDER_HAIR_AGE, BABY_HAIR_BY_TEXTURE } from './curation.js';
+import { ELDER_BROWS, ELDER_HAIR_AGE, BABY_HAIR_BY_TEXTURE, KID_EYES, KID_BROWS, KID_NOSES } from './curation.js';
 import { elderHair, ageStage, outfitPhoto } from '../CharacterAvatar.js';
 import { kidsMayWear } from './fittedHair.js';
 import { MAKEUP_AGE } from '../CharacterAvatar.js';
@@ -18,6 +18,10 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '
 // Zoomed views for option thumbnails, in the 512 frame.
 const ZOOM = { eyes: '146 214 220 160', brows: '146 196 220 140', nose: '196 290 120 110', lips: '186 336 140 100', glasses: '126 214 260 170',
   makeup: '126 206 260 230', marks: '126 206 260 230', jewelry: '70 220 372 330', outfit: '20 360 472 220', hat: '40 -10 432 380', browStyle: '146 196 220 140', beard: '136 316 240 190' };
+// The same on the kid head (the child's eyes, brows, nose and mouth are drawn on its template).
+const KID_ZOOM = { kidEyes: '164 222 184 184', kidBrows: '170 196 172 172', kidNose: '213 300 86 86', lips: '206 352 100 100' };
+/** An option's name as shown: a child's ones without the "Kid" in front, in title case ("Kid dino tee" is "Dino Tee"). */
+const shownName = (name) => (/^Kid /.test(name ?? '') ? name.slice(4).replace(/\b\w/g, (ch) => ch.toUpperCase()) : name);
 
 // kind: 'thumb' draws a small portrait for each option; 'swatch' a color dot; 'chip' a word.
 // half: which half of the appearance the key lives in. none: the control has a "none" option.
@@ -50,6 +54,9 @@ const CONTROLS = {
   babyOutfit: { label: 'Baby outfit', half: 'style', kind: 'thumb', young: true },
   kidHair: { label: 'Hairstyle as a child', half: 'style', kind: 'thumb', filter: true, young: true },
   kidOutfit: { label: 'Outfit as a child', half: 'style', kind: 'thumb', young: true },
+  kidEyes: { label: 'Eyes', half: 'style', kind: 'thumb', young: true },
+  kidBrows: { label: 'Eyebrows', half: 'style', kind: 'thumb', young: true },
+  kidNose: { label: 'Nose', half: 'style', kind: 'thumb', young: true },
 };
 
 /**
@@ -58,15 +65,18 @@ const CONTROLS = {
  * the Baby and Child views those are not offered, and the hair and outfit rows are the baby's or the child's own.
  */
 const STAGES = {
-  baby: { swap: { hair: 'babyHair', outfit: 'babyOutfit' }, drop: ['head', 'eyes', 'brows', 'lips', 'lipColor', 'hairDye', 'glasses', 'jewelry', 'makeup'], tweaks: ['noseSize'] },
-  kid: { swap: { hair: 'kidHair', outfit: 'kidOutfit' }, drop: ['head', 'eyes', 'lipColor', 'makeup'], tweaks: ['noseSize', 'lipSize'] },
+  // Children's clothes are drawn in their own colors, so they take no outfit color. A child's eyes, brows and nose are
+  // the ones drawn for the kid head (when there are some), and its nose is worn as drawn, so it has no size to set.
+  baby: { swap: { hair: 'babyHair', outfit: 'babyOutfit' }, drop: ['head', 'eyes', 'brows', 'lips', 'lipColor', 'hairDye', 'glasses', 'jewelry', 'makeup', 'outfitColor'], tweaks: ['noseSize'] },
+  kid: { swap: { hair: 'kidHair', outfit: 'kidOutfit', eyes: 'kidEyes', brows: 'kidBrows', nose: 'kidNose' }, drop: ['head', 'lipColor', 'makeup', 'outfitColor'], tweaks: ['lipSize'] },
 };
 const stageOf = (years) => { const s = ageStage(years); return s === 'baby' || s === 'toddler' ? 'baby' : s === 'kid' ? 'kid' : 'adult'; };
 
 const TABS = [
   { id: 'face', name: 'Face', keys: ['head', 'skin', 'marks'] },
   { id: 'eyes', name: 'Eyes', keys: ['eyes', 'eyeColor', 'brows'], tweaks: ['eyeGap', 'eyeSize', 'eyeY'] },
-  { id: 'features', name: 'Nose and mouth', keys: ['nose', 'lips', 'lipColor'], tweaks: ['noseSize', 'lipSize'] },
+  { id: 'nose', name: 'Nose', keys: ['nose'], tweaks: ['noseSize'] },
+  { id: 'mouth', name: 'Mouth', keys: ['lips', 'lipColor'], tweaks: ['lipSize'] },
   { id: 'hair', name: 'Hair', keys: ['hair', 'hairDye', 'hairColor', 'hairTexture'] },
   { id: 'style', name: 'Clothes', keys: ['outfit', 'outfitColor'] },
   { id: 'extras', name: 'Extras', keys: ['glasses', 'jewelry', 'makeup'] },
@@ -92,10 +102,13 @@ export function mountAppearanceEditor(el, o = {}) {
   let hairFilter = 'all';
   const shownAge = () => (preview === 'now' ? age : preview);
   const outfitsFor = (key) => (CATALOG[key] ?? []).length;
+  const kidSex = o.gender === 'female' ? 'female' : 'male';
+  const kidDrawn = (key) => (key === 'kidEyes' ? Object.keys(KID_EYES[kidSex] ?? {}) : key === 'kidBrows' ? KID_BROWS[kidSex] ?? [] : KID_NOSES).length;
   const usable = (key, stage) => (scope === 'all' || CONTROLS[key].half === 'style') && (CONTROLS[key].young || age >= (CONTROLS[key].minAge ?? 0))
     && (stage === 'adult' || !STAGES[stage].drop.includes(key))
     && (!['outfit', 'babyOutfit', 'kidOutfit'].includes(key) || outfitsFor(key))  // no outfit row while there are none for that age
-    && (key !== 'outfitColor' || outfitsFor(stage === 'adult' ? 'outfit' : STAGES[stage].swap.outfit));
+    && (key !== 'outfitColor' || outfitsFor(stage === 'adult' ? 'outfit' : STAGES[stage].swap.outfit))
+    && (!['kidEyes', 'kidBrows', 'kidNose'].includes(key) || kidDrawn(key));  // a child's own row, once some are drawn
   // scope 'tweaks' is the surgeon's: only proportions, and they are worn rather than born with.
   const tabsFor = (stage) => {
     if (scope === 'tweaks') return [{ id: 'shape', name: 'Proportions', keys: [], tweaks: TWEAKS.map((k) => k.id) }];
@@ -126,6 +139,11 @@ export function mountAppearanceEditor(el, o = {}) {
     if (key === 'babyHair') return (BABY_HAIR_BY_TEXTURE[a.inherited.hairTexture] ?? BABY_HAIR_BY_TEXTURE.straight).map((id) => part('babyHair', id)).filter(Boolean);
     // A child's styles: the children's ones among the hairstyles, filtered as for grown-ups.
     if (key === 'kidHair') return optionsFor('hair').filter((h) => CATALOG.kidHair.some((k) => k.id === h.id));
+    // A child's eyes and brows: the ones drawn for their gender; a nose: any of the kid noses.
+    const sex = o.gender === 'female' ? 'female' : 'male';
+    if (key === 'kidEyes') return Object.keys(KID_EYES[sex] ?? {}).map((id) => part('kidEyes', id)).filter(Boolean);
+    if (key === 'kidBrows') return (KID_BROWS[sex] ?? []).map((id) => part('kidBrows', id)).filter(Boolean);
+    if (key === 'kidNose') return KID_NOSES.map((id) => part('kidNose', id)).filter(Boolean);
     if (key === 'hair') {
       const texture = hairTextureOf(a);
       list = [...stylesFor(texture), ...fittedFor(texture)];
@@ -149,11 +167,12 @@ export function mountAppearanceEditor(el, o = {}) {
     const current = a[c.half][key];
     const look = c.young ? resolveLook(a, seed, o.gender) : null;
     const shown = key === 'babyHair' ? look.babyHair : key === 'babyOutfit' ? look.babyClothes : key === 'kidOutfit' ? look.kidClothes
+      : key === 'kidEyes' ? look.kidDrawnEyes : key === 'kidBrows' ? look.kidDrawnBrows : key === 'kidNose' ? look.kidDrawnNose
       : key === 'kidHair' ? (look.kidHairChosen || look.kidHair ? look.kidHair : a.style.hair)
       : key === 'lips' ? lipsFor(current, o.gender) : key === 'eyes' ? eyesFor(current, o.gender) : key === 'hair' ? elderHair(current, { age, gender: o.gender, keepHair: a.style.keepHair, texture: a.inherited.hairTexture }) : current;
     const isOn = (id) => (c.multi ? current.includes(id) : shown === id);
     // Thumbnails show the person at the age being looked at; a baby's or child's face is drawn whole.
-    const thumbBox = (k) => (stageOf(shownAge()) === 'adult' ? ZOOM[k] : undefined);
+    const thumbBox = (k) => (stageOf(shownAge()) === 'adult' ? ZOOM[k] : stageOf(shownAge()) === 'kid' ? KID_ZOOM[k] : undefined);
     const options = optionsFor(key).map((x) => {
       const on = isOn(x.id) ? 'on' : '';
       if (c.kind === 'swatch') return `<button type="button" class="av-opt av-swatch ${on}" data-key="${key}" data-id="${x.id}" style="background:${key === 'lipColor' ? lipShade(x.id, part('skin', a.inherited.skin)?.depth) : x.hex}" aria-label="${esc(x.name)}" title="${esc(x.name)}" aria-pressed="${!!on}"></button>`;
@@ -161,7 +180,8 @@ export function mountAppearanceEditor(el, o = {}) {
       // A grown-up's outfits are shown on their own, like a photo in a shop, in the color chosen.
       const pic = key === 'outfit' ? outfitPhoto(x.id, a.style.outfitColor ? part('outfitColor', a.style.outfitColor)?.hex : null, x.name)
         : draw(withValue(key, x.id), { viewBox: thumbBox(key), age: shownAge() });
-      return `<button type="button" class="av-opt av-thumb ${on}${key === 'outfit' ? ' av-photo' : ''}" data-key="${key}" data-id="${x.id}" aria-label="${esc(x.name)}" title="${esc(x.name)}" aria-pressed="${!!on}">${pic}<span>${esc(x.name)}</span></button>`;
+      const nm = shownName(x.name);
+      return `<button type="button" class="av-opt av-thumb ${on}${key === 'outfit' ? ' av-photo' : ''}" data-key="${key}" data-id="${x.id}" aria-label="${esc(nm)}" title="${esc(nm)}" aria-pressed="${!!on}">${pic}<span>${esc(nm)}</span></button>`;
     });
     if (c.none) {
       const on = current == null || current === c.noneId ? 'on' : '';
@@ -170,7 +190,7 @@ export function mountAppearanceEditor(el, o = {}) {
         ? `<button type="button" class="av-opt av-thumb ${on}" data-key="${key}" data-id="${id}" aria-pressed="${!!on}">${draw(withValue(key, c.noneId ?? null), { viewBox: thumbBox(key), age: shownAge() })}<span>${esc(c.none)}</span></button>`
         : `<button type="button" class="av-opt av-chip ${on}" data-key="${key}" data-id="${id}" aria-pressed="${!!on}">${esc(c.none)}</button>`);
     }
-    const chosen = c.multi ? current.map((id) => part(key, id)?.name).filter(Boolean).join(', ') : part(key, shown)?.name ?? part('hair', shown)?.name ?? c.none ?? '';
+    const chosen = shownName(c.multi ? current.map((id) => part(key, id)?.name).filter(Boolean).join(', ') : part(key, shown)?.name ?? part('hair', shown)?.name ?? c.none ?? '');
     // A row whose designs are being redrawn (glasses, make-up): only None for now, and it says so.
     const soon = !c.swatch && c.kind === 'thumb' && c.none && options.length <= 1 ? '<p class="muted av-soon">New designs are on the way.</p>' : '';
     const filters = c.filter ? `<div class="av-filters">${HAIR_FILTERS.map(([id, label]) => `<button type="button" class="av-chip av-filter ${hairFilter === id ? 'on' : ''}" data-filter="${id}">${esc(label)}</button>`).join('')}</div>` : '';
@@ -200,13 +220,25 @@ export function mountAppearanceEditor(el, o = {}) {
       <div class="av-filters">${chips}</div>${years}</div>`;
   }
 
+  /**
+   * A small picture of one step: for a size, a dot that grows; for eye spacing, two dots set closer or wider; for eye
+   * height, a dot set lower or higher against a line.
+   */
+  function stepPicture(id, v) {
+    const svg = (body) => `<svg viewBox="0 0 40 24" width="40" height="24" aria-hidden="true" focusable="false">${body}</svg>`;
+    if (id === 'eyeGap') { const d = 10 + v * 2.4; return svg(`<circle cx="${20 - d}" cy="12" r="3" fill="currentColor"/><circle cx="${20 + d}" cy="12" r="3" fill="currentColor"/>`); }
+    if (id === 'eyeY') return svg(`<line x1="8" y1="19" x2="32" y2="19" stroke="currentColor" stroke-opacity=".35" stroke-width="1.5" stroke-linecap="round"/><circle cx="20" cy="${12 - v * 2.6}" r="3.6" fill="currentColor"/>`);
+    return svg(`<circle cx="20" cy="12" r="${(5.5 + v * 1.7).toFixed(1)}" fill="currentColor"/>`);
+  }
+
   /** A five-step adjuster for one proportion: two steps either side of "as drawn". */
   function tweakControl(id) {
     const k = TWEAKS.find((x) => x.id === id);
     const now = tw()[id];
     const labels = [`${k.low} still`, k.low, 'Normal', k.high, `${k.high} still`];
     return `<div class="av-control"><div class="av-label"><strong>${esc(k.name)}</strong><span>${esc(labels[now + 2])}</span></div>
-      <div class="av-steps" role="group" aria-label="${esc(k.name)}">${[-2, -1, 0, 1, 2].map((v) => `<button type="button" class="av-chip av-step ${v === now ? 'on' : ''}" data-tweak="${id}" data-val="${v}" aria-pressed="${v === now}" aria-label="${esc(labels[v + 2])}">${v === 0 ? 'Normal' : v < 0 ? '−'.repeat(-v) : '+'.repeat(v)}</button>`).join('')}</div></div>`;
+      <div class="av-steps" role="group" aria-label="${esc(k.name)}">${[-2, -1, 0, 1, 2].map((v) => `<button type="button" class="av-chip av-step ${v === now ? 'on' : ''}" data-tweak="${id}" data-val="${v}" aria-pressed="${v === now}" aria-label="${esc(labels[v + 2])}" title="${esc(labels[v + 2])}">${stepPicture(id, v)}</button>`).join('')}</div>
+      <div class="av-step-ends muted"><span>${esc(k.low)}</span><span>${esc(k.high)}</span></div></div>`;
   }
 
   function render() {
@@ -229,7 +261,7 @@ export function mountAppearanceEditor(el, o = {}) {
           <button type="button" class="btn small av-random" data-random>${icon('sparkle')}Randomize</button>
         </div>
         <div class="av-tabs" role="tablist">${tabs.map((x) => `<button type="button" role="tab" aria-selected="${x.id === tab}" class="av-tab ${x.id === tab ? 'on' : ''}" data-tab="${x.id}">${esc(x.name)}</button>`).join('')}</div>
-        <div class="av-panel">${stageOf(shownAge()) !== 'adult' ? `<p class="av-stage-note muted">${stageOf(shownAge()) === 'baby' ? 'As a baby: a baby\'s face and eyes. Choose their hair and outfit.' : 'As a child: a child\'s face and eyes. Choose their hairstyle and outfit as a child.'}</p>` : ''}${t.id === 'hair' && treatments && stageOf(shownAge()) === 'adult' ? treatmentControl() : ''}${t.keys.map(control).join('')}${scope !== 'style' ? (t.tweaks ?? []).map(tweakControl).join('') : ''}</div>
+        <div class="av-panel">${t.id === 'hair' && treatments && stageOf(shownAge()) === 'adult' ? treatmentControl() : ''}${t.keys.map(control).join('')}${scope !== 'style' ? (t.tweaks ?? []).map(tweakControl).join('') : ''}</div>
       </div>`;
   }
   const keepScroll = (fn) => {
