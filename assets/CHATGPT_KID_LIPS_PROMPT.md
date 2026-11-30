@@ -22,8 +22,7 @@ girls alike, in the same cel-shaded style as the kid noses.
 
 **Color.** Draw the lips in two close shades: the lower lip in #c4705f and the upper lip a little darker, #a95a4b,
 with a dark brown outline (#23140f) and at most one small highlight (#e3998a). The game recolors the lips to each
-child's natural lip color for their skin tone, keeping the two shades and the highlight. Teeth, where they show, are
-off-white (#f4ede4).
+child's natural lip color for their skin tone, keeping the two shades and the highlight.
 
 ## Prompt
 
@@ -40,8 +39,7 @@ CEL SHADING (MOST IMPORTANT):
 - The LOWER lip is one solid color (#c4705f). The UPPER lip is one solid, slightly darker color (#a95a4b).
 - At most ONE small, solid highlight on the lower lip in a lighter shade (#e3998a), an oval about 12 px wide.
 - A thin dark brown outline (#23140f) around the lips and along the line between them, about as thick as the line
-  under the eyes. Where the mouth is open: the inside dark brown (#4a2412), teeth off-white (#f4ede4).
-- No pink, no lipstick, no gloss, no blush, no other colors.
+  under the eyes. - No pink, no lipstick, no gloss, no blush, no other colors.
 
 EXACT SIZE AND POSITION (the image is 1254 x 1254 pixels; x is from the left, y is from the top):
 - Output a PNG exactly 1254 x 1254 pixels with a REAL transparent background (an alpha channel). Do NOT draw a white
@@ -64,7 +62,10 @@ and y = 940 to 1010."
 Send the PNG it makes and say which design it is. It is traced into the game's format (named `lips_kid_NN_...`) and
 placed exactly as drawn.
 
-## Designs (8, for boys and girls)
+## Designs (6, for boys and girls)
+
+These are the lip shapes a child is born with and passes on, so they are all closed, resting mouths. Grins and open
+smiles come later, as an expression a child shows when happy, not as a shape they inherit.
 
 1. **Soft smile:** closed lips in a gentle, relaxed smile; the corners lift slightly. A medium upper lip with a soft
    cupid's bow, a fuller lower lip.
@@ -75,8 +76,4 @@ placed exactly as drawn.
 4. **Thin smile:** thin, closed lips in a friendly smile; the upper lip very slim, the lower lip a little fuller.
 5. **Cupid's bow:** closed lips with a clearly defined, pointed cupid's bow on the upper lip and a soft, rounded
    lower lip; neutral, slightly sweet.
-6. **Toothy grin:** an open, happy smile showing a row of top teeth (off-white), the lower lip curving under them;
-   joyful, not too wide (about 125 px).
-7. **Gap-tooth grin:** an open smile showing the top teeth with a small gap between the two front teeth; cheeky and
-   playful.
-8. **Neutral straight:** closed lips in a calm, straight line; a medium upper and lower lip, the corners level.
+6. **Neutral straight:** closed lips in a calm, straight line; a medium upper and lower lip, the corners level.
