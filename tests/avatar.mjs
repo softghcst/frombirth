@@ -456,6 +456,8 @@ check(CATALOG.lips.some((l) => l.id === 'lips_21') && PART_BY_ID[CUR.EXPRESSION.
   for (const id of CUR.RESTING.lipsMasc.filter((x) => x.startsWith('lips_masc_'))) check(PART_BY_ID[id] && /^Masc \d+$/.test(PART_BY_ID[id].label), `${id} is missing or unnamed`);
 }
 
+// The grown-ups' mouths (a child's, drawn on the kid head, are placed as drawn and not fitted to a nose).
+const ADULT_LIPS = AVATAR_MANIFEST.lips.filter((l) => !/^lips_kid_/.test(l.id));
 // 14. Every mouth under every nose, as that nose is fitted to every pair of eyes, on every face shape: a resting
 // mouth is at least LIP_FIT.wide times as wide as the nose (unless it would have to grow too much), its upper lip is
 // closer to the same length than before, it is clear of the nose and the chin, and an expression is left as drawn.
@@ -473,7 +475,7 @@ check(CATALOG.lips.some((l) => l.id === 'lips_21') && PART_BY_ID[CUR.EXPRESSION.
       const nr = rows(PART_BY_ID[n.id].shape.ink, PART_BY_ID[n.id].shape.y);
       const nS = noseS * nf.k, nY = at(T.anchor.nose) + nf.drop;
       const noseBottom = nY + nS * (Math.max(...nr.map((r) => r[1])) - T.anchor.nose), noseW = 2 * nS * Math.max(...nr.map((r) => r[0]));
-      for (const l of AVATAR_MANIFEST.lips) {
+      for (const l of ADULT_LIPS) {
         const g = { s, mouthS: s, noseS: nS, noseY: nY, mouthY: at(T.anchor.lips), chin: h.fit.chin };
         const f = mouthFit(l.id, n.id, g, resting(l.id));
         faces++;
@@ -491,7 +493,7 @@ check(CATALOG.lips.some((l) => l.id === 'lips_21') && PART_BY_ID[CUR.EXPRESSION.
       }
     }
   }
-  check(faces === 7 * CATALOG.eyes.length * CATALOG.nose.length * AVATAR_MANIFEST.lips.length, 'the mouths were not checked under every nose and pair of eyes on every face');
+  check(faces === 7 * CATALOG.eyes.length * CATALOG.nose.length * ADULT_LIPS.length, 'the mouths were not checked under every nose and pair of eyes on every face');
   check(spreadAfter[1] - spreadAfter[0] < spreadBefore[1] - spreadBefore[0] - 3, `upper lips are not more even (${spreadBefore.map(Math.round)} to ${spreadAfter.map(Math.round)})`);
   // The renderer applies it: a small mouth under a broad nose is drawn larger; an open mouth is left as it is.
   const mouth = (lips, nose) => fitTransforms('head_17_dimple_oval', 'adult', {}, { eyes: 'eyes_9', nose, lips }).lips;
@@ -544,7 +546,9 @@ check(CATALOG.lips.some((l) => l.id === 'lips_21') && PART_BY_ID[CUR.EXPRESSION.
   for (const t of SKIN_TONES) check(lum(lipShade('nude', t.depth)) < lum(t.hex), `nude is paler than ${t.id} skin: it would look ashy`);
   check(resolveLook({ v: 3, inherited: { skin: 'sand' }, style: { lipColor: CATALOG.lipColor[0].id } }, 'x', 'female', { child: true }).colors.lip !== CATALOG.lipColor[0].hex, 'a child wears lipstick');
   const boy = avatarSvg({ appearance: { v: 3, inherited: { skin: 'umber', lips: 'lips_4' } }, seed: 'b', age: 8, gender: 'male' });
-  check(/--lip-upper:#/.test(boy) && /lips_masc_/.test(boy), 'a boy is not drawn with a two-toned men\'s mouth');
+  check(/--lip-upper:#/.test(boy) && /lips_kid_/.test(boy), 'a boy is not drawn with a two-toned kid mouth');
+  const man = avatarSvg({ appearance: { v: 3, inherited: { skin: 'umber', lips: 'lips_4' } }, seed: 'b', age: 30, gender: 'male' });
+  check(/--lip-upper:#/.test(man) && /lips_masc_/.test(man), 'a man is not drawn with a two-toned men\'s mouth');
   const l4 = readFileSync(new URL('../assets/avatars/lips/lips_4.svg', import.meta.url), 'utf8');
   check(/data-thinned="[\d.]+\/[\d.]+"/.test(l4) && l4.includes('stroke:var(--skin-color') && !l4.includes('#3b1004'), 'the heavy outline of lips_4 is back');
 }

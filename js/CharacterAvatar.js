@@ -154,6 +154,7 @@ export function dressFor(look, ctx = {}) {
     if (look.kidDrawnEyes) out.eyes = look.kidDrawnEyes;  // or eyes drawn for the kid head (curation.KID_EYES), when there are some
     if (look.kidDrawnBrows) out.eyebrows = look.kidDrawnBrows;  // and brows drawn for it (curation.KID_BROWS)
     if (look.kidDrawnNose) out.nose = look.kidDrawnNose;  // and a nose (curation.KID_NOSES)
+    if (look.kidDrawnLips) out.lips = look.kidDrawnLips;  // and a mouth (curation.KID_LIPS)
     // A grown-up's hairstyle waits until 14 (the kid head lasts to 13): until then the child wears the one picked for them (resolveLook's kidHair).
     if (look.kidHairChosen || (out.hair && !kidsMayWear(out.hair))) out.hair = look.kidHair ?? null;  // or the one chosen for their childhood
     // Hair drawn for the kid head (curation.KID_HAIR), once there is some for this child's gender and hair: worn in place of
@@ -364,6 +365,15 @@ export const deepness = (skin) => Math.max(0, Math.min(1, (DEEP.from - luminance
  */
 /** How big a kid's drawn nose is worn, about the middle of the template's nose box (256, 346 in the 512 frame). */
 export const KID_NOSE = { scale: 1.15 };
+/**
+ * A shadow under a child's chin, on the neck, to go with their shaded nose and mouth: a flat shape laid over the skin in
+ * multiply, so it takes every skin tone's own color.
+ */
+export const KID_SHADE = { on: true, neck: '#cfa491' };
+/** How big a kid's drawn mouth is worn, about the middle of the template's mouth box (256, 400 in the 512 frame). */
+// sizes: a design's own size, by id (1 as drawn). Soft smile, small round and rosebud are worn as drawn (the first two
+// were scaled down to fit, and a rosebud is meant to be tiny); the rest are a little small beside the kid eyes.
+export const KID_LIP = { scale: 1, sizes: { lips_kid_03_full_lips: 1.15, lips_kid_04_thin_smile: 1.15, lips_kid_05_cupids_bow: 1.15, lips_kid_06_neutral_straight: 1.15, lips_kid_07_heart: 1.15, lips_kid_08_wide_soft: 1.15, lips_kid_10_pout: 1.15, lips_kid_11_upturned: 1.15, lips_kid_12_soft_downturn: 1.15 } };
 
 export const READABLE = { white: 0.2, line: 1.4, nose: 1.2, ink: '#170b06', noseInk: '#1a0c06' };
 
@@ -395,7 +405,9 @@ function colorVars(look, ctx) {
     // A shaded kid nose's shadows on light skin: darkened toward a warm brown, not black, which reads as gray there.
     'nose-shade': luminance(c.skin) >= 0.35 ? '#5a2a14' : null,
     // Its highlight: the child's own skin, brighter in proportion (a deep warm glow on dark skin, a pale one on light).
-    'nose-hi': c.skin ? noseHighlight(c.skin) : null };
+    'nose-hi': c.skin ? noseHighlight(c.skin) : null,
+    // A kid mouth's highlight: the child's own lip color, brightened the same way.
+    'lip-hi': c.lip ? noseHighlight(c.lip) : null };
   if (c.outfit) vars['outfit-color'] = c.outfit;
   // Babies and toddlers: no lid crease line (on their big eyes it reads as a second pair of brows).
   if (['baby', 'toddler', 'kid'].includes(ageStage(age))) vars['crease-color'] = 'transparent';
@@ -484,6 +496,7 @@ export function characterAvatarSvg(look, ctx = {}, opts = {}) {
     if (!hf || hf.squash >= 1) return g;
     return `<g clip-path="url(#pw-low-${n})">${g}</g><g transform="translate(0 ${hf.line}) scale(1 ${hf.squash}) translate(0 ${-hf.line})" clip-path="url(#pw-high-${n})">${g}</g>`;
   };
+  const kidShade = KID_SHADE.on && ageStage(ctx.age ?? 25) === 'kid';
   if (hf && hf.squash < 1) defs.push(`<clipPath id="pw-low-${n}"><rect x="-400" y="${hf.line}" width="1312" height="1400"/></clipPath><clipPath id="pw-high-${n}"><rect x="-400" y="-2000" width="1312" height="${2000 + hf.line}"/></clipPath>`);
   // Eyes and brows are drawn as a pair in one file: each half is shown separately so they can sit closer or further apart.
   const pair = (id, l, r, extra = '') => (href(id) ? `<g${l} clip-path="url(#pw-l-${n})">${use(id, extra)}</g><g${r} clip-path="url(#pw-r-${n})">${use(id, extra)}</g>` : '');
@@ -496,14 +509,16 @@ export function characterAvatarSvg(look, ctx = {}, opts = {}) {
   // irises, highlights and teeth stay clean. A nose's lines are also made a little darker.
   const weigh = (w) => (deep ? ` style="--line-ink:${READABLE.ink};--line-width:${n1(w * deep)}"` : '');
   // A child's drawn eyes, brows and nose (kid template) show the proportions they were born with, as a grown-up's do:
-  // eye size, spacing and height about each eye's center (the brows move with the eyes), and the nose's size.
+  // eye size, spacing and height about each eye's center (the brows move with the eyes), and the nose's and mouth's size.
   const kid = (() => {
     const st = (k) => Math.max(-2, Math.min(2, Number(look.tweaks?.[k]) || 0));
     const es = 1 + st('eyeSize') * TWEAK_STEP.size, gap = st('eyeGap') * TWEAK_STEP.gap, up = st('eyeY') * TWEAK_STEP.height;
     const ns = KID_NOSE.scale * (1 + st('noseSize') * TWEAK_STEP.size);
     const at = (x, y, dx, k) => (dx || up || k !== 1 ? ` transform="translate(${n1(x + dx)} ${n1(y - up)}) scale(${n1(k)}) translate(${-x} ${-y})"` : '');
+    const ms = KID_LIP.scale * (KID_LIP.sizes[d.lips] ?? 1) * (1 + st('lipSize') * TWEAK_STEP.size);
     return { eyeL: at(207, 312, -gap, es), eyeR: at(305, 312, gap, es), browL: at(207, 270, -gap, 1), browR: at(305, 270, gap, 1),
-      nose: ns !== 1 ? ` transform="translate(256 346) scale(${n1(ns)}) translate(-256 -346)"` : '' };
+      nose: ns !== 1 ? ` transform="translate(256 346) scale(${n1(ns)}) translate(-256 -346)"` : '',
+      lips: ms !== 1 ? ` transform="translate(256 400) scale(${n1(ms)}) translate(-256 -400)"` : '' };
   })();
   const kind = (j) => PART_BY_ID[j]?.tags?.kind;
   const necklaces = d.jewelry.filter((j) => kind(j) === 'necklace');
@@ -516,6 +531,7 @@ export function characterAvatarSvg(look, ctx = {}, opts = {}) {
     d.makeup.length ? `<g clip-path="url(#pw-face-${n})">${d.makeup.map((m) => use(m, f.makeup)).join('')}</g>` : '',
     // Lines of age stay on the face: on a narrow head they would otherwise run out over the hair.
     d.aging.length ? `<g clip-path="url(#pw-face-${n})">${d.aging.map((a) => use(a, `${f.aging ?? ''} opacity=".38"`)).join('')}</g>` : '',
+    kidShade ? `<g clip-path="url(#pw-face-${n})" style="mix-blend-mode:multiply"><path d="M219 433Q256 452 295 433L295 447Q256 467 219 447Z" fill="${KID_SHADE.neck}"/></g>` : '',
     // Eyes drawn on the kid template are placed as drawn; any others are fitted to this face.
     /^eyes_kid_/.test(d.eyes ?? '') ? pair(d.eyes, kid.eyeL, kid.eyeR, weigh(READABLE.line)) : pair(d.eyes, f.eyesL, f.eyesR, weigh(READABLE.line)),
     // A baby's, toddler's or child's brows: one soft pair, lifted, set as wide as their eyes.
@@ -523,7 +539,7 @@ export function characterAvatarSvg(look, ctx = {}, opts = {}) {
     use(d.nose, `${/^nose_kid_/.test(d.nose ?? '') ? kid.nose : f.nose ?? ''}${deep ? ` style="--line-ink:${READABLE.noseInk};--line-width:${n1(READABLE.nose * deep)}"` : ''}`),
     // A beard sits under the mouth, so a full one does not swallow it.
     d.beard && (ctx.age ?? 25) >= 16 ? use(d.beard, f.beard) : '',
-    d.pacifier ? use(d.pacifier, f.lips) : use(d.lips, `${f.lips ?? ''}${weigh(READABLE.line * 0.6)}`),  // a baby's binky, blue or pink, in place of the mouth
+    d.pacifier ? use(d.pacifier, f.lips) : use(d.lips, `${/^lips_kid_/.test(d.lips ?? '') ? kid.lips : f.lips ?? ''}${weigh(READABLE.line * 0.6)}`),  // a baby's binky, blue or pink, in place of the mouth
     clothesLayer(d.clothes, d.head, ASDRAWN.test(d.clothes ?? '') ? childFit(d.clothes) : snapped(d.clothes, f.clothes, d.head)),
     necklaces.map((j) => use(j, f.necklace)).join(''),
     d.hair ? hairLayer(`pw-front-${n}`) : '',
