@@ -290,6 +290,13 @@ export const KID_BROWS = {
  */
 export const KID_NOSES = ['nose_kid_01_classic', 'nose_kid_02_button', 'nose_kid_03_snub', 'nose_kid_05_narrow_straight', 'nose_kid_07_rounded_triangle', 'nose_kid_08_low_flat_bridge', 'nose_kid_09_gentle_curve', 'nose_kid_10_heart_tip', 'nose_kid_11_petite_pointed', 'nose_kid_12_tall_bridge', 'nose_kid_13_short_diamond', 'nose_kid_14_slim_diamond', 'nose_kid_15_hooked', 'nose_kid_16_wide_round'];
 
+/**
+ * Mouths drawn for the kid head (assets/CHATGPT_KID_LIPS_PROMPT.md): closed lip shapes, for boys and girls alike,
+ * worn from 7 to 13 in place of a person's own mouth, placed exactly as drawn. Which one a child wears follows the mouth
+ * they were born with (catalog.kidLipsFor), so it runs in families as that mouth does.
+ */
+export const KID_LIPS = ['lips_kid_01_soft_smile', 'lips_kid_02_small_round'];
+
 export const KID_HAIR = {
   female: { straight: ['hair_kid_girl_straight_01_blunt_bangs', 'hair_kid_girl_straight_02_ponytail', 'hair_kid_girl_straight_03_bob_headband', 'hair_kid_girl_straight_04_space_buns'], wavy: ['hair_kid_girl_wavy_05_side_braid', 'hair_kid_girl_wavy_06_half_up_bow', 'hair_kid_girl_wavy_07_dutch_braids', 'hair_kid_girl_wavy_08_pigtails'], curly: ['hair_kid_girl_curly_09_pineapple', 'hair_kid_girl_curly_10_ringlets', 'hair_kid_girl_curly_11_puff_pigtails'], coily: ['hair_kid_girl_coily_12_afro_puffs', 'hair_kid_girl_coily_13_box_braids_bun', 'hair_kid_girl_coily_14_afro_headband', 'hair_kid_girl_coily_15_bantu_knots'] },
   male: { straight: ['hair_kid_boy_straight_01_quiff', 'hair_kid_boy_straight_02_swept', 'hair_kid_boy_straight_03_side_fringe', 'hair_kid_boy_straight_04_buzz'], wavy: ['hair_kid_boy_wavy_05_surfer', 'hair_kid_boy_wavy_06_curtain_bangs', 'hair_kid_boy_wavy_07_textured_crop', 'hair_kid_boy_wavy_08_side_part'], curly: ['hair_kid_boy_curly_09_curly_top', 'hair_kid_boy_curly_10_curly_mop', 'hair_kid_boy_curly_11_frohawk'], coily: ['hair_kid_boy_coily_12_short_afro', 'hair_kid_boy_coily_13_high_top', 'hair_kid_boy_coily_14_sponge_twists', 'hair_kid_boy_coily_15_starter_locs'] },
