@@ -220,13 +220,25 @@ export function mountAppearanceEditor(el, o = {}) {
       <div class="av-filters">${chips}</div>${years}</div>`;
   }
 
+  /**
+   * A small picture of one step: for a size, a dot that grows; for eye spacing, two dots set closer or wider; for eye
+   * height, a dot set lower or higher against a line.
+   */
+  function stepPicture(id, v) {
+    const svg = (body) => `<svg viewBox="0 0 40 24" width="40" height="24" aria-hidden="true" focusable="false">${body}</svg>`;
+    if (id === 'eyeGap') { const d = 10 + v * 2.4; return svg(`<circle cx="${20 - d}" cy="12" r="3" fill="currentColor"/><circle cx="${20 + d}" cy="12" r="3" fill="currentColor"/>`); }
+    if (id === 'eyeY') return svg(`<line x1="8" y1="19" x2="32" y2="19" stroke="currentColor" stroke-opacity=".35" stroke-width="1.5" stroke-linecap="round"/><circle cx="20" cy="${12 - v * 2.6}" r="3.6" fill="currentColor"/>`);
+    return svg(`<circle cx="20" cy="12" r="${(5.5 + v * 1.7).toFixed(1)}" fill="currentColor"/>`);
+  }
+
   /** A five-step adjuster for one proportion: two steps either side of "as drawn". */
   function tweakControl(id) {
     const k = TWEAKS.find((x) => x.id === id);
     const now = tw()[id];
     const labels = [`${k.low} still`, k.low, 'Normal', k.high, `${k.high} still`];
     return `<div class="av-control"><div class="av-label"><strong>${esc(k.name)}</strong><span>${esc(labels[now + 2])}</span></div>
-      <div class="av-steps" role="group" aria-label="${esc(k.name)}">${[-2, -1, 0, 1, 2].map((v) => `<button type="button" class="av-chip av-step ${v === now ? 'on' : ''}" data-tweak="${id}" data-val="${v}" aria-pressed="${v === now}" aria-label="${esc(labels[v + 2])}">${v === 0 ? 'Normal' : v < 0 ? '−'.repeat(-v) : '+'.repeat(v)}</button>`).join('')}</div></div>`;
+      <div class="av-steps" role="group" aria-label="${esc(k.name)}">${[-2, -1, 0, 1, 2].map((v) => `<button type="button" class="av-chip av-step ${v === now ? 'on' : ''}" data-tweak="${id}" data-val="${v}" aria-pressed="${v === now}" aria-label="${esc(labels[v + 2])}" title="${esc(labels[v + 2])}">${stepPicture(id, v)}</button>`).join('')}</div>
+      <div class="av-step-ends muted"><span>${esc(k.low)}</span><span>${esc(k.high)}</span></div></div>`;
   }
 
   function render() {

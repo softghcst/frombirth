@@ -495,6 +495,16 @@ export function characterAvatarSvg(look, ctx = {}, opts = {}) {
   // take the stroke (weigh_lines in the build script: an eye's or mouth's outline, a nose's lines), so whites,
   // irises, highlights and teeth stay clean. A nose's lines are also made a little darker.
   const weigh = (w) => (deep ? ` style="--line-ink:${READABLE.ink};--line-width:${n1(w * deep)}"` : '');
+  // A child's drawn eyes, brows and nose (kid template) show the proportions they were born with, as a grown-up's do:
+  // eye size, spacing and height about each eye's centre (the brows move with the eyes), and the nose's size.
+  const kid = (() => {
+    const st = (k) => Math.max(-2, Math.min(2, Number(look.tweaks?.[k]) || 0));
+    const es = 1 + st('eyeSize') * TWEAK_STEP.size, gap = st('eyeGap') * TWEAK_STEP.gap, up = st('eyeY') * TWEAK_STEP.height;
+    const ns = KID_NOSE.scale * (1 + st('noseSize') * TWEAK_STEP.size);
+    const at = (x, y, dx, k) => (dx || up || k !== 1 ? ` transform="translate(${n1(x + dx)} ${n1(y - up)}) scale(${n1(k)}) translate(${-x} ${-y})"` : '');
+    return { eyeL: at(207, 312, -gap, es), eyeR: at(305, 312, gap, es), browL: at(207, 270, -gap, 1), browR: at(305, 270, gap, 1),
+      nose: ns !== 1 ? ` transform="translate(256 346) scale(${n1(ns)}) translate(-256 -346)"` : '' };
+  })();
   const kind = (j) => PART_BY_ID[j]?.tags?.kind;
   const necklaces = d.jewelry.filter((j) => kind(j) === 'necklace');
   const earrings = d.jewelry.filter((j) => kind(j) === 'ears');
@@ -507,10 +517,10 @@ export function characterAvatarSvg(look, ctx = {}, opts = {}) {
     // Lines of age stay on the face: on a narrow head they would otherwise run out over the hair.
     d.aging.length ? `<g clip-path="url(#pw-face-${n})">${d.aging.map((a) => use(a, `${f.aging ?? ''} opacity=".38"`)).join('')}</g>` : '',
     // Eyes drawn on the kid template are placed as drawn; any others are fitted to this face.
-    /^eyes_kid_/.test(d.eyes ?? '') ? pair(d.eyes, '', '', weigh(READABLE.line)) : pair(d.eyes, f.eyesL, f.eyesR, weigh(READABLE.line)),
+    /^eyes_kid_/.test(d.eyes ?? '') ? pair(d.eyes, kid.eyeL, kid.eyeR, weigh(READABLE.line)) : pair(d.eyes, f.eyesL, f.eyesR, weigh(READABLE.line)),
     // A baby's, toddler's or child's brows: one soft pair, lifted, set as wide as their eyes.
-    /^brows_kid_/.test(d.eyebrows ?? '') ? pair(d.eyebrows, '', '') : youngFace ? pair(d.eyebrows, f.browsL, f.browsR) : use(d.eyebrows, f.eyebrows),
-    use(d.nose, `${/^nose_kid_/.test(d.nose ?? '') ? (KID_NOSE.scale !== 1 ? ` transform="translate(256 346) scale(${KID_NOSE.scale}) translate(-256 -346)"` : '') : f.nose ?? ''}${deep ? ` style="--line-ink:${READABLE.noseInk};--line-width:${n1(READABLE.nose * deep)}"` : ''}`),
+    /^brows_kid_/.test(d.eyebrows ?? '') ? pair(d.eyebrows, kid.browL, kid.browR) : youngFace ? pair(d.eyebrows, f.browsL, f.browsR) : use(d.eyebrows, f.eyebrows),
+    use(d.nose, `${/^nose_kid_/.test(d.nose ?? '') ? kid.nose : f.nose ?? ''}${deep ? ` style="--line-ink:${READABLE.noseInk};--line-width:${n1(READABLE.nose * deep)}"` : ''}`),
     // A beard sits under the mouth, so a full one does not swallow it.
     d.beard && (ctx.age ?? 25) >= 16 ? use(d.beard, f.beard) : '',
     d.pacifier ? use(d.pacifier, f.lips) : use(d.lips, `${f.lips ?? ''}${weigh(READABLE.line * 0.6)}`),  // a baby's binky, blue or pink, in place of the mouth
