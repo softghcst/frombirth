@@ -17,7 +17,7 @@
 // nose still shares one, and nobody's face changes between loads.
 import { AVATAR_MANIFEST, PART_BY_ID } from '../avatarManifest.js';
 import * as PAL from '../avatarPalettes.js';
-import { BABY_HAIR_BY_TEXTURE, KID_HAIR, KID_EYES, KID_BROWS, KID_OUTFITS, HAIR_TYPE, SUITS, FITTED_TEXTURE, TEXTURES, RESTING, OUTFITS, ROYAL, EXPRESSION, WITHDRAWN, LIP_MATCH, EYE_MATCH } from './curation.js';
+import { BABY_HAIR_BY_TEXTURE, KID_HAIR, KID_EYES, KID_BROWS, KID_NOSES, KID_OUTFITS, HAIR_TYPE, SUITS, FITTED_TEXTURE, TEXTURES, RESTING, OUTFITS, ROYAL, EXPRESSION, WITHDRAWN, LIP_MATCH, EYE_MATCH } from './curation.js';
 import { mixHex } from './color.js';
 import { FITTED_HAIR, FITTED_LOADED, kidsMayWear } from './fittedHair.js';
 import { cleanHeritage } from './heritage.js';
@@ -345,6 +345,8 @@ export function resolveLook(appearance, seed = 'x', gender, { child = false } = 
     kidDrawnEyes: kidEyesFor(sex, g.heritage, seed),
     // Brows drawn for the kid head (curation.KID_BROWS), when there are some for this gender.
     kidDrawnBrows: KID_BROWS[sex]?.length ? seeded(KID_BROWS[sex], seed, 'kidbrows') : null,
+    // A nose drawn for the kid head (curation.KID_NOSES), when there are some.
+    kidDrawnNose: KID_NOSES.length ? seeded(KID_NOSES, seed, 'kidnose') : null,
     // Hair drawn for the kid head (curation.KID_HAIR), for this child's gender and texture, when there is some.
     kidDrawnHair: ((own) => (own.length ? seeded(own, seed, 'kiddrawnhair') : null))(KID_HAIR[sex]?.[g.hairTexture] ?? KID_HAIR[sex]?.straight ?? []),
     // What a child wears while their own style is a grown-up's (a fitted style not marked for children): one of the
