@@ -62,18 +62,26 @@ and y = 940 to 1010."
 Send the PNG it makes and say which design it is. It is traced into the game's format (named `lips_kid_NN_...`) and
 placed exactly as drawn.
 
-## Designs (6, for boys and girls)
+## Designs (12, for boys and girls)
 
 These are the lip shapes a child is born with and passes on, so they are all closed, resting mouths. Grins and open
 smiles come later, as an expression a child shows when happy, not as a shape they inherit.
 
-1. **Soft smile:** closed lips in a gentle, relaxed smile; the corners lift slightly. A medium upper lip with a soft
-   cupid's bow, a fuller lower lip.
-2. **Small round:** small, closed, rounded lips, a little pouty, about 90 px wide. The upper and lower lip about the
-   same fullness.
-3. **Full lips:** closed, fuller lips with a rounded cupid's bow and a full lower lip, a calm, neutral expression,
-   about 120 px wide.
-4. **Thin smile:** thin, closed lips in a friendly smile; the upper lip very slim, the lower lip a little fuller.
-5. **Cupid's bow:** closed lips with a clearly defined, pointed cupid's bow on the upper lip and a soft, rounded
-   lower lip; neutral, slightly sweet.
-6. **Neutral straight:** closed lips in a calm, straight line; a medium upper and lower lip, the corners level.
+In every design the upper and lower lip are TWO SEPARATE filled shapes, each at least 10 px thick at its middle, with
+the outline running between them. A design that leaves either lip as a single line cannot be two-toned in the game.
+
+1. **Soft smile** (in the game): closed lips in a gentle smile; a medium upper lip with a soft cupid's bow, a fuller
+   lower lip.
+2. **Small round** (in the game): small, closed, rounded lips, a little pouty.
+3. **Full lips:** closed, full lips, the lower lip a rounded half-moon about 26 px thick, the upper lip about 20 px
+   thick with a soft, rounded cupid's bow; 115 px wide, at most 60 px tall in all.
+4. **Thin smile:** slim, closed lips in a friendly smile, the corners lifted; the upper lip about 10 px thick, the
+   lower lip about 14 px; 120 px wide.
+5. **Cupid's bow:** a clearly defined, pointed cupid's bow on the upper lip and a soft, rounded lower lip.
+6. **Neutral straight:** closed lips in a calm, straight line, the corners level.
+7. **Heart:** a full upper lip with two high, rounded peaks and a small, rounded lower lip, like the top of a heart.
+8. **Wide soft:** wide, medium lips, 130 px across, soft and gently curved; the corners level.
+9. **Rosebud:** a tiny, round mouth, 75 px wide; a small rounded bow on top and a small round lower lip.
+10. **Pout:** a fuller, rounded lower lip pushed slightly forward and a slimmer upper lip; a gentle pout.
+11. **Upturned corners:** medium lips with corners that tip up at the ends (a quiet, cat-like smile), no teeth.
+12. **Soft downturn:** medium lips with corners that curve down very slightly; calm and thoughtful, not sad.
