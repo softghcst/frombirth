@@ -389,7 +389,7 @@ function colorVars(look, ctx) {
   // --hair-stroke: the outline of hairstyles drawn with color variables, the same dark line as the heads.
   const vars = { 'skin-color': c.skin, 'hair-color': hair, 'hair-stroke': HAIR_STROKE, 'brow-color': brow, 'eye-color': c.eye, 'lip-color': c.lip, 'lip-upper': c.lipUpper, 'blush-color': c.blush,
     'eye-white': deep ? mixHex('#ffffff', c.skin, READABLE.white * deep) : null,
-    // The bridge shadow of a shaded kid nose (nose_kid_01_cel_shaded): lighter on the fairest skin, where the usual
+    // The bridge shadow of a shaded kid nose (nose_kid_01_classic): lighter on the fairest skin, where the usual
     // shade reads as a grey stripe.
     'nose-bridge': luminance(c.skin) >= 0.65 ? 'color-mix(in srgb,var(--skin-color) 92%,#000)' : null,
     // A shaded kid nose's shadows on light skin: darkened toward a warm brown, not black, which reads as grey there.

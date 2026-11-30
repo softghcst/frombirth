@@ -261,7 +261,7 @@ export function mountAppearanceEditor(el, o = {}) {
           <button type="button" class="btn small av-random" data-random>${icon('sparkle')}Randomize</button>
         </div>
         <div class="av-tabs" role="tablist">${tabs.map((x) => `<button type="button" role="tab" aria-selected="${x.id === tab}" class="av-tab ${x.id === tab ? 'on' : ''}" data-tab="${x.id}">${esc(x.name)}</button>`).join('')}</div>
-        <div class="av-panel">${stageOf(shownAge()) !== 'adult' ? `<p class="av-stage-note muted">${stageOf(shownAge()) === 'baby' ? 'As a baby: a baby\'s face and eyes. Choose their hair and outfit.' : 'As a child: a child\'s face. Choose their eyes, eyebrows, nose, hairstyle and outfit as a child.'}</p>` : ''}${t.id === 'hair' && treatments && stageOf(shownAge()) === 'adult' ? treatmentControl() : ''}${t.keys.map(control).join('')}${scope !== 'style' ? (t.tweaks ?? []).map(tweakControl).join('') : ''}</div>
+        <div class="av-panel">${t.id === 'hair' && treatments && stageOf(shownAge()) === 'adult' ? treatmentControl() : ''}${t.keys.map(control).join('')}${scope !== 'style' ? (t.tweaks ?? []).map(tweakControl).join('') : ''}</div>
       </div>`;
   }
   const keepScroll = (fn) => {
