@@ -82,6 +82,9 @@ export const CATALOG = {
   babyHair: BABY_HAIR, babyOutfit: parts('clothes', (p) => OUTFITS.baby.includes(p.id)),
   kidHair: [...HAIR_STYLES, ...FITTED_STYLES].filter((h) => kidsMayWear(h.id)),
   kidOutfit: parts('clothes', (p) => [...KID_OUTFITS.any, ...KID_OUTFITS.female, ...KID_OUTFITS.male].includes(p.id)),
+  // A child's eyes, brows and nose, drawn for the kid head (curation.KID_EYES, KID_BROWS, KID_NOSES).
+  kidEyes: parts('eyes', (p) => /^eyes_kid_/.test(p.id)), kidBrows: parts('eyebrows', (p) => /^brows_kid_/.test(p.id)),
+  kidNose: parts('noses', (p) => /^nose_kid_/.test(p.id)),
 };
 
 /**
@@ -100,7 +103,7 @@ export const cleanTweaks = (t) => Object.fromEntries(TWEAKS.map((k) => [k.id, Ma
 /** Born with: one id each, except marks, which is a list of ids. */
 export const INHERITED_KEYS = ['head', 'skin', 'eyes', 'eyeColor', 'brows', 'nose', 'lips', 'hairColor', 'hairTexture'];
 /** Styling: hair must have a value ('bald' for none); jewelry is a list; the others may be null (none). */
-export const STYLE_KEYS = ['hair', 'hairDye', 'glasses', 'makeup', 'lipColor', 'jewelry', 'outfit', 'outfitColor', 'hat', 'browStyle', 'beard', 'babyHair', 'babyOutfit', 'kidHair', 'kidOutfit'];
+export const STYLE_KEYS = ['hair', 'hairDye', 'glasses', 'makeup', 'lipColor', 'jewelry', 'outfit', 'outfitColor', 'hat', 'browStyle', 'beard', 'babyHair', 'babyOutfit', 'kidHair', 'kidOutfit', 'kidEyes', 'kidBrows', 'kidNose'];
 /** The proportions of someone's face. */
 export const shownTweaks = (a) => ({ ...a.inherited.tweaks });
 
@@ -283,7 +286,7 @@ export function normalize(a, seed = 'x') {
   style.outfitColor = has('outfitColor', st.outfitColor) ? st.outfitColor : null;
   style.hat = has('hat', st.hat) ? st.hat : null;
   // What they wear as a baby and as a child, if chosen (otherwise picked for them in resolveLook).
-  for (const k of ['babyHair', 'babyOutfit', 'kidHair', 'kidOutfit']) style[k] = has(k, st[k]) ? st[k] : null;
+  for (const k of ['babyHair', 'babyOutfit', 'kidHair', 'kidOutfit', 'kidEyes', 'kidBrows', 'kidNose']) style[k] = has(k, st[k]) ? st[k] : null;
   // A salon treatment that shows another texture for a time (js/engine/salon.js): kept while it is a real texture.
   const tr = st.treatment;
   style.treatment = tr && TEXTURES.includes(tr.texture) && tr.texture !== inherited.hairTexture ? { texture: tr.texture, kind: String(tr.kind ?? ''), years: Number(tr.years) || 2, ...(tr.from != null ? { from: Number(tr.from), until: Number(tr.until) } : {}) } : null;
@@ -342,11 +345,11 @@ export function resolveLook(appearance, seed = 'x', gender, { child = false } = 
     hair: st.hair === 'bald' ? null : st.hair, babyHair: st.babyHair ?? (babyHair.length ? seeded(babyHair, seed, 'babyhair') : null),
     keepHair: !!st.keepHair, hairTexture: g.hairTexture,
     // Eyes drawn for the kid head (curation.KID_EYES), weighed toward those common in the child's heritage.
-    kidDrawnEyes: kidEyesFor(sex, g.heritage, seed),
+    kidDrawnEyes: st.kidEyes ?? kidEyesFor(sex, g.heritage, seed),  // chosen in the editor's Child view, or picked
     // Brows drawn for the kid head (curation.KID_BROWS), when there are some for this gender.
-    kidDrawnBrows: KID_BROWS[sex]?.length ? seeded(KID_BROWS[sex], seed, 'kidbrows') : null,
+    kidDrawnBrows: st.kidBrows ?? (KID_BROWS[sex]?.length ? seeded(KID_BROWS[sex], seed, 'kidbrows') : null),
     // A nose drawn for the kid head (curation.KID_NOSES), when there are some.
-    kidDrawnNose: KID_NOSES.length ? seeded(KID_NOSES, seed, 'kidnose') : null,
+    kidDrawnNose: st.kidNose ?? (KID_NOSES.length ? seeded(KID_NOSES, seed, 'kidnose') : null),
     // Hair drawn for the kid head (curation.KID_HAIR), for this child's gender and texture, when there is some.
     kidDrawnHair: ((own) => (own.length ? seeded(own, seed, 'kiddrawnhair') : null))(KID_HAIR[sex]?.[g.hairTexture] ?? KID_HAIR[sex]?.straight ?? []),
     // What a child wears while their own style is a grown-up's (a fitted style not marked for children): one of the
