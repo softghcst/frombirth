@@ -366,7 +366,7 @@ export const deepness = (skin) => Math.max(0, Math.min(1, (DEEP.from - luminance
 /** How big a kid's drawn nose is worn, about the middle of the template's nose box (256, 346 in the 512 frame). */
 export const KID_NOSE = { scale: 1.15 };
 /** How big a kid's drawn mouth is worn, about the middle of the template's mouth box (256, 400 in the 512 frame). */
-export const KID_LIP = { scale: 1 };
+export const KID_LIP = { scale: 1, sizes: {} };  // sizes: a design's own size, by id (1 as drawn)
 
 export const READABLE = { white: 0.2, line: 1.4, nose: 1.2, ink: '#170b06', noseInk: '#1a0c06' };
 
@@ -507,7 +507,7 @@ export function characterAvatarSvg(look, ctx = {}, opts = {}) {
     const es = 1 + st('eyeSize') * TWEAK_STEP.size, gap = st('eyeGap') * TWEAK_STEP.gap, up = st('eyeY') * TWEAK_STEP.height;
     const ns = KID_NOSE.scale * (1 + st('noseSize') * TWEAK_STEP.size);
     const at = (x, y, dx, k) => (dx || up || k !== 1 ? ` transform="translate(${n1(x + dx)} ${n1(y - up)}) scale(${n1(k)}) translate(${-x} ${-y})"` : '');
-    const ms = KID_LIP.scale * (1 + st('lipSize') * TWEAK_STEP.size);
+    const ms = KID_LIP.scale * (KID_LIP.sizes[d.lips] ?? 1) * (1 + st('lipSize') * TWEAK_STEP.size);
     return { eyeL: at(207, 312, -gap, es), eyeR: at(305, 312, gap, es), browL: at(207, 270, -gap, 1), browR: at(305, 270, gap, 1),
       nose: ns !== 1 ? ` transform="translate(256 346) scale(${n1(ns)}) translate(-256 -346)"` : '',
       lips: ms !== 1 ? ` transform="translate(256 400) scale(${n1(ms)}) translate(-256 -400)"` : '' };
