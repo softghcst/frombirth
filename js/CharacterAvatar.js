@@ -366,7 +366,9 @@ export const deepness = (skin) => Math.max(0, Math.min(1, (DEEP.from - luminance
 /** How big a kid's drawn nose is worn, about the middle of the template's nose box (256, 346 in the 512 frame). */
 export const KID_NOSE = { scale: 1.15 };
 /** How big a kid's drawn mouth is worn, about the middle of the template's mouth box (256, 400 in the 512 frame). */
-export const KID_LIP = { scale: 1, sizes: {} };  // sizes: a design's own size, by id (1 as drawn)
+// sizes: a design's own size, by id (1 as drawn). Soft smile, small round and rosebud are worn as drawn (the first two
+// were scaled down to fit, and a rosebud is meant to be tiny); the rest are a little small beside the kid eyes.
+export const KID_LIP = { scale: 1, sizes: { lips_kid_03_full_lips: 1.15, lips_kid_04_thin_smile: 1.15, lips_kid_05_cupids_bow: 1.15, lips_kid_06_neutral_straight: 1.15, lips_kid_07_heart: 1.15, lips_kid_08_wide_soft: 1.15, lips_kid_10_pout: 1.15, lips_kid_11_upturned: 1.15, lips_kid_12_soft_downturn: 1.15 } };
 
 export const READABLE = { white: 0.2, line: 1.4, nose: 1.2, ink: '#170b06', noseInk: '#1a0c06' };
 
