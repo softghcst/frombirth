@@ -280,7 +280,7 @@ export const KID_EYES = {
  * brows, placed exactly as drawn. While a gender has none, its children keep their own brows.
  */
 export const KID_BROWS = {
-  female: ['brows_kid_girl_01_soft_arch'],
+  female: ['brows_kid_girl_01_soft_arch', 'brows_kid_girl_02_straight_soft'],
   male: [],
 };
 
