@@ -390,9 +390,9 @@ function colorVars(look, ctx) {
   const vars = { 'skin-color': c.skin, 'hair-color': hair, 'hair-stroke': HAIR_STROKE, 'brow-color': brow, 'eye-color': c.eye, 'lip-color': c.lip, 'lip-upper': c.lipUpper, 'blush-color': c.blush,
     'eye-white': deep ? mixHex('#ffffff', c.skin, READABLE.white * deep) : null,
     // The bridge shadow of a shaded kid nose (nose_kid_01_classic): lighter on the fairest skin, where the usual
-    // shade reads as a grey stripe.
+    // shade reads as a gray stripe.
     'nose-bridge': luminance(c.skin) >= 0.65 ? 'color-mix(in srgb,var(--skin-color) 92%,#000)' : null,
-    // A shaded kid nose's shadows on light skin: darkened toward a warm brown, not black, which reads as grey there.
+    // A shaded kid nose's shadows on light skin: darkened toward a warm brown, not black, which reads as gray there.
     'nose-shade': luminance(c.skin) >= 0.35 ? '#5a2a14' : null,
     // Its highlight: the child's own skin, brighter in proportion (a deep warm glow on dark skin, a pale one on light).
     'nose-hi': c.skin ? noseHighlight(c.skin) : null };
@@ -496,7 +496,7 @@ export function characterAvatarSvg(look, ctx = {}, opts = {}) {
   // irises, highlights and teeth stay clean. A nose's lines are also made a little darker.
   const weigh = (w) => (deep ? ` style="--line-ink:${READABLE.ink};--line-width:${n1(w * deep)}"` : '');
   // A child's drawn eyes, brows and nose (kid template) show the proportions they were born with, as a grown-up's do:
-  // eye size, spacing and height about each eye's centre (the brows move with the eyes), and the nose's size.
+  // eye size, spacing and height about each eye's center (the brows move with the eyes), and the nose's size.
   const kid = (() => {
     const st = (k) => Math.max(-2, Math.min(2, Number(look.tweaks?.[k]) || 0));
     const es = 1 + st('eyeSize') * TWEAK_STEP.size, gap = st('eyeGap') * TWEAK_STEP.gap, up = st('eyeY') * TWEAK_STEP.height;
