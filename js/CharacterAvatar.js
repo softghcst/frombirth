@@ -359,11 +359,9 @@ export const deepness = (skin) => Math.max(0, Math.min(1, (DEEP.from - luminance
  *   nose    how much heavier the nose's dark lines get (frame units), in noseInk; its skin is never touched
  * The shapes of the features are not changed, and nobody's own colors are. The nose's skin is never
  * adjusted: it is drawn in exactly the face's skin color on every tone; only its lines get heavier.
- *   browInk how far a kid's drawn brows are darkened toward the line ink
- *   brow    how much bolder a kid's drawn brows get (frame units), by an edge in the brow's own color, never a lighter
- *           one (a light edge round brows read as a white outline on the deepest skin). Other brows are left as they are.
+ * The brows are left as they are: a light edge round them read as a white outline on the deepest skin.
  */
-export const READABLE = { white: 0.2, line: 1.4, nose: 1.2, brow: 2.2, browInk: 0.7, ink: '#170b06', noseInk: '#1a0c06' };
+export const READABLE = { white: 0.2, line: 1.4, nose: 1.2, ink: '#170b06', noseInk: '#1a0c06' };
 
 /** The outline of hairstyles drawn with color variables (var(--hair-stroke)): the heads' own outline color. */
 const HAIR_STROKE = '#23140f';
@@ -377,9 +375,7 @@ function colorVars(look, ctx) {
   const deep = deepness(c.skin);
   // --hair-stroke: the outline of hairstyles drawn with color variables, the same dark line as the heads.
   const vars = { 'skin-color': c.skin, 'hair-color': hair, 'hair-stroke': HAIR_STROKE, 'brow-color': brow, 'eye-color': c.eye, 'lip-color': c.lip, 'lip-upper': c.lipUpper, 'blush-color': c.blush,
-    'eye-white': deep ? mixHex('#ffffff', c.skin, READABLE.white * deep) : null,
-    // A kid's drawn brows on deep skin: darker, toward the line ink, so they stand out from the skin (READABLE.browInk).
-    'kid-brow': deep ? mixHex(brow, '#0a0504', READABLE.browInk * deep) : null };
+    'eye-white': deep ? mixHex('#ffffff', c.skin, READABLE.white * deep) : null };
   if (c.outfit) vars['outfit-color'] = c.outfit;
   // Babies and toddlers: no lid crease line (on their big eyes it reads as a second pair of brows).
   if (['baby', 'toddler', 'kid'].includes(ageStage(age))) vars['crease-color'] = 'transparent';
@@ -493,7 +489,7 @@ export function characterAvatarSvg(look, ctx = {}, opts = {}) {
     // Eyes drawn on the kid template are placed as drawn; any others are fitted to this face.
     /^eyes_kid_/.test(d.eyes ?? '') ? pair(d.eyes, '', '', weigh(READABLE.line)) : pair(d.eyes, f.eyesL, f.eyesR, weigh(READABLE.line)),
     // A baby's, toddler's or child's brows: one soft pair, lifted, set as wide as their eyes.
-    /^brows_kid_/.test(d.eyebrows ?? '') ? pair(d.eyebrows, '', '', deep ? ` style="--brow-color:var(--kid-brow);stroke:var(--kid-brow);stroke-width:${n1(READABLE.brow * deep)};stroke-linejoin:round"` : '') : youngFace ? pair(d.eyebrows, f.browsL, f.browsR) : use(d.eyebrows, f.eyebrows),
+    /^brows_kid_/.test(d.eyebrows ?? '') ? pair(d.eyebrows, '', '') : youngFace ? pair(d.eyebrows, f.browsL, f.browsR) : use(d.eyebrows, f.eyebrows),
     use(d.nose, `${f.nose ?? ''}${deep ? ` style="--line-ink:${READABLE.noseInk};--line-width:${n1(READABLE.nose * deep)}"` : ''}`),
     // A beard sits under the mouth, so a full one does not swallow it.
     d.beard && (ctx.age ?? 25) >= 16 ? use(d.beard, f.beard) : '',
