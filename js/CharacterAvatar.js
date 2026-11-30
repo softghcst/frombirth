@@ -379,7 +379,9 @@ function colorVars(look, ctx) {
     'eye-white': deep ? mixHex('#ffffff', c.skin, READABLE.white * deep) : null,
     // The bridge shadow of a shaded kid nose (nose_kid_01_cel_shaded): lighter on the fairest skin, where the usual
     // shade reads as a grey stripe.
-    'nose-bridge': luminance(c.skin) >= 0.65 ? 'color-mix(in srgb,var(--skin-color) 92%,#000)' : null };
+    'nose-bridge': luminance(c.skin) >= 0.65 ? 'color-mix(in srgb,var(--skin-color) 92%,#000)' : null,
+    // A shaded kid nose's shadows on light skin: darkened toward a warm brown, not black, which reads as grey there.
+    'nose-shade': luminance(c.skin) >= 0.35 ? '#5a2a14' : null };
   if (c.outfit) vars['outfit-color'] = c.outfit;
   // Babies and toddlers: no lid crease line (on their big eyes it reads as a second pair of brows).
   if (['baby', 'toddler', 'kid'].includes(ageStage(age))) vars['crease-color'] = 'transparent';
