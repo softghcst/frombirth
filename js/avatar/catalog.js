@@ -163,7 +163,11 @@ const seeded = (list, seed, salt) => list[hash(`${seed}:${salt}`) % list.length]
  */
 /** The kid mouth that goes with a grown-up mouth (the same for everyone born with it). Null while there are none. */
 export function kidLipsFor(lips) {
-  return KID_LIPS.length ? KID_LIPS[hash(`kidlips:${lips ?? ''}`) % KID_LIPS.length] : null;
+  if (!KID_LIPS.length) return null;
+  // The mouths people are born with, dealt out over the kid mouths in turn, so every kid mouth is someone's.
+  const born = [...new Set([...RESTING.lips, ...RESTING.lipsMasc])];
+  const i = born.indexOf(lips);
+  return KID_LIPS[(i >= 0 ? i : hash(`kidlips:${lips ?? ''}`)) % KID_LIPS.length];
 }
 function kidEyesFor(sex, heritage, seed) {
   const list = Object.entries(KID_EYES[sex] ?? {});
