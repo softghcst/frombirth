@@ -363,7 +363,7 @@ export const deepness = (skin) => Math.max(0, Math.min(1, (DEEP.from - luminance
  * The brows are left as they are: a light edge round them read as a white outline on the deepest skin.
  */
 /** How big a kid's drawn nose is worn, about the middle of the template's nose box (256, 346 in the 512 frame). */
-export const KID_NOSE = { scale: 1 };
+export const KID_NOSE = { scale: 1.15 };
 
 export const READABLE = { white: 0.2, line: 1.4, nose: 1.2, ink: '#170b06', noseInk: '#1a0c06' };
 
