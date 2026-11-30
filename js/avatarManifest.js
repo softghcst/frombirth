@@ -63,6 +63,7 @@ export const AVATAR_MANIFEST = {
     {"id": "brows_9", "file": "avatars/eyebrows/brows_9.svg", "label": "Brows 9"},
     {"id": "brows_kid_girl_01_soft_arch", "file": "avatars/eyebrows/brows_kid_girl_01_soft_arch.svg", "label": "Kid soft arch"},
     {"id": "brows_kid_girl_02_straight_soft", "file": "avatars/eyebrows/brows_kid_girl_02_straight_soft.svg", "label": "Kid straight soft"},
+    {"id": "brows_kid_girl_03_high_round_arch", "file": "avatars/eyebrows/brows_kid_girl_03_high_round_arch.svg", "label": "Kid high round arch"},
   ],
   noses: [
     {"id": "nose_10", "file": "avatars/noses/nose_10.svg", "label": "Nose 10", "shape": {"y": 305, "bottom": 349.0, "ink": [null, null, 6.8, 7.1, 7.3, 7.5, 7.8, 8.1, 8.5, 8.9, 9.5, 10.2, 11.2, 12.5, 14.3, 15.9, 16.9, 17.3, 17.3, 16.7, 15.3, 12.0, null], "all": [3.1, 5.8, 6.8, 7.1, 7.3, 7.5, 7.8, 8.1, 8.5, 9.0, 9.6, 10.2, 11.2, 12.6, 14.3, 15.9, 17.0, 17.3, 17.3, 16.8, 15.4, 12.6, null]}},
