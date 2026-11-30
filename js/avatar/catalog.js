@@ -69,13 +69,13 @@ export const fittedFor = (texture) => FITTED_STYLES.filter((s) => s.type === 'an
 /** Every list of options, by the key it is saved under. */
 export const CATALOG = {
   head: HEADS, skin: SKIN_TONES, eyes: parts('eyes', (p) => p.id !== EXPRESSION.crying && !/^eyes_kid_/.test(p.id)).map((e) => (/^eyes_[fm]_/.test(e.id) ? { ...e, name: e.name.replace(/^[FM] /, '').replace(/^./, (ch) => ch.toUpperCase()) } : e)), // crying eyes appear only when something sad is happening
-  eyeColor: EYE_COLORS, brows: parts('eyebrows', (p) => p.id !== EXPRESSION.sadBrows), nose: parts('noses'), lips: parts('lips'),
+  eyeColor: EYE_COLORS, brows: parts('eyebrows', (p) => p.id !== EXPRESSION.sadBrows && !/^brows_kid_/.test(p.id)), nose: parts('noses', (p) => !/^nose_kid_/.test(p.id)), lips: parts('lips'),
   hairColor: HAIR_COLORS.filter((c) => c.natural), hairTexture: HAIR_TEXTURES, marks: MARKS,
   hair: [...HAIR_STYLES, ...FITTED_STYLES], hairDye: HAIR_COLORS, glasses: parts('glasses'),
   makeup: parts('makeup', (p) => !MARK_FILES.has(p.id)), lipColor: LIP_COLORS, jewelry: parts('jewelry'),
   outfit: parts('clothes', (p) => !AUTO_OUTFIT.test(p.id)), outfitColor: OUTFIT_COLORS, hat: [],
   // Shaped brows from the salon or barber, worn over the brows a person was born with (any of the brows).
-  browStyle: parts('eyebrows', (p) => p.id !== EXPRESSION.sadBrows),
+  browStyle: parts('eyebrows', (p) => p.id !== EXPRESSION.sadBrows && !/^brows_kid_/.test(p.id)),  // kid brows are worn 7 to 13 only
   // Beards, from the barbershop: any facial_hair artwork in the manifest (none at the moment).
   beard: AVATAR_MANIFEST.facial_hair ? parts('facial_hair') : [],
   // A baby's and a child's own look, chosen in the editor's Baby and Child views (null: picked for them from the seed).

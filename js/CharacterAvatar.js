@@ -376,7 +376,10 @@ function colorVars(look, ctx) {
   const deep = deepness(c.skin);
   // --hair-stroke: the outline of hairstyles drawn with color variables, the same dark line as the heads.
   const vars = { 'skin-color': c.skin, 'hair-color': hair, 'hair-stroke': HAIR_STROKE, 'brow-color': brow, 'eye-color': c.eye, 'lip-color': c.lip, 'lip-upper': c.lipUpper, 'blush-color': c.blush,
-    'eye-white': deep ? mixHex('#ffffff', c.skin, READABLE.white * deep) : null };
+    'eye-white': deep ? mixHex('#ffffff', c.skin, READABLE.white * deep) : null,
+    // The bridge shadow of a shaded kid nose (nose_kid_01_cel_shaded): lighter on the fairest skin, where the usual
+    // shade reads as a grey stripe.
+    'nose-bridge': luminance(c.skin) >= 0.65 ? 'color-mix(in srgb,var(--skin-color) 92%,#000)' : null };
   if (c.outfit) vars['outfit-color'] = c.outfit;
   // Babies and toddlers: no lid crease line (on their big eyes it reads as a second pair of brows).
   if (['baby', 'toddler', 'kid'].includes(ageStage(age))) vars['crease-color'] = 'transparent';
