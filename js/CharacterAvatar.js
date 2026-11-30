@@ -367,6 +367,15 @@ export const READABLE = { white: 0.2, line: 1.4, nose: 1.2, ink: '#170b06', nose
 /** The outline of hairstyles drawn with color variables (var(--hair-stroke)): the heads' own outline color. */
 const HAIR_STROKE = '#23140f';
 
+/** A shaded kid nose's highlight on this skin: each channel brightened by a share of itself, so it stays the skin's own hue. */
+function noseHighlight(skin) {
+  const h = String(skin).replace('#', '');
+  const ch = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) || 0);
+  // On light skin a share of itself would be white: there, a step toward a warm cream instead, whichever is softer.
+  const cream = [255, 243, 234];
+  return '#' + ch.map((v, i) => Math.min(Math.round(v * 1.16 + 10), Math.round(v + (cream[i] - v) * 0.45), 255).toString(16).padStart(2, '0')).join('');
+}
+
 function colorVars(look, ctx) {
   const c = look.colors ?? {};
   const age = ctx.age ?? 25;
@@ -381,7 +390,9 @@ function colorVars(look, ctx) {
     // shade reads as a grey stripe.
     'nose-bridge': luminance(c.skin) >= 0.65 ? 'color-mix(in srgb,var(--skin-color) 92%,#000)' : null,
     // A shaded kid nose's shadows on light skin: darkened toward a warm brown, not black, which reads as grey there.
-    'nose-shade': luminance(c.skin) >= 0.35 ? '#5a2a14' : null };
+    'nose-shade': luminance(c.skin) >= 0.35 ? '#5a2a14' : null,
+    // Its highlight: the child's own skin, brighter in proportion (a deep warm glow on dark skin, a pale one on light).
+    'nose-hi': c.skin ? noseHighlight(c.skin) : null };
   if (c.outfit) vars['outfit-color'] = c.outfit;
   // Babies and toddlers: no lid crease line (on their big eyes it reads as a second pair of brows).
   if (['baby', 'toddler', 'kid'].includes(ageStage(age))) vars['crease-color'] = 'transparent';
