@@ -483,7 +483,7 @@ export function characterAvatarSvg(look, ctx = {}, opts = {}) {
   // Hair is fitted to this head from the measurements of both (js/avatar/hairFit.js).
   // A baby's or kid's hair is drawn on that child's template, where it belongs: as it is (BABY_HAIR_DRAWN), snapped onto the skull.
   const bf = BABY_HAIR_FIT[d.hair] ?? KID_HAIR_FIT[d.hair];
-  const hairAt = BABY_HAIR_DRAWN.test(d.hair ?? '') ? (bf ? ` transform="translate(${bf.cx} ${bf.ay}) scale(${bf.sx} ${bf.sy}) translate(${-bf.cx} ${-bf.ay})"` : '') : hf ? ` transform="translate(${hf.tx} ${hf.ty}) scale(${hf.sx} ${hf.sy}) translate(-256 ${-T.face.top})"` : f.hair ?? '';
+  const hairAt = BABY_HAIR_DRAWN.test(d.hair ?? '') ? (bf ? ` transform="translate(${bf.cx + (bf.dx ?? 0)} ${bf.ay + (bf.dy ?? 0)}) scale(${bf.sx} ${bf.sy}) translate(${-bf.cx} ${-bf.ay})"` : '') : hf ? ` transform="translate(${hf.tx} ${hf.ty}) scale(${hf.sx} ${hf.sy}) translate(-256 ${-T.face.top})"` : f.hair ?? '';
   // A style too tall for the picture is flattened above the crown: the part above the line is drawn
   // again, squeezed toward it, so the two halves still meet along it.
   const hairLayer = (clip) => {
