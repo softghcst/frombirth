@@ -366,13 +366,12 @@ export const deepness = (skin) => Math.max(0, Math.min(1, (DEEP.from - luminance
 /** How big a kid's drawn nose is worn, about the middle of the template's nose box (256, 346 in the 512 frame). */
 export const KID_NOSE = { scale: 1.15 };
 /**
- * A shadow under a child's chin, on the neck, to go with their shaded nose and mouth: a flat shape laid over the skin in
+ * Shadows on a child's face: under the chin, on the neck, and under the hair, to go with their shaded nose and mouth: a flat shape laid over the skin in
  * multiply, so it takes every skin tone's own color.
  */
 export const KID_SHADE = { on: true, neck: '#cfa491',
-  // Being tried (off): the hair's shadow on the forehead and temples, inside the ears, and along the jaw on the side away
-  // from the light. Each is laid over the skin in multiply, like the neck's.
-  hair: false, ears: false, jaw: false, shade: '#d2ab97' };
+  // And the hair's shadow on the forehead and temples: the front hair's silhouette, moved down a little.
+  hair: true, shade: '#d2ab97' };
 /** How big a kid's drawn mouth is worn, about the middle of the template's mouth box (256, 400 in the 512 frame). */
 // sizes: a design's own size, by id (1 as drawn). Soft smile, small round and rosebud are worn as drawn (the first two
 // were scaled down to fit, and a rosebud is meant to be tiny); the rest are a little small beside the kid eyes.
@@ -537,7 +536,6 @@ export function characterAvatarSvg(look, ctx = {}, opts = {}) {
     d.aging.length ? `<g clip-path="url(#pw-face-${n})">${d.aging.map((a) => use(a, `${f.aging ?? ''} opacity=".38"`)).join('')}</g>` : '',
     kidShade ? `<g clip-path="url(#pw-face-${n})" style="mix-blend-mode:multiply"><path d="M219 433Q256 452 295 433L295 447Q256 467 219 447Z" fill="${KID_SHADE.neck}"/></g>` : '',
     kidShade && KID_SHADE.hair && d.hair ? `<g clip-path="url(#pw-face-${n})" style="mix-blend-mode:multiply"><g transform="translate(-2 5)" filter="url(#pw-sil-${n})">${hairLayer(`pw-front-${n}`)}</g></g>` : '',
-    kidShade && (KID_SHADE.ears || KID_SHADE.jaw) ? `<g clip-path="url(#pw-face-${n})" style="mix-blend-mode:multiply" fill="${KID_SHADE.shade}">${KID_SHADE.ears ? '<ellipse cx="133" cy="332" rx="7" ry="14"/><ellipse cx="379" cy="332" rx="7" ry="14"/>' : ''}${KID_SHADE.jaw ? '<path d="M155 348L158 365L162 378L169 390L178 402L191 414L210 427L240 440L215 422L198 411L186 400L177 389L170 377L165 364Z"/>' : ''}</g>` : '',
     // Eyes drawn on the kid template are placed as drawn; any others are fitted to this face.
     /^eyes_kid_/.test(d.eyes ?? '') ? pair(d.eyes, kid.eyeL, kid.eyeR, weigh(READABLE.line)) : pair(d.eyes, f.eyesL, f.eyesR, weigh(READABLE.line)),
     // A baby's, toddler's or child's brows: one soft pair, lifted, set as wide as their eyes.
