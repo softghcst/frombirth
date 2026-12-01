@@ -366,14 +366,14 @@ export const deepness = (skin) => Math.max(0, Math.min(1, (DEEP.from - luminance
 /** How big a kid's drawn nose is worn, about the middle of the template's nose box (256, 346 in the 512 frame). */
 export const KID_NOSE = { scale: 1.15 };
 /**
- * Shadows on a child's face: under the chin, on the neck, and under the hair, to go with their shaded nose and mouth: a flat shape laid over the skin in
+ * Shadows on a child's face: under the chin, on the neck, under the hair and inside the ears, to go with their shaded nose and mouth: a flat shape laid over the skin in
  * multiply, so it takes every skin tone's own color.
  */
 export const KID_SHADE = { on: true, neck: '#cfa491',
   // And the hair's shadow on the forehead and temples: the front hair's silhouette, moved down a little.
   hair: true, shade: '#d2ab97',
-  // Being tried (off): the hollow of each ear, under its inner fold and inside its rim.
-  ears: false, earShade: '#dfbcaa' };
+  // And the hollow of each ear, under its inner fold and inside its rim.
+  ears: true, earShade: '#dfbcaa' };
 /** How big a kid's drawn mouth is worn, about the middle of the template's mouth box (256, 400 in the 512 frame). */
 // sizes: a design's own size, by id (1 as drawn). Soft smile, small round and rosebud are worn as drawn (the first two
 // were scaled down to fit, and a rosebud is meant to be tiny); the rest are a little small beside the kid eyes.
