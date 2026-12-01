@@ -373,7 +373,10 @@ export const KID_SHADE = { on: true, neck: '#cfa491',
   // And the hair's shadow on the forehead and temples: the front hair's silhouette, moved down a little.
   hair: true, shade: '#d2ab97',
   // And the hollow of each ear, under its inner fold and inside its rim.
-  ears: true, earShade: '#dfbcaa' };
+  ears: true, earShade: '#dfbcaa',
+  // Being tried (off): a lighter crescent along the bottom of each iris, where light comes in: the iris, less the iris
+  // moved up a little, in the child's eye color lightened.
+  iris: false, irisLift: 4.5, irisLight: 55 };
 /** How big a kid's drawn mouth is worn, about the middle of the template's mouth box (256, 400 in the 512 frame). */
 // sizes: a design's own size, by id (1 as drawn). Soft smile, small round and rosebud are worn as drawn (the first two
 // were scaled down to fit, and a rosebud is meant to be tiny); the rest are a little small beside the kid eyes.
@@ -501,6 +504,15 @@ export function characterAvatarSvg(look, ctx = {}, opts = {}) {
     return `<g clip-path="url(#pw-low-${n})">${g}</g><g transform="translate(0 ${hf.line}) scale(1 ${hf.squash}) translate(0 ${-hf.line})" clip-path="url(#pw-high-${n})">${g}</g>`;
   };
   const kidShade = KID_SHADE.on && ageStage(ctx.age ?? 25) === 'kid';
+  if (kidShade && KID_SHADE.iris && /^eyes_kid_/.test(d.eyes ?? '')) {
+    // The iris picked out by color: with the eye color pure green and the whites black, alpha is green less red, so
+    // the iris (in all its shades) shows and the ink, whites and cream catchlights do not.
+    const sel = (id, rgb) => `<filter id="${id}" x="0" y="0" width="512" height="512" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 ${rgb} 0 0 0 0 ${rgb} 0 0 0 0 ${rgb} -1 1 0 0 0"/><feComponentTransfer><feFuncA type="discrete" tableValues="0 1"/></feComponentTransfer></filter>`;
+    const eye = (extra) => `<use href="${href(d.eyes)}" style="--eye-color:#00ff00;--eye-white:#000000"${extra}/>`;
+    defs.push(sel(`pw-irw-${n}`, 1), sel(`pw-irb-${n}`, 0),
+      `<mask id="pw-iris-${n}" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">${eye(` filter="url(#pw-irw-${n})"`)}</mask>`,
+      `<mask id="pw-irup-${n}" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512"><rect width="512" height="512" fill="#fff"/><g transform="translate(0 ${-KID_SHADE.irisLift})">${eye(` filter="url(#pw-irb-${n})"`)}</g></mask>`);
+  }
   if (kidShade && KID_SHADE.hair) defs.push(`<filter id="pw-sil-${n}" x="-0.2" y="-0.2" width="1.4" height="1.4" color-interpolation-filters="sRGB"><feFlood flood-color="${KID_SHADE.shade}"/><feComposite in2="SourceAlpha" operator="in"/></filter>`);
   if (hf && hf.squash < 1) defs.push(`<clipPath id="pw-low-${n}"><rect x="-400" y="${hf.line}" width="1312" height="1400"/></clipPath><clipPath id="pw-high-${n}"><rect x="-400" y="-2000" width="1312" height="${2000 + hf.line}"/></clipPath>`);
   // Eyes and brows are drawn as a pair in one file: each half is shown separately so they can sit closer or further apart.
@@ -541,6 +553,7 @@ export function characterAvatarSvg(look, ctx = {}, opts = {}) {
     kidShade && KID_SHADE.hair && d.hair ? `<g clip-path="url(#pw-face-${n})" style="mix-blend-mode:multiply"><g transform="translate(-2 5)" filter="url(#pw-sil-${n})">${hairLayer(`pw-front-${n}`)}</g></g>` : '',
     // Eyes drawn on the kid template are placed as drawn; any others are fitted to this face.
     /^eyes_kid_/.test(d.eyes ?? '') ? pair(d.eyes, kid.eyeL, kid.eyeR, weigh(READABLE.line)) : pair(d.eyes, f.eyesL, f.eyesR, weigh(READABLE.line)),
+    kidShade && KID_SHADE.iris && /^eyes_kid_/.test(d.eyes ?? '') ? [[kid.eyeL, 'l'], [kid.eyeR, 'r']].map(([t, side]) => `<g${t} clip-path="url(#pw-${side}-${n})"><g mask="url(#pw-iris-${n})"><rect x="0" y="200" width="512" height="200" mask="url(#pw-irup-${n})" style="fill:color-mix(in srgb,var(--eye-color) ${KID_SHADE.irisLight}%,#fff)"/></g></g>`).join('') : '',
     // A baby's, toddler's or child's brows: one soft pair, lifted, set as wide as their eyes.
     /^brows_kid_/.test(d.eyebrows ?? '') ? pair(d.eyebrows, kid.browL, kid.browR) : youngFace ? pair(d.eyebrows, f.browsL, f.browsR) : use(d.eyebrows, f.eyebrows),
     use(d.nose, `${/^nose_kid_/.test(d.nose ?? '') ? kid.nose : f.nose ?? ''}${deep ? ` style="--line-ink:${READABLE.noseInk};--line-width:${n1(READABLE.nose * deep)}"` : ''}`),
