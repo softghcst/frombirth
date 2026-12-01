@@ -21,7 +21,7 @@ const KINDS = [
   // so a drawing that leaves the skull showing is caught (look at it, and have it redrawn).
   { prefix: 'hair_kid_', file: 'heads/kid.svg', head: 'head_00_kid', out: 'kidHairFit.js', name: 'KID_HAIR_FIT', who: 'kid', slack: 14, min: 1, max: 1, tol: 4,
     // Set by hand: styles whose sides sat out from the head, narrowed (and centered) so they hug it at the temples.
-    fixed: {"hair_kid_girl_curly_09_pineapple": {"sx": 0.927, "sy": 1, "cx": 384.5, "ay": 260, "dx": -5.5, "dy": -3}, "hair_kid_girl_curly_11_puff_pigtails": {"sx": 0.94, "sy": 1, "cx": 267.7, "ay": 260}, "hair_kid_girl_coily_15_bantu_knots": {"sx": 0.934, "sy": 1, "cx": 261.2, "ay": 260}, "hair_kid_girl_straight_02_ponytail": {"sx": 0.93, "sy": 1, "cx": 256.0, "ay": 260, "dx": 6.5}} },
+    fixed: {"hair_kid_girl_curly_09_pineapple": {"sx": 0.938, "sy": 1, "cx": 384.5, "ay": 260, "dx": -2.5, "dy": -3}, "hair_kid_girl_curly_11_puff_pigtails": {"sx": 0.94, "sy": 1, "cx": 267.7, "ay": 260}, "hair_kid_girl_coily_15_bantu_knots": {"sx": 0.934, "sy": 1, "cx": 261.2, "ay": 260}, "hair_kid_girl_straight_02_ponytail": {"sx": 0.93, "sy": 1, "cx": 256.0, "ay": 260, "dx": 6.5}} },
 ];
 const MARGIN = 2.5; // how far outside the head's outline the hair's edge sits (512 units): covers the outline's ink
 
