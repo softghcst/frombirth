@@ -70,6 +70,11 @@ const FITTED_FRONT = ['hair_base', 'hair_bangs', 'hair_lines'];
 
 /** Where the jaw is on the template face: hair above this line is drawn again in front of the face. */
 const FRONT_HAIR_CUT = 404;
+/**
+ * Kid hairstyles drawn in front of the face only above a higher line (512 frame): their sides hang down beside the jaw,
+ * where their inner outline would lie on the face's and show as stray lines. Below it they are drawn behind the head.
+ */
+const KID_HAIR_FRONT = { hair_kid_girl_wavy_06_half_up_bow: 352 };
 /** Under a hat, hair above this line is hidden; bulky styles lose everything above the ears. */
 const HAT_LINE = 262;
 const BULKY_HAT_LINE = 316;
@@ -461,7 +466,7 @@ export function characterAvatarSvg(look, ctx = {}, opts = {}) {
   const hf = d.hair && !fitted && !BABY_HAIR_DRAWN.test(d.hair) ? hairFit(d.hair, d.head) : null;
   const chin = PART_BY_ID[d.head]?.fit?.chin;
   // An anchored older style is already in the head's own coordinates: it is cut at the chin as it is.
-  const frontCut = hf && chin ? Math.round(T.face.top + (chin - 2 - hf.ty) / hf.sy) : fitted && legacy && chin ? Math.round(chin - 2) : FRONT_HAIR_CUT;
+  const frontCut = KID_HAIR_FRONT[d.hair] ?? (hf && chin ? Math.round(T.face.top + (chin - 2 - hf.ty) / hf.sy) : fitted && legacy && chin ? Math.round(chin - 2) : FRONT_HAIR_CUT);
   // Some are kept off the face (frontCut, per head: where the window's top is): in front of the face they are drawn only
   // outside a wide oval over the face, from that line down to the chin, so locks that would hang over the eyes and
   // cheeks sit behind it and the hair's edge across the skin curves down to the ears like a hairline, not a straight cut.
