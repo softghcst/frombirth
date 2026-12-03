@@ -19,8 +19,9 @@ iris = sorted([c for c in pal if c not in white + shine + ink], key=lum, reverse
 order = [(c, True) for c in white] + [(c, True) for c in iris] + [(c, False) for c in ink] + [(c, False) for c in shine]
 paths = []
 
-def fill_holes(m, max_area):
-    """Fills the holes of a mask (background not reachable from its border); with max_area, only holes up to that size."""
+def fill_holes(m, max_area, keep=None):
+    """Fills the holes of a mask (background not reachable from its border); with max_area, only holes up to that size.
+    A hole for which keep(its pixels) is true is left open."""
     W, H = m.size
     inv = m.point(lambda v: 0 if v else 255)
     ImageDraw.floodfill(inv, (0, 0), 128)
@@ -35,7 +36,7 @@ def fill_holes(m, max_area):
                 for c, d in ((a+1, b), (a-1, b), (a, b+1), (a, b-1)):
                     if 0 <= c < W and 0 <= d < H and p[c, d] == 255 and (c, d) not in seen:
                         seen.add((c, d)); stack.append((c, d))
-            if max_area is None or len(comp) <= max_area:
+            if (max_area is None or len(comp) <= max_area) and not (keep and keep(comp)):
                 for a, b in comp: q[a, b] = 255
     return mp
 def hull(points):
@@ -57,7 +58,14 @@ def iris_underlay():
     so the iris shades never leave a gap under the pupil where the background would show as a pale ring."""
     m = Image.new('L', (W, H), 0); d = ImageDraw.Draw(m)
     for a, b in ((0, W // 2), (W // 2, W)):
-        pts = [(x, y) for y in range(H) for x in range(a, b) if px[x, y][3] > 127 and px[x, y][:3] in iris]
+        # Only the iris itself: thin strays of its color (a snapped line edge at a lid's corner) are opened away first,
+        # or the hull would reach out to them as a wedge.
+        im_ = Image.new('L', (W, H), 0); ip = im_.load()
+        for y in range(H):
+            for x in range(a, b):
+                if px[x, y][3] > 127 and px[x, y][:3] in iris: ip[x, y] = 255
+        op = im_.filter(ImageFilter.MinFilter(7)).load()
+        pts = [(x, y) for y in range(H) for x in range(a, b) if op[x, y]]
         if len(pts) > 2: d.polygon(hull(pts), fill=255)
     return m
 
@@ -79,7 +87,9 @@ for i, (c, grow) in enumerate(order):
     # Every layer is traced without holes (the manifest build paints a hole as a white shape, which showed as a pale ring
     # in a pupil); a hole's colour is drawn by the layer above it anyway.
     # Lower layers: every hole. The ink layer: only small ones (its lid and lower lid lines enclose the whole eye).
-    m = fill_holes(m, None if grow else 600)
+    # A small white of the eye shut in by the lid lines (a narrow eye's) is a hole in the ink that must stay open.
+    whites = lambda comp: sum(1 for a, b in comp if px[a, b][3] > 127 and px[a, b][:3] in white) * 2 > len(comp)
+    m = fill_holes(m, None if grow else 600, None if grow else whites)
     if grow:
         m = m.filter(ImageFilter.MaxFilter(5))
     big = m.resize((W * K, H * K), Image.BICUBIC).filter(ImageFilter.GaussianBlur(K * 0.8)).point(lambda v: 0 if v > 127 else 255)
