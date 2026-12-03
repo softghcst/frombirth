@@ -22,11 +22,11 @@ OUT.mkdir(parents=True, exist_ok=True)
 geometry = {}
 
 
-def bbox(im, threshold=6):
+def bbox(im, threshold=10):
     return im.split()[3].point(lambda v: 255 if v > threshold else 0).getbbox()
 
 
-def crop(im, margin=8):
+def crop(im, margin=3):
     x0, y0, x1, y1 = bbox(im)
     return im.crop((max(0, x0 - margin), max(0, y0 - margin), min(im.width, x1 + margin), min(im.height, y1 + margin))), (max(0, x0 - margin), max(0, y0 - margin))
 
@@ -86,7 +86,16 @@ def card_like(name, out, width, seed=None):
 
 header = Image.open(SRC / 'header.png').convert('RGB')
 save(header, 'header.webp', 1240, quality=82)
-page = Image.open(SRC / 'page_background.png').convert('RGB')
+# The paper repeats down the page, so it is made into a seamless tile: four rings long (the rings are about 360px
+# apart, at 151, 506, 866 and 1230; the fifth, at 1596, is where the next tile's first one falls), with its last
+# rows faded into its first, so neither the paper's shading nor the spine shows a line where one tile meets the next.
+master = Image.open(SRC / 'page_background.png').convert('RGB')
+TILE, BLEND = 1445, 100
+page = master.crop((0, 0, master.width, TILE))
+for y in range(BLEND):
+    w = y / BLEND  # 0 at the top (all continuation), 1 at the end of the blend (all the tile's own row)
+    row = Image.blend(master.crop((0, TILE + y, master.width, TILE + y + 1)), master.crop((0, y, master.width, y + 1)), w)
+    page.paste(row, (0, y))
 save(page, 'page.webp', 887, quality=80)
 
 # The binder by itself (the spine and its rings, cut from the page): laid over the torn paper, so the paper is tucked

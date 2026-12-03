@@ -221,7 +221,7 @@ function scrapbookPage(slots, graves) {
   };
   return `
     <main class="title-screen sb-page" data-landing="scrapbook"><div class="sb-sheet">
-      ${deco('torn-paper.webp', 'sb-torn', 200, 1334)}
+      ${deco('torn-paper.webp', 'sb-torn', 200, 1382)}
       <div class="sb-binder" aria-hidden="true"></div>
       <header class="lp-hero sb-hero">
         <img class="sb-header-art" src="${ART}header.webp" width="1240" height="580" alt="" aria-hidden="true" fetchpriority="high" draggable="false">
@@ -240,7 +240,7 @@ function scrapbookPage(slots, graves) {
         </div>
         ${cloud.signedIn() ? `<p class="sync-line sb-sync" data-sync-line><span>${esc(cloudLine())}</span></p>` : ''}
         <section class="lp-section sb-section sb-lives" aria-labelledby="lp-lives">
-          ${deco('leaves.webp', 'sb-leaves', 420, 377)}
+          ${deco('leaves.webp', 'sb-leaves', 420, 376)}
           <h2 id="lp-lives" class="sb-banner"><span>Your Lives</span></h2>
           <div class="sb-stack">${slots.map(card).join('') || `<div class="lp-empty sb-empty"><strong>Your next life is waiting.</strong><p>Begin a random life or design your own story.</p></div>`}</div>
           ${deco('crayons.webp', 'sb-crayons', 420, 299)}

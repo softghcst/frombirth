@@ -43,10 +43,12 @@ body:has(.title-screen[data-landing="scrapbook"]) { background: var(--sb-desk, #
   letter-spacing: .01em; white-space: nowrap; overflow: hidden; }
 
 /* ---------- The leaf: the content column, clear of the spine ---------- */
-.sb-leaf { position: relative; z-index: 3; padding: 1cqw 3.5cqw 0 calc(4.848cqw + 3.5cqw); }
+/* The spacing is kept close (8 to 14px) so the page reads as one sheet: the pieces overlap a little where real
+   scrapbook paper would (the crayons reach under the Past Lives banner; the stickers sit on their cards' corners). */
+.sb-leaf { position: relative; z-index: 3; padding: 0 3.5cqw 0 calc(4.848cqw + 3.5cqw); }
 
 /* ---------- The buttons: each is its supplied picture, at its own proportions, with live words over its blank part ---------- */
-.title-screen[data-landing="scrapbook"] .lp-actions { max-width: none; margin: 1.5cqw 0 0; display: grid; gap: 2.2cqw; }
+.title-screen[data-landing="scrapbook"] .lp-actions { max-width: none; margin: 4px 0 0; display: grid; gap: 10px; }
 .title-screen[data-landing="scrapbook"] .sb-art-btn { position: relative; display: block; width: 100%; min-height: 0; margin: 0; padding: 0; border: 0;
   border-radius: 14px; background: var(--sb-art) center / 100% 100% no-repeat; box-shadow: none; color: var(--sb-plum); cursor: pointer;
   font-family: var(--sb-round); font-weight: 600; letter-spacing: .005em; text-align: center; transition: transform .1s ease; -webkit-tap-highlight-color: transparent; min-width: 0; }
@@ -54,17 +56,17 @@ body:has(.title-screen[data-landing="scrapbook"]) { background: var(--sb-desk, #
 .title-screen[data-landing="scrapbook"] .sb-art-btn:active { transform: translateY(1.5px) scale(.992); }
 .title-screen[data-landing="scrapbook"] .sb-art-btn .lp-label { position: absolute; top: 0; bottom: 0; display: flex; align-items: center; justify-content: center;
   padding: 0; line-height: 1.05; white-space: nowrap; }
-.sb-random { --sb-art: url("../assets/scrapbook/button-random.webp"); aspect-ratio: 1080 / 260; }
+.sb-random { --sb-art: url("../assets/scrapbook/button-random.webp"); aspect-ratio: 1080 / 257; }
 .title-screen[data-landing="scrapbook"] .sb-random .lp-label { left: 30%; right: 5%; font-size: 5.5cqw; bottom: 6%; }
-.sb-design { --sb-art: url("../assets/scrapbook/button-design.webp"); aspect-ratio: 1080 / 236; }
+.sb-design { --sb-art: url("../assets/scrapbook/button-design.webp"); aspect-ratio: 1080 / 231; }
 .title-screen[data-landing="scrapbook"] .sb-design .lp-label { left: 35%; right: 16%; font-size: 5.5cqw; }
-.title-screen[data-landing="scrapbook"] .lp-utils { display: grid; grid-template-columns: 1fr 1fr; gap: 2.6cqw; align-items: center; }
+.title-screen[data-landing="scrapbook"] .lp-utils { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: center; }
 /* The World and Settings: half a row each; the button keeps a comfortable height to tap, the picture its own shape. */
-/* (Half the leaf is 42.8% of the page; the taller picture, Settings, is 11.9% high there. Both get that height, or 44px.) */
-.title-screen[data-landing="scrapbook"] .lp-util.sb-art-btn { min-width: 0; height: max(44px, 11.9cqw); aspect-ratio: auto; background-size: 100% auto; }
-.sb-world { --sb-art: url("../assets/scrapbook/button-world.webp"); aspect-ratio: 640 / 160; }
+/* (Half the leaf is about 42.8% of the page; the taller picture, Settings, is 11.7% high there. Both get that height, or 44px.) */
+.title-screen[data-landing="scrapbook"] .lp-util.sb-art-btn { min-width: 0; height: max(44px, 11.7cqw); aspect-ratio: auto; background-size: 100% auto; }
+.sb-world { --sb-art: url("../assets/scrapbook/button-world.webp"); aspect-ratio: 640 / 158; }
 .title-screen[data-landing="scrapbook"] .sb-world .lp-label { left: 37%; right: 7%; font-size: 4.1cqw; }
-.sb-settings { --sb-art: url("../assets/scrapbook/button-settings.webp"); aspect-ratio: 640 / 178; }
+.sb-settings { --sb-art: url("../assets/scrapbook/button-settings.webp"); aspect-ratio: 640 / 175; }
 .title-screen[data-landing="scrapbook"] .sb-settings .lp-label { left: 38%; right: 7%; font-size: 4.1cqw; }
 
 /* The two empty Polaroids (Design a Life, and each life card): the face goes in the photo window only. The window's
@@ -75,65 +77,69 @@ body:has(.title-screen[data-landing="scrapbook"]) { background: var(--sb-desk, #
 .sb-photo .sb-snap { position: absolute; left: 0; width: 100%; aspect-ratio: 1; display: block; }
 .sb-photo .sb-snap svg { display: block; width: 100%; height: 100%; }
 .title-screen[data-landing="scrapbook"] .sb-design-photo { --sb-window: url("../assets/scrapbook/button-design-photo.png");
-  left: 11.625%; top: 10.893%; width: 16.341%; height: 74.51%; }
+  left: 11.409%; top: 9.843%; width: 16.443%; height: 76.51%; }
 .sb-design-photo .sb-snap { top: 47%; transform: translateY(-50%) rotate(-14deg) scale(.9); }
 
 /* ---------- The sync note: the supplied torn strip with its cloud, the account and its status written on it ---------- */
-.title-screen[data-landing="scrapbook"] .sb-sync { position: relative; display: block; margin: 3cqw 0 0; padding: 0; width: 100%; aspect-ratio: 1080 / 116;
+.title-screen[data-landing="scrapbook"] .sb-sync { position: relative; display: block; margin: 10px 0 0; padding: 0; width: 100%; aspect-ratio: 1080 / 110;
   background: url("../assets/scrapbook/cloud-sync.webp") center / 100% 100% no-repeat; color: var(--sb-plum); text-align: left; }
 .sb-sync > span { position: absolute; left: 19.5%; right: 9%; top: 6%; bottom: 0; display: flex; align-items: center;
   font-family: var(--sb-round); font-weight: 500; font-size: 3.2cqw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* ---------- Your Lives: the purple banner with its paperclip ---------- */
-.title-screen[data-landing="scrapbook"] .lp-section.sb-section { position: relative; max-width: none; margin: 5cqw 0 0; }
-.title-screen[data-landing="scrapbook"] .sb-banner { position: relative; z-index: 1; width: 58cqw; aspect-ratio: 720 / 199; margin: 0 0 3.5cqw -2.5cqw; padding: 0;
+.title-screen[data-landing="scrapbook"] .lp-section.sb-section { position: relative; max-width: none; margin: 12px 0 0; }
+.title-screen[data-landing="scrapbook"] .sb-banner { position: relative; z-index: 1; width: 58cqw; aspect-ratio: 720 / 196; margin: 0 0 12px -2.5cqw; padding: 0;
   background: url("../assets/scrapbook/your-lives.webp") center / 100% 100% no-repeat; }
 .sb-banner > span { position: absolute; left: 21%; right: 15%; top: 14%; bottom: 8%; display: flex; align-items: center; justify-content: center;
   font-family: var(--sb-round); font-weight: 700; font-size: 6.5cqw; line-height: 1; color: var(--sb-cream); white-space: nowrap;
   text-shadow: 0 1px 0 rgba(60, 10, 50, .35); }
-.sb-leaves { z-index: 0; right: -10cqw; top: 9cqw; width: 34cqw; transform: rotate(14deg); filter: drop-shadow(0 2px 3px rgba(120, 70, 20, .18)); }
-.sb-crayons { position: relative; z-index: 0; width: 36cqw; margin: -1cqw -2cqw 0 auto; transform: rotate(-4deg); }
+.sb-leaves { z-index: 0; right: -10cqw; top: 7cqw; width: 34cqw; transform: rotate(14deg); filter: drop-shadow(0 2px 3px rgba(120, 70, 20, .18)); }
+/* The crayons lie under the last card's lower right corner, reaching down beside the Past Lives banner: they take no room. */
+.sb-crayons { z-index: 0; right: -3cqw; bottom: -21cqw; width: 30cqw; transform: rotate(-4deg); }
+.title-screen[data-landing="scrapbook"] .sb-lives { padding-bottom: 2px; }
 
 /* ---------- The life cards: the supplied card, the life's own face in its Polaroid, its details written on it ---------- */
-.title-screen[data-landing="scrapbook"] .sb-stack { position: relative; z-index: 1; display: grid; gap: 7.5cqw; padding-top: 4cqw; }
-.title-screen[data-landing="scrapbook"] .sb-card { position: relative; display: block; width: 100%; aspect-ratio: 1080 / 307; margin: 0; padding: 0;
+.title-screen[data-landing="scrapbook"] .sb-stack { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding-top: 0; }
+/* (A little wider than the column, into the page's margins on both sides, so it is taller at its own proportions.) */
+.title-screen[data-landing="scrapbook"] .sb-card { position: relative; display: block; width: auto; aspect-ratio: 1080 / 303; margin: 0 -3cqw 0 -1.5cqw; padding: 0;
   border: 0; border-radius: 0; overflow: visible; box-shadow: none; container-type: inline-size;
   background: url("../assets/scrapbook/life-card.webp") center / 100% 100% no-repeat; }
 .title-screen[data-landing="scrapbook"] .sb-card .lp-card-main { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr) 25cqw;
-  grid-template-rows: auto auto auto; align-content: center; column-gap: 2.5cqw; row-gap: .3cqw; padding: 4.6cqw 13cqw 4.4cqw 25.6cqw; border: 0;
+  grid-template-rows: auto auto auto; align-content: center; column-gap: 2.5cqw; row-gap: .3cqw; padding: 4.6cqw 13cqw 4.4cqw 25.4cqw; border: 0;
   border-radius: 10px; background: none; color: var(--sb-plum); text-align: left; cursor: pointer; font: inherit; -webkit-tap-highlight-color: transparent; }
 .title-screen[data-landing="scrapbook"] .sb-card .lp-face { --sb-window: url("../assets/scrapbook/life-card-photo.png");
-  left: 6.288%; top: 26.123%; width: 16.359%; height: 52.912%; border-radius: 0; background: none; display: block; }
+  left: 6.039%; top: 25.763%; width: 16.453%; height: 53.898%; border-radius: 0; background: none; display: block; }
 .title-screen[data-landing="scrapbook"] .sb-card .lp-face.grave { filter: none; }
 .sb-card .lp-face .sb-snap { top: 53%; transform: translateY(-50%) rotate(-8deg) scale(.98); }
 .sb-card .lp-face .sb-dove { display: grid; place-items: center; width: 100%; height: 100%; font-size: 7cqw; }
 .title-screen[data-landing="scrapbook"] .sb-card .lp-who { display: contents; }
 .title-screen[data-landing="scrapbook"] .sb-card .lp-who strong { grid-column: 1 / -1; grid-row: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  font-family: var(--sb-round); font-weight: 600; font-size: 5cqw; line-height: 1.2; color: var(--sb-plum); overflow-wrap: normal; }
+  font-family: var(--sb-round); font-weight: 600; font-size: 5.3cqw; line-height: 1.2; color: var(--sb-plum); overflow-wrap: normal; }
 .title-screen[data-landing="scrapbook"] .sb-card .sb-line { grid-column: 1 / -1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  font-family: var(--sb-round); font-weight: 500; font-size: 3.75cqw; line-height: 1.3; color: var(--sb-plum-soft); }
+  font-family: var(--sb-round); font-weight: 500; font-size: 3.95cqw; line-height: 1.3; color: var(--sb-plum-soft); }
 .title-screen[data-landing="scrapbook"] .sb-card .sb-line + .sb-line { grid-row: 3; grid-column: 1; align-self: center; }
 .title-screen[data-landing="scrapbook"] .sb-card .sb-money { color: var(--sb-plum); font-weight: 600; }
 .title-screen[data-landing="scrapbook"] .sb-card .timeline-tag { font-weight: 500; color: var(--sb-plum-soft); }
 .title-screen[data-landing="scrapbook"] .sb-card .sb-continue { grid-column: 2; grid-row: 3; align-self: center; position: relative; display: block; width: 100%;
-  aspect-ratio: 420 / 111; padding: 0; background: url("../assets/scrapbook/button-continue.webp") center / 100% 100% no-repeat; color: var(--sb-cream); }
+  aspect-ratio: 420 / 109; padding: 0; background: url("../assets/scrapbook/button-continue.webp") center / 100% 100% no-repeat; color: var(--sb-cream); }
 .sb-continue > span { position: absolute; left: 22%; right: 6%; top: 0; bottom: 0; display: flex; align-items: center; justify-content: center;
   font-family: var(--sb-round); font-weight: 600; font-size: 3.7cqw; line-height: 1; white-space: nowrap; }
-.title-screen[data-landing="scrapbook"] .sb-card .lp-more { position: absolute; z-index: 2; right: 1.6cqw; top: 22%; bottom: 22%; width: max(10cqw, 40px);
+.title-screen[data-landing="scrapbook"] .sb-card .lp-more { position: absolute; z-index: 2; right: 1.6cqw; top: 27%; bottom: 19%; width: max(10cqw, 40px);
   border: 0; border-radius: 10px; background: none; color: var(--sb-plum); font-size: 6.5cqw; font-weight: 700; line-height: 1; cursor: pointer; }
 .title-screen[data-landing="scrapbook"] .sb-card .lp-more:hover { background: rgba(120, 60, 110, .08); }
-/* The sticker: at the top right edge, above the words and the menu (never over them), out of the way of every tap. */
-.sb-sticker { position: absolute; z-index: 3; top: -7.2cqw; right: 3cqw; height: 11.5cqw; width: auto; pointer-events: none; user-select: none;
+/* The sticker: stuck on the card's top right corner (above the menu, right of the words, never over either), placed
+   absolutely so it adds nothing to the card's size or the space between cards, and out of the way of every tap. */
+.sb-sticker { position: absolute; z-index: 3; top: -5cqw; right: .5cqw; height: 10cqw; width: auto; pointer-events: none; user-select: none;
   transform: rotate(8deg); }
-.sb-sticker-rainbow { height: 9cqw; top: -5cqw; transform: rotate(4deg); }
-.sb-sticker-flower { height: 13cqw; top: -8.8cqw; }
+.sb-sticker-rainbow { height: 7cqw; top: -3.6cqw; transform: rotate(4deg); }
+.sb-sticker-flower { height: 11.5cqw; top: -6.5cqw; }
 
 /* ---------- Empty pages, past lives and epitaphs ---------- */
 .title-screen[data-landing="scrapbook"] .sb-empty { position: relative; z-index: 1; padding: 4.5cqw 4cqw; border: 2px dashed rgba(107, 58, 110, .42); border-radius: 14px;
   background: rgba(255, 247, 234, .62); color: var(--sb-plum-soft); text-align: center; font-family: var(--sb-round); font-weight: 500; }
 .title-screen[data-landing="scrapbook"] .sb-empty strong { color: var(--sb-plum); font-family: var(--sb-round); font-weight: 600; font-size: 1.08rem; }
 .title-screen[data-landing="scrapbook"] .sb-empty svg { color: var(--sb-plum-soft); }
-.title-screen[data-landing="scrapbook"] .sb-epitaphs { position: relative; z-index: 1; display: block; width: 100%; min-height: 46px; margin-top: 5cqw; border: 2px dashed rgba(107, 58, 110, .5);
+.title-screen[data-landing="scrapbook"] .sb-epitaphs { position: relative; z-index: 1; display: block; width: 100%; min-height: 46px; margin-top: 12px; border: 2px dashed rgba(107, 58, 110, .5);
   border-radius: 14px; background: rgba(255, 247, 234, .72); color: var(--sb-plum); font-family: var(--sb-round); font-weight: 600; font-size: 1rem; cursor: pointer; }
 
 /* ---------- Focus, motion, contrast ---------- */

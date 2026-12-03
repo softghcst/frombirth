@@ -48,7 +48,7 @@ const scrapbookLayout = (page) => page.evaluate(() => {
   const inside = (a, b, slack = 1) => a.left >= b.left - slack && a.right <= b.right + slack && a.top >= b.top - slack && a.bottom <= b.bottom + slack;
   const hit = (a, b) => a.left < b.right - 0.5 && a.right > b.left + 0.5 && a.top < b.bottom - 0.5 && a.bottom > b.top + 0.5;
   for (const i of document.querySelectorAll('.title-screen img')) if (!(i.complete && i.naturalWidth > 0)) bad.push(`picture not loaded: ${i.getAttribute('src')}`);
-  for (const [sel, ratio] of [['[data-random]', 1080 / 260], ['[data-design]', 1080 / 236], ['.sb-hero', 1240 / 580], ['.sb-banner', 720 / 199]]) {
+  for (const [sel, ratio] of [['[data-random]', 1080 / 257], ['[data-design]', 1080 / 231], ['.sb-hero', 1240 / 580], ['.sb-banner', 720 / 196]]) {
     const r = R(document.querySelector(sel)); if (Math.abs(r.width / r.height - ratio) > 0.03) bad.push(`${sel} is not at its artwork's proportions (${(r.width / r.height).toFixed(3)})`);
   }
   for (const l of document.querySelectorAll('.sb-art-btn .lp-label, .sb-banner > span, .sb-tagline')) {
@@ -58,7 +58,7 @@ const scrapbookLayout = (page) => page.evaluate(() => {
   }
   for (const c of document.querySelectorAll('.sb-card')) {
     const cr = R(c);
-    if (Math.abs(cr.width / cr.height - 1080 / 307) > 0.03) bad.push('a card is not at its artwork\'s proportions');
+    if (Math.abs(cr.width / cr.height - 1080 / 303) > 0.03) bad.push('a card is not at its artwork\'s proportions');
     if (!inside(R(c.querySelector('.lp-face')), cr)) bad.push('a face is outside its card');
     const parts = [...c.querySelectorAll('strong, .sb-line, .sb-continue, .lp-more')];
     for (const e of parts) if (!inside(R(e), cr)) bad.push(`outside its card: ${e.className || e.tagName}`);
