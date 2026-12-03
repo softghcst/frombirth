@@ -20,6 +20,7 @@ TONES = {
     # freckles: each spot its own shade, as dark as it was drawn (shade below)
     'freckles': 'shade',
 }
+SOFT_CHEEKS = {'dense_freckles'}
 MARKS = {'mole_lip_left': 'mole', 'mole_lip_right': 'mole', 'mole_cheek': 'mole', 'mole_eye': 'mole', 'mole_chin': 'mole',
          'birthmark_cheek': 'birthmark', 'birthmark_forehead': 'birthmark', 'dimples': 'dimples',
          'freckles': 'freckles', 'dense_freckles': 'freckles'}
@@ -117,7 +118,11 @@ def build(mid):
         layers = []
         if tones is None:
             p = round(30 + 32 * (lum(comp) - lo) / max(hi - lo, 1))
-            spots.append((c, [(mix(p, '#3a1206'), trace(comp, box))])); continue
+            style = mix(p, '#3a1206')
+            if mid in SOFT_CHEEKS and not 565 <= c[0] <= 690:
+                # the cheeks of the lots of freckles: a lighter shade, and a little see-through, so they are softer
+                style = mix(min(p + 14, 80), '#3a1206') + ';opacity:.8'
+            spots.append((c, [(style, trace(comp, box))])); continue
         for i, (_, style) in enumerate(tones):
             sel = [p for p in comp if near(px[p][:3]) == i]
             if len(sel) < 4 and i: continue

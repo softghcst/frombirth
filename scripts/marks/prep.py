@@ -1,6 +1,7 @@
 # Copies the drawn marks (1254 x 1254, on assets/clothes_templates/kid_marks_template.png) into assets/marks_src under
 # their mark ids, with the placement changes agreed with the artist: the cheek birthmark 70 px higher, the dimples 26 px
-# further out and 10 px up, and a right lip mole that is the left one mirrored. Usage: prep.py <upload dir>
+# further out and 10 px up, a right lip mole that is the left one mirrored, both freckles 45 px up (across the bridge of
+# the nose), and on the lots of freckles, the spots on the nose 20 px higher again and those on the chin 45 px. Usage: prep.py <upload dir>
 import sys, os
 from PIL import Image, ImageOps
 up = sys.argv[1]
@@ -23,6 +24,24 @@ d = ims['dimples']; W, H = d.size
 l = Image.new('RGBA', d.size, (0, 0, 0, 0)); l.paste(d.crop((0, 0, W // 2, H)), (0, 0))
 r = Image.new('RGBA', d.size, (0, 0, 0, 0)); r.paste(d.crop((W // 2, 0, W, H)), (W // 2, 0))
 ims['dimples'] = shift(l, -26, -10); ims['dimples'].alpha_composite(shift(r, 26, -10))
+ims['freckles'] = shift(ims['freckles'], 0, -45)
+def spots(im, move):
+    # each spot moved by move(its centre) (dx, dy)
+    W, H = im.size; px = im.load(); seen = set(); o = Image.new('RGBA', im.size, (0, 0, 0, 0)); q = o.load()
+    for y in range(H):
+        for x in range(W):
+            if px[x, y][3] < 128 or (x, y) in seen: continue
+            st, c = [(x, y)], []; seen.add((x, y))
+            while st:
+                a, b = st.pop(); c.append((a, b))
+                for n in ((a+1, b), (a-1, b), (a, b+1), (a, b-1), (a+1, b+1), (a-1, b-1), (a+1, b-1), (a-1, b+1)):
+                    if 0 <= n[0] < W and 0 <= n[1] < H and n not in seen and px[n][3] >= 128: seen.add(n); st.append(n)
+            dx, dy = move(sum(p[0] for p in c) / len(c), sum(p[1] for p in c) / len(c))
+            for a, b in c:
+                if 0 <= a + dx < W and 0 <= b + dy < H: q[a + dx, b + dy] = px[a, b]
+    return o
+NOSE = lambda x, y: 565 <= x <= 690 and 835 <= y <= 905  # the spots on the nose, as drawn
+ims['dense_freckles'] = spots(ims['dense_freckles'], lambda x, y: (0, -45 - (20 if NOSE(x, y) else 45 if y > 1050 else 0)))
 ims['mole_lip_right'] = shift(ImageOps.mirror(ims['mole_lip_left']), 1, 0)  # mirrored about x 627 (the face's middle)
 for k, im in ims.items(): im.save(os.path.join(OUT, f'{k}.png'), optimize=True)
 print(sorted(ims))
