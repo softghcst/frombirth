@@ -44,7 +44,7 @@ EXACT SIZE AND POSITION (the image is 1254 x 1254 pixels; x is from the left, y 
 
 STYLE:
 - ONE flat color, near-black #23140f (the same as the eye's outline), with crisp, smooth edges. NO gradient, NO shading, NO outline, NO highlight, NO texture, NO glow. Nothing else in the image.
-- Cute and simple, matching the rounded cartoon style of the face: thin, elegant and pretty, not spiky, not heavy false lashes.
+- Cute and simple, matching the rounded cartoon style of the face: bold but elegant and pretty, not spiky, not heavy false lashes.
 ````
 ''')
 open(os.path.join(ROOT, 'assets', 'CHATGPT_LASHES_PROMPT.md'), 'w').write(''.join(out))

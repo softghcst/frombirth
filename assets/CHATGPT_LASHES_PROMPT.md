@@ -32,7 +32,7 @@ EXACT SIZE AND POSITION (the image is 1254 x 1254 pixels; x is from the left, y 
 
 STYLE:
 - ONE flat color, near-black #23140f (the same as the eye's outline), with crisp, smooth edges. NO gradient, NO shading, NO outline, NO highlight, NO texture, NO glow. Nothing else in the image.
-- Cute and simple, matching the rounded cartoon style of the face: thin, elegant and pretty, not spiky, not heavy false lashes.
+- Cute and simple, matching the rounded cartoon style of the face: bold but elegant and pretty, not spiky, not heavy false lashes.
 ````
 
 ## Almond: upload `woman_lashes_02_almond.png`
@@ -49,7 +49,7 @@ EXACT SIZE AND POSITION (the image is 1254 x 1254 pixels; x is from the left, y 
 
 STYLE:
 - ONE flat color, near-black #23140f (the same as the eye's outline), with crisp, smooth edges. NO gradient, NO shading, NO outline, NO highlight, NO texture, NO glow. Nothing else in the image.
-- Cute and simple, matching the rounded cartoon style of the face: thin, elegant and pretty, not spiky, not heavy false lashes.
+- Cute and simple, matching the rounded cartoon style of the face: bold but elegant and pretty, not spiky, not heavy false lashes.
 ````
 
 ## Upturned: upload `woman_lashes_03_upturned.png`
@@ -66,7 +66,7 @@ EXACT SIZE AND POSITION (the image is 1254 x 1254 pixels; x is from the left, y 
 
 STYLE:
 - ONE flat color, near-black #23140f (the same as the eye's outline), with crisp, smooth edges. NO gradient, NO shading, NO outline, NO highlight, NO texture, NO glow. Nothing else in the image.
-- Cute and simple, matching the rounded cartoon style of the face: thin, elegant and pretty, not spiky, not heavy false lashes.
+- Cute and simple, matching the rounded cartoon style of the face: bold but elegant and pretty, not spiky, not heavy false lashes.
 ````
 
 ## Downturned: upload `woman_lashes_04_downturned.png`
@@ -83,7 +83,7 @@ EXACT SIZE AND POSITION (the image is 1254 x 1254 pixels; x is from the left, y 
 
 STYLE:
 - ONE flat color, near-black #23140f (the same as the eye's outline), with crisp, smooth edges. NO gradient, NO shading, NO outline, NO highlight, NO texture, NO glow. Nothing else in the image.
-- Cute and simple, matching the rounded cartoon style of the face: thin, elegant and pretty, not spiky, not heavy false lashes.
+- Cute and simple, matching the rounded cartoon style of the face: bold but elegant and pretty, not spiky, not heavy false lashes.
 ````
 
 ## Hooded: upload `woman_lashes_05_hooded.png`
@@ -100,7 +100,7 @@ EXACT SIZE AND POSITION (the image is 1254 x 1254 pixels; x is from the left, y 
 
 STYLE:
 - ONE flat color, near-black #23140f (the same as the eye's outline), with crisp, smooth edges. NO gradient, NO shading, NO outline, NO highlight, NO texture, NO glow. Nothing else in the image.
-- Cute and simple, matching the rounded cartoon style of the face: thin, elegant and pretty, not spiky, not heavy false lashes.
+- Cute and simple, matching the rounded cartoon style of the face: bold but elegant and pretty, not spiky, not heavy false lashes.
 ````
 
 ## Monolid: upload `woman_lashes_06_monolid.png`
@@ -117,7 +117,7 @@ EXACT SIZE AND POSITION (the image is 1254 x 1254 pixels; x is from the left, y 
 
 STYLE:
 - ONE flat color, near-black #23140f (the same as the eye's outline), with crisp, smooth edges. NO gradient, NO shading, NO outline, NO highlight, NO texture, NO glow. Nothing else in the image.
-- Cute and simple, matching the rounded cartoon style of the face: thin, elegant and pretty, not spiky, not heavy false lashes.
+- Cute and simple, matching the rounded cartoon style of the face: bold but elegant and pretty, not spiky, not heavy false lashes.
 ````
 
 ## Deep set: upload `woman_lashes_07_deep_set.png`
@@ -134,5 +134,5 @@ EXACT SIZE AND POSITION (the image is 1254 x 1254 pixels; x is from the left, y 
 
 STYLE:
 - ONE flat color, near-black #23140f (the same as the eye's outline), with crisp, smooth edges. NO gradient, NO shading, NO outline, NO highlight, NO texture, NO glow. Nothing else in the image.
-- Cute and simple, matching the rounded cartoon style of the face: thin, elegant and pretty, not spiky, not heavy false lashes.
+- Cute and simple, matching the rounded cartoon style of the face: bold but elegant and pretty, not spiky, not heavy false lashes.
 ````
