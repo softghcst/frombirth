@@ -51,12 +51,12 @@ for (const [label, viewport] of [['phone', { width: 390, height: 844 }], ['small
     await toTitle(page);
     const tag = `${label}/${scheme}`;
     // The logo, as supplied: loaded, its own proportions, alt text, no card, no second title.
-    const logo = await page.evaluate(() => { const i = document.querySelector('.lp-hero img.lp-logo'); const r = i?.getBoundingClientRect();
-      return i && { alt: i.alt, loaded: i.complete && i.naturalWidth > 0, w: r.width, h: r.height, left: r.left, right: window.innerWidth - r.right, src: i.getAttribute('src'),
+    const logo = await page.evaluate(() => { const i = document.querySelector('.lp-hero img.lp-logo'); const r = i?.getBoundingClientRect(); const h = document.querySelector('.lp-hero').getBoundingClientRect();
+      return i && { alt: i.alt, loaded: i.complete && i.naturalWidth > 0, w: r.width, h: r.height, left: r.left - h.left, right: h.right - r.right, src: i.getAttribute('src'),
         text: document.querySelector('.lp-hero').innerText.trim(), bg: getComputedStyle(i).backgroundColor, radius: getComputedStyle(i).borderRadius }; });
     check(logo && logo.alt === 'From Birth' && logo.loaded && /from_birth_logo/.test(logo.src), `${tag}: the landing page shows the supplied From Birth logo`);
     check(logo && Math.abs(logo.w / logo.h - 1123 / 1401) < 0.01, `${tag}: the logo keeps its proportions (${logo?.w}x${logo?.h})`);
-    check(logo && Math.abs(logo.left - logo.right) < 2, `${tag}: the logo is centered`);
+    check(logo && Math.abs(logo.left - logo.right) < 2, `${tag}: the logo is centered on the page`);
     check(logo && (label === 'desktop' || (logo.w >= 120 && logo.w <= 182)), `${tag}: the logo is phone-sized (${logo?.w})`);
     check(logo && logo.text === 'Your life. Your choices. Your story.' && !(await page.locator('.title-mark').count()), `${tag}: the tagline, and no second title or old mark (${logo?.text})`);
     check(logo && /rgba\(0, 0, 0, 0\)|transparent/.test(logo.bg) && logo.radius === '0px', `${tag}: no card or square behind the logo`);

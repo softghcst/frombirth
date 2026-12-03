@@ -1,0 +1,230 @@
+/* ---------- The Scrapbook landing page (js/ui/screens/title.js scrapbookPage, js/ui/scrapbookArt.js) ----------
+   A page of a family album: parchment with a fabric spine and binder rings, a hillside neighborhood with snapshots and
+   a child's drawings around the logo, stitched paper buttons, the sync status on a torn note, and each saved life as a
+   memory card with its own portrait and sticker. Everything here is scoped to [data-landing="scrapbook"], so the other
+   looks (Afterglow, Midnight, Daydream) are drawn exactly as before. Light and dark each have their own inks. */
+
+.title-screen[data-landing="scrapbook"] {
+  /* Paper, inks and the colors of the stationery. */
+  --sb-paper: #F5E7CF; --sb-paper-2: #EEDBBB; --sb-desk: #E7D7C1; --sb-ink: #3B2142; --sb-muted: #6E5070; --sb-plum: #7A4A92; --sb-plum-ink: #FFF8EE;
+  --sb-card: #FFF5E6; --sb-card-edge: #E4C9A6; --sb-stitch: rgba(122, 74, 146, .42); --sb-spine: #6E3F86; --sb-spine-2: #5A3170; --sb-ring: #CDA35A; --sb-ring-2: #8D6A2C;
+  --sb-gingham: #DCC5F1; --sb-gingham-line: rgba(140, 92, 190, .2); --sb-gingham-edge: #C99A8A; --sb-peach: #FAD9C3; --sb-peach-edge: #E2A58F;
+  --sb-blue: #D3E2EF; --sb-blue-edge: #A7BED3; --sb-sage: #E5EAC8; --sb-sage-edge: #BFC897; --sb-ribbon: #FBEBD0; --sb-note: #F3E6F1;
+  --sb-tape: rgba(246, 220, 140, .78); --sb-shadow: rgba(80, 46, 30, .28); --sb-keepsake-filter: none;
+  --sb-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .3 0 0 0 0 .18 0 0 0 .1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --lp-text: var(--sb-ink); --lp-muted: var(--sb-muted); --lp-border: var(--sb-card-edge); --lp-surface: var(--sb-card); --lp-bg: var(--sb-paper);
+  --sb-spine-w: 16px;
+  position: relative; max-width: 560px; min-height: 100vh; min-height: 100dvh; margin: 0 auto; padding: 0;
+  color: var(--sb-ink); overflow-x: clip;
+  background:
+    radial-gradient(120% 60% at 90% 10%, rgba(255, 255, 255, .35), transparent 60%),
+    radial-gradient(40% 18% at 20% 70%, rgba(190, 150, 100, .12), transparent 70%),
+    radial-gradient(30% 14% at 85% 88%, rgba(190, 150, 100, .1), transparent 70%),
+    var(--sb-grain), linear-gradient(var(--sb-paper), var(--sb-paper-2));
+  box-shadow: 0 0 0 1px rgba(120, 80, 40, .12), 0 18px 40px -20px rgba(60, 30, 20, .45);
+}
+/* Dark: a deep plum album by lamplight, with soft inks and no glaring cream. */
+:root[data-theme="dark"] .title-screen[data-landing="scrapbook"] {
+  --sb-paper: #2C2231; --sb-paper-2: #251C2A; --sb-desk: #181219; --sb-ink: #F7EADB; --sb-muted: #CDB6CD; --sb-plum: #9A6BB4; --sb-plum-ink: #FFF8EE;
+  --sb-card: #3A2E3E; --sb-card-edge: #5E4A62; --sb-stitch: rgba(232, 208, 240, .32); --sb-spine: #4A2A5E; --sb-spine-2: #3A2049; --sb-ring: #A98A52; --sb-ring-2: #6E5530;
+  --sb-gingham: #5C4677; --sb-gingham-line: rgba(220, 190, 255, .12); --sb-gingham-edge: #7A5560; --sb-peach: #6A4A47; --sb-peach-edge: #8E6158;
+  --sb-blue: #354659; --sb-blue-edge: #4D647C; --sb-sage: #424A35; --sb-sage-edge: #5F6A49; --sb-ribbon: #43364A; --sb-note: #3E3247;
+  --sb-tape: rgba(214, 190, 120, .5); --sb-shadow: rgba(0, 0, 0, .5); --sb-keepsake-filter: brightness(.84) saturate(.92);
+  --sb-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .9 0 0 0 0 .8 0 0 0 0 .95 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .title-screen[data-landing="scrapbook"] {
+    --sb-paper: #2C2231; --sb-paper-2: #251C2A; --sb-desk: #181219; --sb-ink: #F7EADB; --sb-muted: #CDB6CD; --sb-plum: #9A6BB4; --sb-plum-ink: #FFF8EE;
+    --sb-card: #3A2E3E; --sb-card-edge: #5E4A62; --sb-stitch: rgba(232, 208, 240, .32); --sb-spine: #4A2A5E; --sb-spine-2: #3A2049; --sb-ring: #A98A52; --sb-ring-2: #6E5530;
+    --sb-gingham: #5C4677; --sb-gingham-line: rgba(220, 190, 255, .12); --sb-gingham-edge: #7A5560; --sb-peach: #6A4A47; --sb-peach-edge: #8E6158;
+    --sb-blue: #354659; --sb-blue-edge: #4D647C; --sb-sage: #424A35; --sb-sage-edge: #5F6A49; --sb-ribbon: #43364A; --sb-note: #3E3247;
+    --sb-tape: rgba(214, 190, 120, .5); --sb-shadow: rgba(0, 0, 0, .5); --sb-keepsake-filter: brightness(.84) saturate(.92);
+    --sb-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .9 0 0 0 0 .8 0 0 0 0 .95 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+}
+/* Around the album on a wide screen (and under a phone's notch): a plain desk, not the other looks' sky. */
+body:has(.title-screen[data-landing="scrapbook"]) { background: #E7D7C1; background-image: none; }
+:root[data-theme="dark"] body:has(.title-screen[data-landing="scrapbook"]) { background: #181219; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body:has(.title-screen[data-landing="scrapbook"]) { background: #181219; } }
+@media (min-width: 480px) { .title-screen[data-landing="scrapbook"] { --sb-spine-w: 26px; } }
+@media (min-width: 600px) { .title-screen[data-landing="scrapbook"] { margin: 24px auto; min-height: calc(100dvh - 48px); border-radius: 6px 14px 14px 6px; } }
+
+/* ---------- The binding: a fabric spine and binder rings, kept to the edge so they never take room from controls ---------- */
+.sb-spine { position: absolute; top: 0; bottom: 0; left: 0; width: var(--sb-spine-w); z-index: 2; pointer-events: none;
+  display: flex; flex-direction: column; justify-content: space-around; align-items: center; padding: 40px 0;
+  background: repeating-linear-gradient(45deg, rgba(255, 255, 255, .05) 0 2px, transparent 2px 4px), linear-gradient(90deg, var(--sb-spine-2), var(--sb-spine) 60%, var(--sb-spine-2));
+  box-shadow: 2px 0 4px rgba(40, 10, 50, .25); }
+.sb-spine::after { content: ""; position: absolute; top: 6px; bottom: 6px; right: 4px; border-right: 1.5px dashed rgba(255, 235, 250, .35); }
+.sb-ring { position: relative; left: calc(var(--sb-spine-w) * .45); width: calc(var(--sb-spine-w) * .9 + 6px); height: 11px; border-radius: 8px;
+  background: linear-gradient(180deg, #F4DDA0, var(--sb-ring) 45%, var(--sb-ring-2)); box-shadow: 0 2px 2px rgba(0, 0, 0, .3), inset 0 1px 0 rgba(255, 255, 255, .6); }
+.sb-leaf { position: relative; margin-left: var(--sb-spine-w); padding: 0 12px calc(18px + var(--safe-bottom, 0px)) 12px; }
+@media (min-width: 480px) { .sb-leaf { padding-left: 18px; padding-right: 18px; } }
+
+/* ---------- The hero: the neighborhood, keepsakes and the logo ---------- */
+.title-screen[data-landing="scrapbook"] .lp-hero { margin: 0 -12px; padding: 14px 12px 0; isolation: isolate; }
+.title-screen[data-landing="scrapbook"] .lp-hero::before { content: none; }
+.sb-scene { position: absolute; left: 0; right: 0; top: 0; bottom: 8px; z-index: -2; overflow: hidden;
+  clip-path: polygon(0 0, 100% 0, 100% 91%, 96% 93%, 91% 90%, 86% 94%, 80% 91%, 74% 95%, 68% 92%, 61% 96%, 55% 92%, 48% 95%, 42% 91%, 35% 95%, 29% 92%, 22% 96%, 16% 92%, 9% 95%, 4% 92%, 0 94%); }
+.sb-scene svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.sb-scene .sb-night { display: none; }
+:root[data-theme="dark"] .sb-scene .sb-night { display: block; }
+:root[data-theme="dark"] .sb-scene .sb-day { display: none; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .sb-scene .sb-night { display: block; } :root:not([data-theme="light"]) .sb-scene .sb-day { display: none; } }
+.title-screen[data-landing="scrapbook"] .lp-logo-h { position: relative; z-index: 2; }
+.title-screen[data-landing="scrapbook"] .lp-logo { width: clamp(132px, 40vw, 172px); filter: drop-shadow(0 6px 10px rgba(70, 30, 60, .28)); }
+@media (max-height: 640px) { .title-screen[data-landing="scrapbook"] .lp-logo { width: 124px; } }
+
+.sb-keepsakes { position: absolute; inset: 0; z-index: 1; pointer-events: none; filter: var(--sb-keepsake-filter); }
+.sb-keepsakes > span { position: absolute; display: block; }
+.sb-keepsakes svg { display: block; width: 100%; height: auto; }
+.sb-photo { filter: drop-shadow(0 3px 4px var(--sb-shadow)); }
+.sb-photo-house { left: 3%; top: 10px; width: 25%; max-width: 128px; transform: rotate(-6deg); }
+.sb-photo-family { left: 8%; top: 47%; width: 22%; max-width: 112px; transform: rotate(5deg); }
+.sb-note { filter: drop-shadow(0 3px 4px var(--sb-shadow)); }
+.sb-doodle-family { right: 2%; top: 8px; width: 27%; max-width: 140px; transform: rotate(5deg); }
+.sb-doodle-house { right: 4%; top: 52%; width: 23%; max-width: 118px; transform: rotate(-4deg); }
+.sb-daisies-top { left: -1%; top: 74%; width: 15%; max-width: 76px; }
+.sb-leaves-top { right: -2%; top: 34%; width: 12%; max-width: 60px; transform: scaleX(-1); }
+@media (max-width: 419px) { .sb-btn { font-size: 1.16rem; } .title-screen[data-landing="scrapbook"] .lp-btn .lp-label { padding-right: 16px; } }
+@media (max-width: 359px) { .sb-photo-family, .sb-doodle-house { display: none; } .sb-photo-house { top: 34%; } .sb-doodle-family { top: 30%; } }
+
+/* Tape: a strip of washi with torn ends. */
+.sb-tape { position: absolute; width: 40px; height: 13px; background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .25) 0 3px, transparent 3px 7px), var(--sb-tape);
+  clip-path: polygon(0 10%, 6% 0, 94% 6%, 100% 0, 97% 50%, 100% 100%, 92% 92%, 6% 100%, 0 88%, 4% 50%); box-shadow: 0 1px 1px rgba(0, 0, 0, .08); pointer-events: none; }
+.sb-photo .sb-tape, .sb-note .sb-tape { top: -6px; left: 50%; transform: translateX(-50%) rotate(-4deg); }
+.sb-tape-pink { --sb-tape: rgba(244, 168, 190, .72); }
+.sb-tape-lilac { --sb-tape: rgba(196, 168, 232, .78); }
+.sb-tape-blue { --sb-tape: rgba(160, 196, 232, .78); }
+
+.sb-twinkle { width: 12px; height: 12px; background: #FFD45A; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); }
+.sb-tw1 { left: 31%; top: 22%; } .sb-tw2 { right: 31%; top: 40%; width: 9px; height: 9px; } .sb-tw3 { left: 33%; top: 60%; width: 8px; height: 8px; }
+@media (prefers-reduced-motion: no-preference) {
+  .sb-twinkle { animation: sb-twinkle 3.2s ease-in-out infinite; } .sb-tw2 { animation-delay: 1.1s; } .sb-tw3 { animation-delay: 2.2s; }
+  @keyframes sb-twinkle { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .45; transform: scale(.7); } }
+}
+
+/* The tagline, on a torn strip of paper. */
+.title-screen[data-landing="scrapbook"] .sb-ribbon { position: relative; z-index: 3; display: flex; justify-content: center; margin: -4px -4px 0; }
+.sb-ribbon > span { position: relative; display: inline-block; padding: 6px 30px 7px; background: var(--sb-grain), var(--sb-ribbon); color: var(--sb-ink);
+  font-family: "Caveat", "Nunito", cursive; font-weight: 600; font-size: clamp(1.28rem, 5.6vw, 1.6rem); line-height: 1.1; letter-spacing: .01em; text-align: center;
+  transform: rotate(-1.2deg); filter: drop-shadow(0 2px 2px var(--sb-shadow));
+  clip-path: polygon(0 12%, 3% 0, 9% 8%, 16% 1%, 25% 7%, 34% 0, 44% 6%, 53% 1%, 63% 7%, 72% 0, 81% 6%, 90% 1%, 97% 8%, 100% 2%, 98% 50%, 100% 92%, 94% 100%, 86% 93%, 77% 100%, 67% 94%, 57% 100%, 47% 93%, 37% 100%, 27% 94%, 17% 100%, 8% 93%, 2% 100%, 1% 50%); }
+.sb-ribbon > span::before, .sb-ribbon > span::after { content: ""; position: absolute; top: 50%; width: 16px; height: 2.4px; border-radius: 2px; background: var(--sb-muted); opacity: .7;
+  box-shadow: 0 -6px 0 -.4px var(--sb-muted), 0 6px 0 -.4px var(--sb-muted); }
+.sb-ribbon > span::before { left: 8px; transform: rotate(-8deg); } .sb-ribbon > span::after { right: 8px; transform: rotate(8deg); }
+
+/* ---------- The buttons: stitched paper ---------- */
+.title-screen[data-landing="scrapbook"] .lp-actions { max-width: 470px; margin-top: 16px; gap: 14px; }
+.sb-btn { position: relative; isolation: isolate; min-height: 64px; border-radius: 16px; padding: 8px 18px 8px 14px; color: var(--sb-ink); font-family: "Nunito", var(--sans); font-weight: 900; font-size: 1.28rem;
+  box-shadow: 0 0 0 3px var(--sb-edge), 0 4px 0 3px color-mix(in srgb, var(--sb-edge) 70%, #000), 0 12px 18px -10px var(--sb-shadow); transition: transform .1s ease, box-shadow .1s ease; }
+.sb-btn::after { content: ""; position: absolute; inset: 6px; border: 2px dashed var(--sb-stitch); border-radius: 11px; pointer-events: none; }
+.sb-btn:active { transform: translateY(3px); box-shadow: 0 0 0 3px var(--sb-edge), 0 1px 0 3px color-mix(in srgb, var(--sb-edge) 70%, #000), 0 6px 10px -8px var(--sb-shadow); }
+.sb-btn:hover { filter: brightness(1.03) saturate(1.05); }
+.title-screen[data-landing="scrapbook"] :is(.lp-btn, .lp-util, .lp-card-main, .lp-more, .lp-epitaphs):focus-visible { outline: 3px solid var(--sb-ink); outline-offset: 5px; }
+.sb-gingham { --sb-edge: var(--sb-gingham-edge); color: var(--sb-ink);
+  background: linear-gradient(90deg, var(--sb-gingham-line) 50%, transparent 0) 0 0 / 18px 18px, linear-gradient(var(--sb-gingham-line) 50%, transparent 0) 0 0 / 18px 18px, var(--sb-gingham); }
+.sb-peach { --sb-edge: var(--sb-peach-edge); background: var(--sb-grain), var(--sb-peach); }
+.title-screen[data-landing="scrapbook"] .lp-btn .lp-art { position: relative; width: 50px; height: 50px; }
+.sb-gingham .lp-art > svg:first-child { filter: drop-shadow(0 2px 0 rgba(255, 255, 255, .6)); transform: rotate(-8deg); }
+.sb-spark { position: absolute; width: 16px; height: 16px; }
+.sb-spark-l { right: -16px; top: -8px; transform: rotate(-40deg); }
+.sb-spark-r { position: absolute; right: 14px; top: 50%; width: 20px; height: 20px; transform: translateY(-50%); }
+.sb-spark-r svg { width: 100%; height: 100%; }
+.sb-tape-tl { top: -7px; left: 14px; transform: rotate(-12deg); }
+.sb-tape-br { bottom: -7px; right: 18px; transform: rotate(-10deg); }
+.title-screen[data-landing="scrapbook"] .sb-peach .avatar-wrap { width: 46px; height: 50px; border-radius: 2px; padding: 3px 3px 7px; background: #FFFDF7; box-shadow: 0 2px 4px var(--sb-shadow); transform: rotate(-7deg); overflow: hidden; }
+.title-screen[data-landing="scrapbook"] .sb-peach .avatar-wrap svg { width: 100%; height: 100%; border-radius: 1px; background: #E7D3EC; }
+.sb-pencil { position: absolute; right: -14px; bottom: -6px; width: 20px; height: 40px; }
+.sb-pencil svg { width: 100%; height: 100%; }
+
+.title-screen[data-landing="scrapbook"] .lp-utils { gap: 14px; }
+.sb-chip { position: relative; min-height: 52px; border-radius: 15px; border: 0; color: var(--sb-ink); font-family: "Nunito", var(--sans); font-weight: 900; font-size: 1.08rem;
+  box-shadow: 0 0 0 2.5px var(--sb-edge), 0 3px 0 2.5px color-mix(in srgb, var(--sb-edge) 70%, #000), 0 10px 14px -10px var(--sb-shadow); transition: transform .1s ease; }
+.sb-chip::after { content: ""; position: absolute; inset: 5px; border: 1.8px dashed var(--sb-stitch); border-radius: 11px; pointer-events: none; }
+.sb-chip:active { transform: translateY(2px); }
+.sb-blue { --sb-edge: var(--sb-blue-edge); background: var(--sb-grain), var(--sb-blue); }
+.sb-sage { --sb-edge: var(--sb-sage-edge); background: var(--sb-grain), var(--sb-sage); }
+.sb-chip-art { width: 30px; height: 30px; flex: none; display: grid; }
+.sb-chip-art svg { width: 100%; height: 100%; }
+@media (max-width: 359px) { .sb-btn { font-size: 1.1rem; } .sb-chip { font-size: .98rem; gap: 6px; padding: 6px 8px; } .sb-chip-art { width: 26px; height: 26px; } .sb-spark-r { display: none; } .sb-ribbon > span { font-size: 1.12rem; padding: 5px 24px 6px; white-space: nowrap; } .sb-spark-l { right: -10px; top: -12px; width: 18px; height: 18px; } .sb-btn { gap: 6px; } .title-screen[data-landing="scrapbook"] .lp-btn .lp-label { padding-right: 4px; } }
+
+/* The sync status, on a slim torn note: what the account really says (js/ui/settings.js cloudLine). */
+.title-screen[data-landing="scrapbook"] .sb-sync { display: flex; justify-content: center; margin: 18px auto 0; max-width: 470px; }
+.sb-sync { gap: 8px; align-items: center; width: fit-content; padding: 7px 20px; color: var(--sb-muted); font-size: .9rem; overflow-wrap: anywhere; background: var(--sb-grain), var(--sb-note);
+  clip-path: polygon(0 18%, 4% 0, 12% 10%, 22% 2%, 33% 9%, 45% 0, 57% 8%, 68% 1%, 79% 9%, 90% 0, 97% 10%, 100% 30%, 99% 70%, 100% 100%, 90% 92%, 78% 100%, 66% 92%, 54% 100%, 42% 93%, 30% 100%, 18% 92%, 8% 100%, 0 86%); }
+.title-screen[data-landing="scrapbook"] .sync-line.sb-sync { text-align: left; }
+.sb-sync svg { width: 22px; height: 16px; flex: none; color: var(--sb-plum); }
+
+/* ---------- Your Lives ---------- */
+.title-screen[data-landing="scrapbook"] .sb-section { max-width: 470px; margin-top: 26px; }
+.title-screen[data-landing="scrapbook"] .sb-heading { position: relative; display: inline-flex; align-items: center; margin: 0 0 14px -4px; padding: 6px 26px 7px 34px; font-family: "Nunito", var(--sans); font-weight: 900; font-size: 1.5rem; color: var(--sb-plum-ink);
+  background: linear-gradient(100deg, rgba(255, 255, 255, .12), transparent 40%), var(--sb-plum); transform: rotate(-1.5deg);
+  clip-path: polygon(2% 14%, 10% 4%, 24% 10%, 40% 0, 58% 8%, 74% 2%, 90% 9%, 100% 4%, 96% 40%, 100% 64%, 97% 96%, 82% 90%, 66% 100%, 48% 92%, 30% 100%, 14% 92%, 0 98%, 3% 60%, 0 34%); }
+.sb-heading-past { --sb-plum: #8C7392; font-size: 1.3rem !important; }
+.sb-clip { position: absolute; left: 6px; top: -10px; width: 16px; height: 38px; }
+.sb-clip svg { width: 100%; height: 100%; }
+.sb-heading-text { text-shadow: 0 1px 0 rgba(0, 0, 0, .18); }
+
+.sb-stack { container-type: inline-size; isolation: isolate; display: grid; gap: 16px; padding: 4px 2px 0; }
+.title-screen[data-landing="scrapbook"] .sb-card { position: relative; z-index: 0; overflow: visible; margin: 0; border: 0; border-radius: 12px; background: none; box-shadow: none; transform: rotate(var(--lean, 0deg)); }
+/* Behind each card, a colored slip tucked under it (::before); the card's own paper, edge and stitching (::after). Both
+   sit under the card's content in its own layer, since the card's slight lean makes it one. */
+.sb-card::before { content: ""; position: absolute; inset: -5px -5px 5px 7px; z-index: -2; border-radius: 10px; background: var(--sb-grain), var(--sb-slip); transform: rotate(1.8deg);
+  box-shadow: 0 3px 6px -4px var(--sb-shadow);
+  clip-path: polygon(0 3%, 20% 0, 45% 3%, 70% 0, 100% 2%, 99% 50%, 100% 98%, 70% 100%, 40% 97%, 12% 100%, 0 96%, 1% 50%); }
+.sb-card::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 12px; pointer-events: none; background: var(--sb-grain), var(--sb-card);
+  box-shadow: 0 0 0 1.5px var(--sb-card-edge), 0 6px 12px -8px var(--sb-shadow); outline: 1.6px dashed var(--sb-stitch); outline-offset: -6px; }
+.sb-card[data-slip="peach"] { --sb-slip: #F4B99E; } .sb-card[data-slip="lilac"] { --sb-slip: #C9AEE3; } .sb-card[data-slip="sage"] { --sb-slip: #BFD3A2; }
+.sb-card[data-slip="sky"] { --sb-slip: #A9CBE8; } .sb-card[data-slip="butter"] { --sb-slip: #F2D88A; }
+.title-screen[data-landing="scrapbook"] .sb-card .lp-card-main { position: relative; z-index: 1; gap: 10px; padding: 13px 2px 13px 12px; }
+.title-screen[data-landing="scrapbook"] .sb-polaroid { width: 60px; height: 68px; flex: none; padding: 4px 4px 10px; border-radius: 2px; background: #FFFDF7; box-shadow: 0 2px 5px var(--sb-shadow); transform: rotate(-3deg); position: relative; overflow: visible; display: block; }
+.sb-polaroid .sb-snap { display: block; width: 100%; height: 100%; overflow: hidden; background: linear-gradient(160deg, color-mix(in srgb, var(--sb-slip, #E7D3EC) 55%, #fff), var(--sb-slip, #E7D3EC)); }
+.sb-polaroid .sb-snap svg { display: block; width: 100%; height: 100%; }
+.sb-card .sb-polaroid::after { content: ""; position: absolute; top: -7px; left: 50%; width: 32px; height: 12px; transform: translateX(-50%) rotate(-3deg);
+  background: linear-gradient(90deg, rgba(150, 100, 200, .35) 50%, transparent 0) 0 0 / 6px 6px, linear-gradient(rgba(150, 100, 200, .35) 50%, transparent 0) 0 0 / 6px 6px, rgba(232, 214, 246, .9); }
+.title-screen[data-landing="scrapbook"] .sb-card .lp-who { gap: 3px; }
+/* The name runs across the top of the card; the age, place and money sit under it, with Continue beside them. */
+.title-screen[data-landing="scrapbook"] .sb-card .lp-card-main { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 10px; row-gap: 3px; align-items: center; }
+.title-screen[data-landing="scrapbook"] .sb-card .lp-face { grid-column: 1; grid-row: 1 / span 4; align-self: center; margin-right: 2px; }
+.title-screen[data-landing="scrapbook"] .sb-card .lp-who { display: contents; }
+.title-screen[data-landing="scrapbook"] .sb-card .lp-who strong { grid-column: 2 / 4; grid-row: 1; }
+.title-screen[data-landing="scrapbook"] .sb-card .sb-line { grid-column: 2; }
+.sb-where { display: inline-block; }
+.title-screen[data-landing="scrapbook"] .sb-card .timeline-tag { grid-column: 2 / 4; }
+.title-screen[data-landing="scrapbook"] .sb-card .sb-continue { grid-column: 3; grid-row: 2 / span 2; }
+.title-screen[data-landing="scrapbook"] .sb-card .lp-who strong { font-family: "Nunito", var(--sans); font-weight: 900; font-size: 1.1rem; color: var(--sb-ink); line-height: 1.15; }
+.title-screen[data-landing="scrapbook"] .sb-line { display: flex; align-items: center; gap: 5px; color: var(--sb-ink); font-size: .88rem; font-weight: 700; opacity: .88; }
+.sb-line svg { width: 17px; height: 17px; flex: none; }
+.sb-line span { min-width: 0; overflow-wrap: anywhere; }
+.title-screen[data-landing="scrapbook"] .sb-card .timeline-tag { color: var(--sb-muted); font-size: .85rem; }
+.title-screen[data-landing="scrapbook"] .sb-continue { display: inline-flex; align-items: center; gap: 3px; align-self: center; padding: 8px 10px 8px 7px; border-radius: 11px; background: var(--sb-plum); color: var(--sb-plum-ink);
+  font-family: "Nunito", var(--sans); font-weight: 900; font-size: .98rem; white-space: nowrap; outline: 1.6px dashed rgba(255, 255, 255, .45); outline-offset: -5px; box-shadow: 0 3px 0 color-mix(in srgb, var(--sb-plum) 70%, #000); }
+.sb-continue svg { width: 15px; height: 15px; }
+.sb-continue.sb-quiet { background: transparent; color: var(--sb-muted); box-shadow: none; outline: 0; }
+.title-screen[data-landing="scrapbook"] .sb-card .lp-more { position: relative; z-index: 1; width: 34px; border: 0; color: var(--sb-ink); font-size: 1.45rem; font-weight: 900; border-radius: 0 12px 12px 0; }
+.sb-card .lp-card-main:active .sb-continue { transform: translateY(2px); box-shadow: 0 1px 0 color-mix(in srgb, var(--sb-plum) 70%, #000); }
+.sb-sticker { position: absolute; z-index: 2; top: -16px; right: 40px; width: 34px; height: 34px; transform: rotate(12deg); pointer-events: none; filter: drop-shadow(0 2px 1px rgba(0, 0, 0, .22)); }
+.sb-sticker svg { width: 100%; height: 100%; }
+.sb-past .sb-polaroid .sb-snap { filter: sepia(.35) saturate(.8); }
+.sb-dove { display: grid; place-items: center; width: 100%; height: 100%; font-size: 1.5rem; }
+/* A narrow card: the Continue tab goes under the name and details, so nothing is squeezed. */
+@container (max-width: 420px) {
+  .title-screen[data-landing="scrapbook"] .sb-card .sb-line { grid-column: 2 / 4; }
+  .title-screen[data-landing="scrapbook"] .sb-card .sb-continue { grid-column: 2 / 4; grid-row: auto; justify-self: start; margin-top: 4px; }
+}
+.title-screen[data-landing="scrapbook"] .sb-empty { border: 0; border-radius: 4px; padding: 20px 16px; color: var(--sb-muted); background: var(--sb-grain), var(--sb-card);
+  box-shadow: 0 0 0 1.5px var(--sb-card-edge), 0 6px 12px -8px var(--sb-shadow); transform: rotate(-.6deg); outline: 1.6px dashed var(--sb-stitch); outline-offset: -7px; }
+.title-screen[data-landing="scrapbook"] .sb-empty strong { color: var(--sb-ink); }
+.title-screen[data-landing="scrapbook"] .sb-epitaphs { margin-top: 14px; border: 0; background: var(--sb-grain), var(--sb-note); color: var(--sb-ink); box-shadow: 0 0 0 1.5px var(--sb-card-edge); border-radius: 12px; }
+
+/* ---------- The foot of the page: daisies and crayons ---------- */
+.sb-foot { position: relative; height: 64px; margin-top: 18px; pointer-events: none; }
+.sb-foot .sb-deco { position: absolute; bottom: 0; display: block; }
+.sb-foot svg { display: block; width: 100%; height: auto; }
+.sb-daisies-foot { left: -6px; width: 70px; }
+.sb-crayons { right: -10px; width: 140px; }
+:root[data-theme="dark"] .sb-foot { filter: brightness(.82); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .sb-foot { filter: brightness(.82); } }
+
+@media (prefers-reduced-motion: reduce) { .sb-btn, .sb-chip { transition: none; } .sb-btn:active, .sb-chip:active { transform: none; } }
+@media (forced-colors: active) { .sb-btn::after, .sb-chip::after, .sb-card::after { border-color: CanvasText; } }

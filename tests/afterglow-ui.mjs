@@ -50,7 +50,8 @@ for (const scheme of ['light', 'dark']) {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(`http://localhost:${port}/index.html`);
-  await page.evaluate(() => localStorage.clear());
+  // The Afterglow look on the title screen too (the Scrapbook, the default landing page, lays its own desk behind the album).
+  await page.evaluate(() => { localStorage.clear(); localStorage.setItem('frombirth.landing', 'afterglow'); });
   await page.reload();
   await shot(page, `title-${scheme}`);
 

@@ -110,7 +110,7 @@ if (session.seen() && !refreshed) resume();
 else { session.markSeen(); if (noticeDue()) renderNotice(app, showTitle); else showTitle(); }
 // Dialogs sit above the page, so the list of lives can be redrawn underneath one.
 cloud.onPulled(() => { if (onTitle) showTitle(); });
-cloud.onStatus((s) => { const line = document.querySelector('[data-sync-line]'); if (line) line.textContent = cloudLine(s); });
+cloud.onStatus((s) => { const line = document.querySelector('[data-sync-line]'); if (line) (line.querySelector('span') ?? line).textContent = cloudLine(s); });
 cloud.startAutoSync();
 if (arrived === 'recovery') askNewPassword();
 

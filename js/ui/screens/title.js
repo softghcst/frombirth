@@ -16,6 +16,7 @@ import { ageLabel } from '../../engine/turns.js';
 import { icon } from '../kit.js';
 import { landingNow } from '../../landing.js';
 import { pickModal } from '../modals.js';
+import * as A from '../scrapbookArt.js';
 
 // Head and shoulders: the part of an avatar a portrait shows.
 const BUST = '40 30 440 440';
@@ -78,7 +79,8 @@ export function renderTitle(app, hooks) {
   }).join('');
 
   const look = landingNow();
-  app.innerHTML = `
+  if (look === 'scrapbook') app.innerHTML = scrapbookPage(slots, graves);
+  else app.innerHTML = `
     <main class="title-screen" data-landing="${look}">
       <div class="lp-hero">
         <h1 class="lp-logo-h"><img class="lp-logo" src="./assets/branding/from_birth_logo-640.png" width="1123" height="1401" alt="From Birth" decoding="async" fetchpriority="high"></h1>
@@ -150,6 +152,93 @@ export function renderTitle(app, hooks) {
       hooks.onViewGrave(graves[Number(grave.dataset.grave)]);
     }
   });
+}
+
+// ---------- The Scrapbook look (the default): a family album page ----------
+
+const LOGO = '<h1 class="lp-logo-h"><img class="lp-logo" src="./assets/branding/from_birth_logo-640.png" width="1123" height="1401" alt="From Birth" decoding="async" fetchpriority="high"></h1>';
+
+/**
+ * The landing page as a page of a family album: keepsakes around the logo, stitched paper buttons, the sync status as
+ * a note, and each saved life as a memory card with its own portrait. The same buttons and data hooks as the other
+ * looks, so everything works the same; only the paper is different (css/scrapbook.css, js/ui/scrapbookArt.js).
+ */
+function scrapbookPage(slots, graves) {
+  const card = (s) => {
+    const c = COUNTRIES[s.countryId];
+    const where = `<span class="sb-where">${c.flag} ${esc(c.name)}</span>`;
+    const st = A.stickerFor(s.slotId);
+    const slip = A.slipFor(s.slotId);
+    return `
+      <div class="lp-card sb-card" data-slip="${slip.tone}" style="--lean:${slip.lean * 0.4}deg">
+        <button type="button" class="lp-card-main" data-load="${s.slotId}" aria-label="${s.dead ? 'Choose who carries on for' : 'Continue'} ${esc(s.name)}">
+          <span class="lp-face sb-polaroid" aria-hidden="true"><span class="sb-snap">${avatarSvg({ age: s.age, gender: s.gender, face: s.face ?? s.gender, appearance: s.appearance, seed: s.slotId, viewBox: BUST })}</span></span>
+          <span class="lp-who"><strong>${esc(s.name)}</strong>
+            <small class="sb-line">${A.calendar()}<span>${s.dead ? `Died at ${s.age}` : `Age ${esc(ageLabel(s.age, s.month))}`} · ${where}</span></small>
+            ${s.dead ? '' : `<small class="sb-line">${A.moneyBag()}<span>${fmtMoney(s.netWorth, c)}</span></small>`}
+            ${s.timeline ? `<small class="timeline-tag">${esc(s.timeline.name)}${s.timeline.note ? ` · parted at ${esc(ageLabel(s.timeline.age, s.timeline.month))}: ${esc(s.timeline.note)}` : ''}</small>` : ''}</span>
+          <span class="lp-go sb-continue" aria-hidden="true">${CHEVRON}<span>${s.dead ? 'Carry on' : 'Continue'}</span></span>
+        </button>
+        <button type="button" class="lp-more" data-more="${s.slotId}" aria-haspopup="dialog" aria-label="More for ${esc(s.name)}">⋯</button>
+        <span class="sb-sticker" data-sticker="${st.id}" aria-hidden="true">${st.svg}</span>
+      </div>`;
+  };
+  const grave = (g, i) => {
+    const c = COUNTRIES[g.countryId];
+    const face = g.portrait ? avatarSvg({ age: g.ageAtDeath, gender: g.portrait.gender ?? g.gender, appearance: g.portrait.appearance, seed: g.portrait.seed ?? g.id, viewBox: BUST }) : '<span class="sb-dove">🕊️</span>';
+    return `
+      <div class="lp-card sb-card sb-past" data-slip="lilac">
+        <button type="button" class="lp-card-main" data-grave="${i}" aria-label="The life of ${esc(g.fullName)}">
+          <span class="lp-face grave sb-polaroid" aria-hidden="true"><span class="sb-snap">${face}</span></span>
+          <span class="lp-who"><strong>${esc(g.fullName)}</strong>
+            <small class="sb-line">${A.dove()}<span>${g.birthYear}–${g.deathYear} · ${c ? `${c.flag} ` : ''}${esc(EPITAPH_BY_ID[g.epitaphIds?.[0]]?.title ?? `Died of ${g.causeOfDeath}`)}</span></small></span>
+          <span class="lp-go sb-continue sb-quiet" aria-hidden="true">${CHEVRON}<span>Age ${g.ageAtDeath}</span></span>
+        </button>
+      </div>`;
+  };
+  return `
+    <main class="title-screen sb-page" data-landing="scrapbook">
+      <div class="sb-spine" aria-hidden="true">${'<span class="sb-ring"></span>'.repeat(6)}</div>
+      <div class="sb-leaf">
+        <header class="lp-hero sb-hero">
+          <div class="sb-scene" aria-hidden="true">${A.landscape(false)}${A.landscape(true)}</div>
+          <div class="sb-keepsakes" aria-hidden="true">
+            <span class="sb-photo sb-photo-house">${A.housePhoto()}<span class="sb-tape"></span></span>
+            <span class="sb-photo sb-photo-family">${A.familyPhoto()}<span class="sb-tape sb-tape-pink"></span></span>
+            <span class="sb-note sb-doodle-family">${A.familyDoodle()}<span class="sb-tape sb-tape-lilac"></span></span>
+            <span class="sb-note sb-doodle-house">${A.houseDoodle()}<span class="sb-tape sb-tape-blue"></span></span>
+            <span class="sb-deco sb-daisies-top">${A.daisies()}</span>
+            <span class="sb-deco sb-leaves-top">${A.leaves()}</span>
+            <span class="sb-twinkle sb-tw1"></span><span class="sb-twinkle sb-tw2"></span><span class="sb-twinkle sb-tw3"></span>
+          </div>
+          ${LOGO}
+          <p class="lp-tagline sb-ribbon"><span>Your life. Your choices. Your story.</span></p>
+        </header>
+        <div class="lp-actions">
+          <button type="button" class="lp-btn lp-primary sb-btn sb-gingham" data-random>
+            <span class="lp-art" aria-hidden="true">${A.die()}${A.sparkle('sb-spark sb-spark-l')}</span><span class="lp-label">Begin a Random Life</span>
+            <span class="sb-tape sb-tape-tl" aria-hidden="true"></span><span class="sb-tape sb-tape-br" aria-hidden="true"></span></button>
+          <button type="button" class="lp-btn lp-secondary sb-btn sb-peach" data-design>
+            <span class="lp-art" aria-hidden="true"><span class="avatar-wrap sb-polaroid">${avatarSvg({ age: 9, gender: 'female', seed: 'design-a-life', viewBox: BUST })}</span><span class="sb-pencil">${A.pencil()}</span></span>
+            <span class="lp-label">Design a Life</span><span class="sb-spark-r" aria-hidden="true">${A.sparkle('sb-spark')}</span></button>
+          <div class="lp-utils">
+            <button type="button" class="lp-util sb-chip sb-blue" data-world><span class="sb-chip-art" aria-hidden="true">${A.globe()}</span>The World</button>
+            <button type="button" class="lp-util sb-chip sb-sage" data-settings><span class="sb-chip-art" aria-hidden="true">${A.gear()}</span>Settings</button>
+          </div>
+        </div>
+        ${cloud.signedIn() ? `<p class="muted sync-line sb-sync" data-sync-line>${A.cloudIcon()}<span>${esc(cloudLine())}</span></p>` : ''}
+        <section class="lp-section sb-section" aria-labelledby="lp-lives">
+          <h2 id="lp-lives" class="sb-heading"><span class="sb-clip" aria-hidden="true">${A.paperclip()}</span><span class="sb-heading-text">Your Lives</span></h2>
+          <div class="sb-stack">${slots.map(card).join('') || `<div class="lp-empty sb-empty"><strong>Your next life is waiting.</strong><p>Begin a random life or design your own story.</p></div>`}</div>
+        </section>
+        <section class="lp-section sb-section" aria-labelledby="lp-past">
+          <h2 id="lp-past" class="sb-heading sb-heading-past"><span class="sb-heading-text">Past Lives</span></h2>
+          <div class="sb-stack">${graves.map(grave).join('') || `<div class="lp-empty sb-empty">${BOOK}<p>Your stories will live on here.</p></div>`}</div>
+          ${graves.length ? `<button type="button" class="lp-epitaphs sb-epitaphs" data-epitaphs>Epitaphs Earned: ${epitaphsEarned().length} of ${EPITAPHS.length}</button>` : ''}
+        </section>
+        <div class="sb-foot" aria-hidden="true"><span class="sb-deco sb-daisies-foot">${A.daisies()}</span><span class="sb-deco sb-crayons">${A.crayons()}</span></div>
+      </div>
+    </main>`;
 }
 
 /** The timelines of one life, side by side: where each has got to. */

@@ -18,7 +18,7 @@ import { JERSEY_COLORS } from '../data/sports.js';
 import { getTheme, setTheme, THEMES, THEME_NAMES } from '../theme.js';
 import { APP_ICONS, APP_ICON_BY_ID, DEFAULT_ICON, getAppIcon, setAppIcon, restoreDefaultIcon, iconSrc } from '../appIcon.js';
 import { applyAppIcon } from '../platform/appIcon.js';
-import { LANDINGS, LANDING_BY_ID, getLanding, setLanding } from '../landing.js';
+import { LANDINGS, LANDING_BY_ID, getLanding, setLanding, DEFAULT_LANDING } from '../landing.js';
 import { weddingScenesOn, setWeddingScenes } from './weddingPlanner.js';
 
 /** "just now", "4 minutes ago", "yesterday". */
@@ -140,7 +140,8 @@ export function openLandingPage() {
   return new Promise((resolve) => {
     const m = openModal('<div data-landingpick></div>', { dismissable: true, title: 'Landing Page', onDismiss: () => resolve() });
     const root = m.el.querySelector('[data-landingpick]');
-    const thumb = (id) => (id === 'auto' || id === 'clock'
+    const thumb = (id) => (id === 'scrapbook' ? '<span class="lpk-thumb lpk-scrap" style="background-image:url(./assets/scrapbook/scrapbook-thumb.svg)"></span>'
+      : id === 'auto' || id === 'clock'
       ? '<span class="lpk-thumb lpk-auto"><span style="background-image:url(./assets/branding/hero_afterglow-thumb.webp)"></span><span style="background-image:url(./assets/branding/hero_midnight-thumb.webp)"></span></span>'
       : `<span class="lpk-thumb" style="background-image:url(./assets/branding/hero_${id}-thumb.webp)"></span>`);
     const render = () => {
@@ -150,7 +151,7 @@ export function openLandingPage() {
         <div class="lpk-grid" role="radiogroup" aria-label="Landing page">
           ${LANDINGS.map((x) => `<button type="button" class="appicon-opt lpk-opt${x.id === now ? ' on' : ''}" role="radio" aria-checked="${x.id === now}" tabindex="${x.id === now ? 0 : -1}" data-landing-opt="${x.id}">
             <span class="appicon-img lpk-img">${thumb(x.id)}${x.id === now ? '<span class="appicon-check" aria-hidden="true">✓</span>' : ''}</span>
-            <strong>${esc(x.name)}</strong><small>${esc(x.id === 'auto' ? `${x.blurb} (default)` : x.blurb)}</small></button>`).join('')}
+            <strong>${esc(x.name)}</strong><small>${esc(x.id === DEFAULT_LANDING ? `${x.blurb} (default)` : x.blurb)}</small></button>`).join('')}
         </div>
         <div class="btn-stack" style="margin-top:14px"><button type="button" class="btn primary" data-done>Done</button></div>`;
     };

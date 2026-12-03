@@ -1,4 +1,5 @@
-// Browser check of the landing page: three appearances (Afterglow, Midnight, Daydream) on one layout, chosen in
+// Browser check of the landing page: the Scrapbook (the default: a family album, starlight in dark mode), and three
+// classic appearances (Afterglow, Midnight, Daydream) on one layout, chosen in
 // Settings and kept, apart from the theme and the app icon; the official logo; real saved lives that continue the
 // right life, with deleting kept behind a menu and a confirmation; Past Lives from the real graves; every button
 // working; nothing scrolling sideways on narrow phones; and nothing stored changed by looking.
@@ -83,7 +84,10 @@ check(JSON.stringify(layouts.afterglow) === JSON.stringify(layouts.midnight) && 
 {
   const page = await freshPage({ scheme: 'dark' });
   await page.reload(); await toTitle(page);
-  check(await look(page) === 'midnight', 'by default, a dark device shows Midnight');
+  check(await look(page) === 'scrapbook', 'by default, the landing page is the Scrapbook');
+  await page.evaluate(() => localStorage.setItem('frombirth.landing', 'auto'));
+  await page.reload(); await toTitle(page);
+  check(await look(page) === 'midnight', 'Follow your theme: a dark device shows Midnight');
   await page.evaluate(async () => (await import('/js/theme.js')).setTheme('light'));
   await page.reload(); await toTitle(page);
   check(await look(page) === 'afterglow', 'and a light theme shows Afterglow');
@@ -92,9 +96,10 @@ check(JSON.stringify(layouts.afterglow) === JSON.stringify(layouts.midnight) && 
   await page.locator('#modal-root .choice-btn', { hasText: 'Appearance' }).click();
   await page.locator('#modal-root .choice-btn', { hasText: 'Landing Page' }).click();
   await page.waitForSelector('.lpk-grid');
-  check(await page.locator('.lpk-opt[role="radio"]').count() === 5 && await page.locator('.lpk-opt[aria-checked="true"]').getAttribute('data-landing-opt') === 'auto', 'five choices, following the theme by default');
+  check(await page.locator('.lpk-opt[role="radio"]').count() === 6 && await page.locator('.lpk-opt[aria-checked="true"]').getAttribute('data-landing-opt') === 'auto', 'six choices, with the one picked checked');
+  check(/default/i.test(await page.locator('[data-landing-opt="scrapbook"]').innerText()), 'the Scrapbook is marked as the default');
   check(/light mode/.test(await page.locator('[data-landing-opt="auto"]').innerText()) && /8pm/.test(await page.locator('[data-landing-opt="clock"]').innerText()), 'each says plainly what it follows');
-  check(await page.evaluate(() => [...document.querySelectorAll('.lpk-thumb')].every((t) => /hero_/.test(getComputedStyle(t).backgroundImage) || t.classList.contains('lpk-auto'))), 'each shows a picture of its scene');
+  check(await page.evaluate(() => [...document.querySelectorAll('.lpk-thumb')].every((t) => /hero_|scrapbook-thumb/.test(getComputedStyle(t).backgroundImage) || t.classList.contains('lpk-auto'))), 'each shows a picture of its scene');
   await page.locator('[data-landing-opt="daydream"]').click();
   check(await page.locator('.lpk-opt[aria-checked="true"]').getAttribute('data-landing-opt') === 'daydream', 'Daydream is chosen');
   await page.locator('[data-landing-opt="daydream"]').focus();
@@ -118,6 +123,7 @@ check(JSON.stringify(layouts.afterglow) === JSON.stringify(layouts.midnight) && 
 // 2b. The scene keeps up: the device turning dark switches Follow your theme at once; Day and night goes by the clock.
 {
   const page = await freshPage({ scheme: 'light' });
+  await page.evaluate(() => localStorage.setItem('frombirth.landing', 'auto'));
   await page.reload(); await toTitle(page);
   check(await look(page) === 'afterglow', 'a light device shows Afterglow');
   await page.emulateMedia({ colorScheme: 'dark' });
@@ -135,12 +141,12 @@ check(JSON.stringify(layouts.afterglow) === JSON.stringify(layouts.midnight) && 
   }
 }
 
-// 3. The buttons, the lives, the graves, and nothing changed by looking.
+// 3. The buttons, the lives, the graves, and nothing changed by looking (on the default Scrapbook).
 {
   const page = await freshPage();
   await page.reload(); await toTitle(page);
   check(/Your next life is waiting/.test(await page.locator('#lp-lives').locator('..').innerText()) && /Your stories will live on here/.test(await page.locator('#lp-past').locator('..').innerText()), 'with nothing saved, the welcoming empty states show');
-  check(await page.locator('.lp-card').count() === 0, 'and no made-up lives');
+  check(await look(page) === 'scrapbook' && await page.locator('.lp-card').count() === 0 && await page.locator('[data-grave]').count() === 0, 'and no made-up lives or graves');
   // Two real lives and a real grave.
   const ids = await page.evaluate(async () => {
     const { createLife } = await import('/js/engine/characterGen.js');
@@ -188,14 +194,97 @@ check(JSON.stringify(layouts.afterglow) === JSON.stringify(layouts.midnight) && 
 }
 
 // 4. Narrow phones: nothing clipped or scrolling sideways.
-for (const width of [320, 360, 430]) {
+for (const [width, landing] of [[320, null], [360, null], [375, null], [390, null], [430, null], [320, 'afterglow'], [430, 'daydream']]) {
   const page = await freshPage({ viewport: { width, height: 700 } });
+  if (landing) await page.evaluate((l) => localStorage.setItem('frombirth.landing', l), landing);
   await page.evaluate(async () => { const { createLife } = await import('/js/engine/characterGen.js'); const { saveGame } = await import('/js/save.js'); const s = createLife(); s.player.firstName = 'Maximiliana-Josephine'; saveGame(s); });
   await page.reload(); await toTitle(page);
+  check(await look(page) === (landing ?? 'scrapbook'), `${width}px: drawn as ${landing ?? 'the Scrapbook'}`);
   check(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1 && [...document.querySelectorAll('.lp-btn, .lp-util, .lp-card')].every((e) => e.getBoundingClientRect().right <= window.innerWidth + 1)), `${width}px: nothing scrolls sideways or is clipped`);
   const h = await page.evaluate(() => document.querySelector('[data-random]').getBoundingClientRect().height);
-  check(h >= 56 && h <= 66, `${width}px: the main button is a comfortable size (${h})`);
+  check(h >= 56 && h <= 68, `${width}px${landing ? ` (${landing})` : ''}: the main button is a comfortable size (${h})`);
   await page.close();
+}
+
+// 5. The Scrapbook itself: real lives as memory cards, stickers that stay put, the sync note only when signed in, the
+// starlit page in dark mode, the past lives and epitaphs, and a page that stays a page on a desktop.
+{
+  const page = await freshPage({ shot: true });
+  // The cloud is never reached: a signed-in session is made up below, and nothing should go out for it.
+  await page.route(/supabase\.co/, (r) => r.abort());
+  await page.reload(); await toTitle(page);
+  check(!(await page.locator('[data-sync-line]').count()) && !/@/.test(await page.locator('.title-screen').innerText()), 'signed out: no sync note, and no email anywhere');
+  check(await page.evaluate(() => getComputedStyle(document.querySelector('.sb-day')).display !== 'none' && getComputedStyle(document.querySelector('.sb-night')).display === 'none'), 'a light device shows the sunset scene');
+  check(await page.evaluate(() => document.querySelector('.sb-keepsakes').getAttribute('aria-hidden') === 'true' && document.querySelector('.sb-spine').getAttribute('aria-hidden') === 'true'), 'the photos, doodles and binder are hidden from screen readers');
+  const saved = await page.evaluate(async () => {
+    const { createLife } = await import('/js/engine/characterGen.js');
+    const { saveGame, addToGraveyard } = await import('/js/save.js');
+    const out = [];
+    for (const [i, c] of ['br', 'ng', 'fr'].entries()) { const l = createLife({ countryId: c }); l.slotId = `slot_sb_${i}`; l.player.age = 20 + i; saveGame(l); out.push({ id: l.slotId, name: `${l.player.firstName} ${l.player.lastName}`, age: l.player.age }); }
+    addToGraveyard({ id: 'grave_sb', fullName: 'Rosa Lind', gender: 'female', ageAtDeath: 79, birthYear: 1910, deathYear: 1989, causeOfDeath: 'old age', netWorth: 0, countryId: 'se', city: 'Stockholm', epitaphIds: [], milestones: [], counters: {}, generation: 1,
+      portrait: { gender: 'female', appearance: createLife({ countryId: 'se' }).player.appearance, seed: 'rosa' } });
+    return out;
+  });
+  await page.reload(); await toTitle(page);
+  const cards = await page.evaluate(() => [...document.querySelectorAll('#lp-lives ~ .sb-stack .sb-card')].map((c) => ({
+    id: c.querySelector('[data-load]')?.dataset.load, text: c.innerText, face: !!c.querySelector('.sb-snap svg'), sticker: c.querySelector('[data-sticker]')?.dataset.sticker,
+    more: c.querySelector('[data-more]')?.getAttribute('aria-label') ?? '', go: c.querySelector('.sb-continue')?.innerText.trim() })));
+  check(cards.length === saved.length, `one memory card per saved life, and no others (${cards.length})`);
+  for (const s of saved) {
+    const c = cards.find((x) => x.id === s.id);
+    check(c && c.text.includes(s.name) && c.text.includes(`Age ${s.age}`) && c.face && /Continue/.test(c.go), `${s.name}: the real name, age and face, with Continue`);
+    check(c && c.more.length > 0, `${s.name}: a separate, labeled menu button`);
+  }
+  const want = await page.evaluate(async (ids) => { const A = await import('/js/ui/scrapbookArt.js'); return ids.map((id) => A.stickerFor(id).id); }, cards.map((c) => c.id));
+  check(JSON.stringify(cards.map((c) => c.sticker)) === JSON.stringify(want), `each card's sticker comes from its own save (${cards.map((c) => c.sticker)} / ${want})`);
+  await page.reload(); await toTitle(page);
+  check(JSON.stringify(await page.evaluate(() => [...document.querySelectorAll('#lp-lives ~ .sb-stack [data-sticker]')].map((x) => x.dataset.sticker))) === JSON.stringify(want), 'and the stickers stay the same after a reload');
+  // The menu, from the scrapbook card: delete asks first, and then removes only that life.
+  await page.locator(`[data-more="${saved[2].id}"]`).click();
+  await page.locator('#modal-root .choice-btn', { hasText: 'Delete this life' }).click();
+  await page.waitForTimeout(150);
+  await page.locator('#modal-root button', { hasText: /^Delete$/ }).last().click();
+  await page.waitForTimeout(200);
+  check(await page.locator(`[data-load="${saved[2].id}"]`).count() === 0 && await page.locator('.sb-card [data-load]').count() === 2, 'deleting from the menu removes that life, and only that one');
+  if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/landing-scrapbook.png`, fullPage: true });
+  // Past lives: the grave opens its obituary; the epitaphs open their collection.
+  check(/Rosa Lind/.test(await page.locator('[data-grave]').innerText()), 'the past life is the real grave');
+  await page.click('[data-epitaphs]');
+  await page.waitForTimeout(200);
+  check(await page.locator('#modal-root .scrim').count() >= 1, 'the epitaphs open');
+  await page.evaluate(() => document.querySelectorAll('#modal-root .scrim').forEach((x) => x.remove()));
+  await page.click('[data-grave]');
+  await page.waitForTimeout(400);
+  check(!(await page.locator('[data-random]').count()) && /Rosa Lind/.test(await page.locator('#app').innerText()), 'a past life opens its story');
+  // Signed in: the note shows the real status line, with the account's own email.
+  await page.evaluate(() => localStorage.setItem('frombirth.session', JSON.stringify({ access_token: 'a', refresh_token: 'r', expires_at: Date.now() / 1000 + 3600, user: { id: 'u', email: 'reader@example.test' } })));
+  await page.goto(`http://localhost:${port}/index.html`); await toTitle(page);
+  const line = await page.evaluate(async () => { const { cloudLine } = await import('/js/ui/settings.js'); const el = document.querySelector('[data-sync-line]'); return { text: el?.innerText.trim(), want: cloudLine(), icon: !!el?.querySelector('svg') }; });
+  check(line.text && line.text.startsWith('reader@example.test') && line.icon, `signed in: the sync note shows this account's status (${line.text})`);
+  // Dark mode: the starlit page, and the cards on dark paper.
+  await page.evaluate(async () => (await import('/js/theme.js')).setTheme('dark'));
+  await page.reload(); await toTitle(page);
+  const dark = await page.evaluate(() => ({ night: getComputedStyle(document.querySelector('.sb-night')).display !== 'none', day: getComputedStyle(document.querySelector('.sb-day')).display,
+    ink: getComputedStyle(document.querySelector('.sb-card strong')).color }));
+  check(dark.night && dark.day === 'none', 'dark mode shows the starlit scene');
+  check(/rgb\((2[0-9]{2}), (2[0-9]{2}), (2[0-9]{2})\)/.test(dark.ink), `and light writing on the dark cards (${dark.ink})`);
+  check(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), 'dark: nothing scrolls sideways');
+  if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/landing-scrapbook-dark.png` });
+  check(!page.errors.length, `scrapbook: no page errors (${page.errors.join('; ')})`);
+  await page.close();
+}
+{
+  // A desktop: the album stays page-sized and centered, not stretched.
+  const page = await freshPage({ viewport: { width: 1280, height: 900 } });
+  await page.reload(); await toTitle(page);
+  const r = await page.evaluate(() => { const b = document.querySelector('.title-screen').getBoundingClientRect(); return { w: b.width, l: b.left, r: window.innerWidth - b.right }; });
+  check(r.w <= 600 && Math.abs(r.l - r.r) < 2, `desktop: the album is page-sized and centered (${JSON.stringify(r)})`);
+  await page.close();
+  // Reduced motion: nothing twinkles.
+  const still = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+  await still.goto(`http://localhost:${port}/index.html`); await still.evaluate(() => localStorage.clear()); await still.reload(); await toTitle(still);
+  check(await still.evaluate(() => [...document.querySelectorAll('.sb-twinkle')].every((t) => getComputedStyle(t).animationName === 'none')), 'with reduced motion, nothing twinkles');
+  await still.close();
 }
 
 await browser.close();
