@@ -29,7 +29,7 @@ for shape, fr in frames.items():
         outer, inner = (a, b) if side == 'left' else (b, a)
         lid = [[x, tops[x]] for x in xs[::max(1, len(xs) // 8)]]
         eyes[side] = {'box': [bb[0] + x0, bb[1], bb[2] + x0, bb[3]], 'outer': outer, 'inner': inner, 'top': [peak, top], 'lid': lid}
-    out[shape] = {**fr, **eyes}
+    out[shape] = {**fr, 'place': {'left': fr['left'], 'right': fr['right']}, **eyes}  # place: each eye's transform
     g = t.copy(); d = ImageDraw.Draw(g)
     for side in ('left', 'right'):
         e = eyes[side]; d.rectangle(e['box'], outline=(0, 150, 255, 255), width=3)
