@@ -17,7 +17,7 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '
 
 // Zoomed views for option thumbnails, in the 512 frame.
 const ZOOM = { eyes: '146 214 220 160', brows: '146 196 220 140', nose: '196 290 120 110', lips: '186 336 140 100', glasses: '126 214 260 170',
-  makeup: '126 206 260 230', marks: '126 206 260 230', jewelry: '70 220 372 330', outfit: '20 360 472 220', hat: '40 -10 432 380', browStyle: '146 196 220 140', beard: '136 316 240 190' };
+  makeup: '126 206 260 230', marks: '126 206 260 230', skinTexture: '176 270 160 120', jewelry: '70 220 372 330', outfit: '20 360 472 220', hat: '40 -10 432 380', browStyle: '146 196 220 140', beard: '136 316 240 190' };
 // The same on the kid head (the child's eyes, brows, nose and mouth are drawn on its template).
 const KID_ZOOM = { eyes: '164 222 184 184', brows: '170 196 172 172', nose: '213 300 86 86', lips: '206 352 100 100' };
 /** An option's name as shown: a child's ones without the "Kid" in front, in title case ("Kid dino tee" is "Dino Tee"). */
@@ -30,6 +30,8 @@ const CONTROLS = {
   head: { label: 'Face shape', half: 'inherited', kind: 'thumb' },
   skin: { label: 'Skin tone', half: 'inherited', kind: 'swatch' },
   marks: { label: 'Freckles and marks', half: 'inherited', kind: 'thumb', multi: true },
+  // Appearance only: pores and texture are skin, not a condition (acne and rosacea come from the health record).
+  skinTexture: { label: 'Skin texture', half: 'inherited', kind: 'thumb' },
   eyes: { label: 'Eyes', half: 'inherited', kind: 'thumb' },
   eyeColor: { label: 'Eye color', half: 'inherited', kind: 'swatch' },
   brows: { label: 'Eyebrows', half: 'inherited', kind: 'thumb' },
@@ -70,7 +72,7 @@ const STAGES = {
 const stageOf = (years) => { const s = ageStage(years); return s === 'baby' || s === 'toddler' ? 'baby' : s === 'kid' ? 'kid' : 'adult'; };
 
 const TABS = [
-  { id: 'face', name: 'Face', keys: ['head', 'skin', 'marks'] },
+  { id: 'face', name: 'Face', keys: ['head', 'skin', 'skinTexture', 'marks'] },
   { id: 'eyes', name: 'Eyes', keys: ['eyes', 'eyeColor', 'brows'], tweaks: ['eyeGap', 'eyeSize', 'eyeY'] },
   { id: 'nose', name: 'Nose', keys: ['nose'], tweaks: ['noseSize'] },
   { id: 'mouth', name: 'Mouth', keys: ['lips', 'lipColor'], tweaks: ['lipSize'] },

@@ -25,6 +25,7 @@ import { facilitiesHere, clinicianAt, clinicianName, book as bookAppt, attendNow
 import { storyBeat } from '../storyDirector.js';
 import { active as bcActive, def as bcDef, canBePregnant } from './contraception.js';
 import { resolveLook } from '../../avatar/catalog.js';
+import { pubertyAge, acneFactor, askAboutCycles } from './hormones.js';
 
 const result = (ok, text, tone = ok ? 'good' : 'bad', extra = {}) => ({ ok, text, tone, ...extra });
 
@@ -126,8 +127,8 @@ export function ageCurve(age) {
   for (let i = 1; i < t.length; i++) if (age <= t[i][0]) return t[i - 1][1] + (t[i][1] - t[i - 1][1]) * (age - t[i - 1][0]) / (t[i][0] - t[i - 1][0]);
   return t[t.length - 1][1];
 }
-/** When this person's puberty begins (fixed for the life): a little earlier in those born female. */
-export const pubertyAge = (p) => 10 + seeded('puberty', p.id).int(0, 3) + ((p.flags?.bornAs ?? p.gender) === 'female' ? 0 : 1);
+/** When this person's puberty begins (engine/health/hormones.js). */
+export { pubertyAge };
 const bornFemale = (p) => (p.flags?.bornAs ?? p.gender) === 'female';
 
 function month(abs, p, s) {
@@ -183,7 +184,9 @@ function acneMonth(rec, abs, age, p, s, r) {
   if (rec.status === 'resolved') return;
   const eff = treatmentEffect(rec, abs, p, s);
   // Isotretinoin, once finished, often leaves acne much less likely to come back (rec.afterIso).
-  const prone = Math.exp(0.56 * s.pred) * (rec.afterIso ? 0.35 : 1) * (rec.adult && age >= 25 ? 1.6 : 1) * (hormonalFlare(p) ? 1.25 : 1);
+  const prone = Math.exp(0.56 * s.pred) * (rec.afterIso ? 0.35 : 1) * (rec.adult && age >= 25 ? 1.6 : 1) * (hormonalFlare(p) ? 1.25 : 1)
+    // PCOS that shows in the skin makes acne a little more active (engine/health/hormones.js); the combined pill's help is counted in treatment.
+    * (hormonalHelp(p, abs) ? 1 : acneFactor(p, age));
   const target = clamp(ageCurve(age) * prone * (1 - eff));
   if (rec.status === 'quiet') {
     rec.quietMonths += 1;
@@ -431,6 +434,8 @@ export function consult(kind = 'primary', p = player()) {
     if (rec.kind === 'acne' && rec.marks.pih + rec.marks.pie >= 1 && !rec.scars) lines.push('The flat marks left behind are not scars: they fade over months.');
     if (opt.profession === 'gp' && rec.kind === 'acne' && (rec.severity === 3 || rec.scars || failedOral(rec, s))) { rec.referred = true; lines.push('Given how it is going, a referral to a dermatologist makes sense.'); }
   }
+  // Adult acne in someone with periods: a clinician may ask about them. Acne alone never points anywhere further.
+  if (present.some((r) => r.kind === 'acne') && p.age >= 18) { const c = askAboutCycles(p, { profession: opt.profession, npc, apptId: a.id }); if (c) lines.push(c); }
   if (!present.length) lines.push(`${who} has a look. Nothing needs treating: pores, texture and the odd spot are just skin.`);
   log(lines.join(' '), 'system', 'neutral');
   return result(true, `${lines.join(' ')} The options are in My Health → Skin & Dermatology.`, 'neutral', { apptId: a.id });
@@ -626,8 +631,49 @@ export function patientSkin(npc, kind, severity, treated, named = true) {
       quietMonths: 0, calmMonths: 0, marks: { pih: 0, pie: 0 }, scars: 0, scarsSoftened: false, vessels: 0, dx: null, lastVisit: null, told: {}, events: [] };
     s.conds.push(rec);
   }
-  rec.severity = treated ? Math.max(0, severity - 1) : severity;
-  if (named) rec.dx = { abs, name: nameIn({ named: SKIN_CONDITIONS[kind].named }, store.state.year), providerId: store.state.player?.id ?? null, profession: 'dermatologist' };
+  npcSeverity(rec, treated ? Math.max(0, severity - 1) : severity, abs);
+  rec.npcTreated = !!treated;
+  if (named && !rec.dx) rec.dx = { abs, name: nameIn({ named: SKIN_CONDITIONS[kind].named }, store.state.year), providerId: store.state.player?.id ?? null, profession: 'dermatologist' };
   event(rec, abs, named ? 'diagnosed' : 'review', named ? 'Seen in a dermatology clinic.' : 'Seen in a clinic; the cause was not pinned down.');
   return rec;
+}
+/** A patient's skin at a new severity: the portrait's pattern changes only when the severity does. */
+function npcSeverity(rec, sev, abs) {
+  if (sev !== rec.severity) rec.patternAbs = abs;
+  rec.severity = sev;
+  rec.level = [8, 30, 55, 80][sev];
+  rec.status = sev ? 'active' : rec.kind === 'rosacea' ? 'controlled' : 'quiet';
+}
+
+/**
+ * A dermatology patient's skin, between visits: the years since they were last seen, lived. Treated skin tends to
+ * settle; untreated skin goes its own way. Keyed to the patient and the year (never the game's dice), so it is the
+ * same however the time passed. @returns {object|null} the record
+ */
+export function progressPatientSkin(npc, kind) {
+  const rec = npc?.health?.skin?.conds.find((c) => c.kind === kind);
+  if (!rec) return null;
+  const abs = absNow();
+  const last = rec.events.at(-1)?.abs ?? rec.onsetAbs;
+  const years = Math.max(0, Math.floor((abs - last) / 12));
+  let sev = rec.severity;
+  for (let y = 0; y < Math.min(years, 5); y++) {
+    const r = seeded('npcskin', npc.id, kind, yearAt(last) + y + 1).next();
+    const settle = rec.npcTreated ? 0.6 : kind === 'acne' && npc.age >= 25 ? 0.35 : 0.2;
+    if (r < settle) sev = Math.max(0, sev - 1);
+    else if (r > (rec.npcTreated ? 0.92 : 0.75)) sev = Math.min(3, sev + 1);
+  }
+  if (sev !== rec.severity) {
+    event(rec, abs, sev < rec.severity ? 'improved' : 'worse', sev < rec.severity ? 'Better than at the last visit.' : 'Worse than at the last visit.');
+    npcSeverity(rec, sev, abs);
+  }
+  if (kind === 'acne') { rec.marks.pih = Math.max(0, rec.marks.pih - 0.3 * years); rec.marks.pie = Math.max(0, rec.marks.pie - 0.4 * years); }
+  return rec;
+}
+
+/** How a patient's skin is now, in words, for the case notes ('' if there is no record). */
+export function patientSkinWords(npc, kind) {
+  const rec = npc?.health?.skin?.conds.find((c) => c.kind === kind);
+  if (!rec) return '';
+  return rec.severity ? SKIN_CONDITIONS[kind].severities[rec.severity].toLowerCase() : kind === 'rosacea' ? 'calm at the moment' : 'clear at the moment';
 }
