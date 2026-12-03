@@ -413,7 +413,7 @@ export function characterAvatarSvg(look, ctx = {}, opts = {}) {
   const hatOn = !!d.hat;
   const fitted = d.hair ? fittedHairFile(d.hair, d.head) : null;
   // An older style, even one anchored by the pipeline, keeps its own measure of bulk.
-  const legacy = !!FITTED_HAIR[d.hair]?.legacy;
+  const legacy = !!FITTED_HAIR[d.hair]?.legacy && !FITTED_HAIR[d.hair]?.redrawn;  // a redrawn one is drawn like any picture style
   const bulky = fitted && !legacy ? ['long', 'medium', 'updo'].includes(FITTED_HAIR[d.hair]?.length) : !!PART_BY_ID[d.hair]?.tags?.bulky;
   const hairTop = hatOn ? (bulky ? BULKY_HAT_LINE : HAT_LINE) : 0;
   // Under a hat, hair is hidden above the brim, and tucks in at the sides rather than ending in a flat shelf.
