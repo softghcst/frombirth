@@ -930,24 +930,6 @@
       "minAge": 13
     },
     {
-      "id": "wolf_cut",
-      "name": "Wolf Cut",
-      "clipToHead": false,
-      "kids": false,
-      "length": "medium",
-      "type": "any",
-      "heads": [
-        "almond",
-        "angular",
-        "athletic",
-        "cherubic",
-        "dimple_oval",
-        "pixie",
-        "sculpted"
-      ],
-      "gender": "female"
-    },
-    {
       "id": "hair_boy_long_10",
       "name": "Long, style 26",
       "clipToHead": false,

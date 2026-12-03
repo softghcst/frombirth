@@ -36,7 +36,7 @@ export const SUITS = {
 export const FITTED_TEXTURE = {
   classic_side_part: 'straight', curtain_bangs_90s: 'straight', side_swept_bob: 'straight',
   slicked_back: 'straight', swept_back_pompadour: 'straight', side_part_quiff: 'straight', side_ponytail: 'straight', textured_french_crop: 'straight',
-  spiky_crop: 'straight', textured_faux_hawk: 'straight', textured_pixie_cut: 'straight', flipped_half_up: 'straight', layered_feathered_midi: 'straight', wolf_cut: 'wavy',
+  spiky_crop: 'straight', textured_faux_hawk: 'straight', textured_pixie_cut: 'straight', flipped_half_up: 'straight', layered_feathered_midi: 'straight',
   feathered_flow: 'wavy', center_part_waves: 'wavy', half_up_half_down_waves: 'wavy', messy_wavy_fringe: 'wavy', rocker_waves: 'wavy', storybook_waves: 'wavy',
   swept_back_waves: 'wavy', twisted_crown_waves: 'wavy', wavy_side_part: 'wavy',
   curly_puff: 'curly', elder_short_curls: 'curly', elder_twists: 'coily',
