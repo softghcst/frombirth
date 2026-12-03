@@ -230,7 +230,7 @@ async function extras() {
   await page.evaluate(() => localStorage.setItem('frombirth.birthGlobe', 'off')); // straight into the designed life (the globe has its own check)
   const continueModal = async () => { const ok = page.locator('#modal-root [data-ok]').last(); await ok.waitFor(); const t = await page.locator('#modal-root .modal').last().innerText(); await ok.click(); return t; };
   // A life designed to begin in 1850.
-  await page.click('[data-design]');
+  await page.click('[data-design]'); await page.click('[data-cyl-tab="life"]');
   await page.fill('#f-year', '1930');
   check((await page.locator('[data-era-note]').innerText()).includes('Between the Wars'), 'the creator names the era of the chosen year');
   await page.fill('#f-year', '2010');
