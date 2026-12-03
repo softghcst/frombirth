@@ -117,6 +117,113 @@ this rounder face. Keep the inside edge of the hair beside the face outside thes
 Output the 1254 x 1254 transparent PNG, hair only.
 ````
 
+## Every face, one at a time (same chat, after Athletic)
+
+Only needed if a face looks off with the Athletic picture (Cherubic usually does; the narrow faces usually don't). Each
+message has that face's own measurements, with a 15-pixel gap beside the jaw.
+
+### Dimple Oval: upload `adult_face_dimple_oval.png`, save as `heads/<style>/dimple_oval.png`
+
+````text
+Here is the same head with a different face shape: DIMPLE OVAL (attached). Same skull, same ears, same position; only the
+cheeks, jaw and chin are different: a soft oval with a gently rounded chin. Its eyebrows are at y = 592 to 660, its eyes at y = 666 to
+768, its mouth at y = 905 to 994 and its chin at y = 1072. Redraw the SAME hairstyle you just drew for it:
+above the ears, copy it exactly; from the ears down, keep the same length, waves and tips, and move only the side
+hair so it sits just outside this face with the same small gap as before. Keep the inside edge of the hair beside the
+face outside these points:
+    y = 870: left of x = 366 and right of x = 881
+    y = 930: left of x = 390 and right of x = 857
+    y = 990: left of x = 437 and right of x = 812
+    y = 1030: left of x = 483 and right of x = 764
+    y = 1050 and below: only beside or behind the neck (x = 512 to 740), nothing over the chin.
+Output the 1254 x 1254 transparent PNG, hair only.
+````
+
+### Almond: upload `adult_face_almond.png`, save as `heads/<style>/almond.png`
+
+````text
+Here is the same head with a different face shape: ALMOND (attached). Same skull, same ears, same position; only the
+cheeks, jaw and chin are different: a slim, tapering oval. Its eyebrows are at y = 593 to 663, its eyes at y = 668 to
+771, its mouth at y = 908 to 998 and its chin at y = 1059. Redraw the SAME hairstyle you just drew for it:
+above the ears, copy it exactly; from the ears down, keep the same length, waves and tips, and move only the side
+hair so it sits just outside this face with the same small gap as before. Keep the inside edge of the hair beside the
+face outside these points:
+    y = 870: left of x = 365 and right of x = 873
+    y = 930: left of x = 396 and right of x = 845
+    y = 990: left of x = 442 and right of x = 801
+    y = 1030: left of x = 488 and right of x = 755
+    y = 1050 and below: only beside or behind the neck (x = 512 to 740), nothing over the chin.
+Output the 1254 x 1254 transparent PNG, hair only.
+````
+
+### Cherubic: upload `adult_face_cherubic.png`, save as `heads/<style>/cherubic.png`
+
+````text
+Here is the same head with a different face shape: CHERUBIC (attached). Same skull, same ears, same position; only the
+cheeks, jaw and chin are different: rounder and wider, with full cheeks. Its eyebrows are at y = 592 to 660, its eyes at y = 666 to
+768, its mouth at y = 905 to 994 and its chin at y = 1050. Redraw the SAME hairstyle you just drew for it:
+above the ears, copy it exactly; from the ears down, keep the same length, waves and tips, and move only the side
+hair so it sits just outside this face with the same small gap as before. Keep the inside edge of the hair beside the
+face outside these points:
+    y = 870: left of x = 330 and right of x = 921
+    y = 930: left of x = 346 and right of x = 905
+    y = 990: left of x = 393 and right of x = 858
+    y = 1030: left of x = 455 and right of x = 796
+    y = 1050 and below: only beside or behind the neck (x = 512 to 740), nothing over the chin.
+Output the 1254 x 1254 transparent PNG, hair only.
+````
+
+### Angular: upload `adult_face_angular.png`, save as `heads/<style>/angular.png`
+
+````text
+Here is the same head with a different face shape: ANGULAR (attached). Same skull, same ears, same position; only the
+cheeks, jaw and chin are different: narrow, with a pointed chin. Its eyebrows are at y = 588 to 657, its eyes at y = 661 to
+763, its mouth at y = 898 to 986 and its chin at y = 1070. Redraw the SAME hairstyle you just drew for it:
+above the ears, copy it exactly; from the ears down, keep the same length, waves and tips, and move only the side
+hair so it sits just outside this face with the same small gap as before. Keep the inside edge of the hair beside the
+face outside these points:
+    y = 870: left of x = 374 and right of x = 873
+    y = 930: left of x = 405 and right of x = 839
+    y = 990: left of x = 469 and right of x = 779
+    y = 1030: left of x = 497 and right of x = 754
+    y = 1050 and below: only beside or behind the neck (x = 512 to 740), nothing over the chin.
+Output the 1254 x 1254 transparent PNG, hair only.
+````
+
+### Sculpted: upload `adult_face_sculpted.png`, save as `heads/<style>/sculpted.png`
+
+````text
+Here is the same head with a different face shape: SCULPTED (attached). Same skull, same ears, same position; only the
+cheeks, jaw and chin are different: narrow, with a strong, pointed jaw. Its eyebrows are at y = 587 to 655, its eyes at y = 659 to
+760, its mouth at y = 895 to 982 and its chin at y = 1072. Redraw the SAME hairstyle you just drew for it:
+above the ears, copy it exactly; from the ears down, keep the same length, waves and tips, and move only the side
+hair so it sits just outside this face with the same small gap as before. Keep the inside edge of the hair beside the
+face outside these points:
+    y = 870: left of x = 382 and right of x = 864
+    y = 930: left of x = 413 and right of x = 835
+    y = 990: left of x = 469 and right of x = 779
+    y = 1030: left of x = 497 and right of x = 754
+    y = 1050 and below: only beside or behind the neck (x = 512 to 740), nothing over the chin.
+Output the 1254 x 1254 transparent PNG, hair only.
+````
+
+### Pixie: upload `adult_face_pixie.png`, save as `heads/<style>/pixie.png`
+
+````text
+Here is the same head with a different face shape: PIXIE (attached). Same skull, same ears, same position; only the
+cheeks, jaw and chin are different: small and heart-shaped, wide at the cheekbones and narrow at the chin. Its eyebrows are at y = 585 to 653, its eyes at y = 656 to
+757, its mouth at y = 890 to 978 and its chin at y = 1034. Redraw the SAME hairstyle you just drew for it:
+above the ears, copy it exactly; from the ears down, keep the same length, waves and tips, and move only the side
+hair so it sits just outside this face with the same small gap as before. Keep the inside edge of the hair beside the
+face outside these points:
+    y = 870: left of x = 323 and right of x = 921
+    y = 930: left of x = 396 and right of x = 849
+    y = 990: left of x = 466 and right of x = 780
+    y = 1030: left of x = 497 and right of x = 754
+    y = 1050 and below: only beside or behind the neck (x = 512 to 740), nothing over the chin.
+Output the 1254 x 1254 transparent PNG, hair only.
+````
+
 Save the pictures as `assets/hair_png/<style>.png` and `assets/hair_png/heads/<style>/cherubic.png` (or send them to
 Claude), then `npm run trace-hair <style>` and `npm run fit-hair`.
 
