@@ -18,6 +18,7 @@ const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const ROOT = new URL('../', import.meta.url);
 const HEADS = ['athletic', 'dimple_oval', 'almond', 'cherubic', 'angular', 'sculpted', 'pixie'];
+const EAR_TILT = 24; // how far each ear's hollow leans from upright, its bottom in toward the face (degrees)
 const DROP = 11;   // how far below the jaw its shadow falls on the neck (units)
 const K = 4;
 const file = (n) => new URL(`assets/heads/${n}.svg`, ROOT);
@@ -26,7 +27,7 @@ const heads = Object.fromEntries(HEADS.map((n) => [n, readFileSync(file(n), 'utf
 
 const browser = await chromium.launch();
 const page = await browser.newPage();
-const out = await page.evaluate(async ({ heads, DROP, K }) => {
+const out = await page.evaluate(async ({ heads, DROP, K, EAR_TILT }) => {
   const S = 512 * K;
   const load = async (svg) => { const im = new Image(); im.src = 'data:image/svg+xml;base64,' + btoa(svg.replace(/width="512" height="512"/, `width="${S}" height="${S}"`)); await im.decode(); return im; };
   const part = (m, x, y) => {
@@ -60,7 +61,7 @@ const out = await page.evaluate(async ({ heads, DROP, K }) => {
     for (let y = 272 * K; y < 352 * K; y++) for (let x = 0; x < S; x++) if (skin[y * S + x] && (x < 146 * K || x > 365 * K)) ears[y * S + x] = 1;
     // ... as a soft rounded patch in each ear's hollow, under its inner fold, as on the kid head: the oval inside the
     // part of the ear well in from its rim, below the fold.
-    const earShade = new Uint8Array(S * S);
+    const earShade = new Uint8Array(S * S), tilts = [];
     for (const side of [0, 1]) {
       let x0 = S, x1 = -1, y0 = S, y1 = -1;
       for (let y = 292 * K; y < 346 * K; y++) for (let x = 0; x < S; x++) {
@@ -69,8 +70,24 @@ const out = await page.evaluate(async ({ heads, DROP, K }) => {
       }
       if (x1 < 0) continue;
       const w = x1 - x0, h = y1 - y0, cx = side ? x0 + w * 0.42 : x1 - w * 0.42, cy = y0 + h * 0.55, rx = w * 0.3, ry = h * 0.36;
-      for (let y = Math.floor(cy - ry); y <= cy + ry; y++) for (let x = Math.floor(cx - rx); x <= cx + rx; x++)
-        if (((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1) earShade[y * S + x] = 1;
+      // Tilted the way the ear leans: the long axis of the ear's own shape (its pixels' principal direction).
+      let n = 0, mx = 0, my = 0;
+      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (ears[y * S + x]) { n++; mx += x; my += y; }
+      mx /= n; my /= n;
+      let sxx = 0, syy = 0, sxy = 0;
+      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (ears[y * S + x]) { sxx += (x - mx) ** 2; syy += (y - my) ** 2; sxy += (x - mx) * (y - my); }
+      // The long axis's angle from straight down (+: its bottom toward +x). The ear's pixels beside the skull lean about
+      // half as much as its rim does (the skull hides the rest), so the rim's lean is twice theirs.
+      // Every adult head has the same ears (scripts/share_adult_skull.mjs), so the same lean on all of them: the rim's,
+      // about EAR_TILT degrees (the measured one, kept for the log, picks up each face's cheek below the lobe).
+      const measured = 2 * 0.5 * Math.atan2(2 * sxy, syy - sxx);
+      const t = (side ? -1 : 1) * EAR_TILT * Math.PI / 180;
+      tilts.push(`${Math.round(t * 180 / Math.PI)} (measured ${Math.round(measured * 180 / Math.PI)})`);
+      const sn = Math.sin(t), cs = Math.cos(t), R = Math.max(rx, ry) + 2;
+      for (let y = Math.floor(cy - R); y <= cy + R; y++) for (let x = Math.floor(cx - R); x <= cx + R; x++) {
+        const dx = x - cx, dy = y - cy, along = dx * sn + dy * cs, across = dx * cs - dy * sn;
+        if ((across / rx) ** 2 + (along / ry) ** 2 <= 1) earShade[y * S + x] = 1;
+      }
     }
     // Back to paths: the pixel outlines, as rows of rectangles merged into runs (small, and exact at 4x).
     const paths = (m) => {
@@ -85,15 +102,15 @@ const out = await page.evaluate(async ({ heads, DROP, K }) => {
       }
       return p;
     };
-    result[name] = { neck: paths(neckShade), ears: paths(earShade) };
+    result[name] = { neck: paths(neckShade), ears: paths(earShade), tilts };
   }
   return result;
-}, { heads: Object.fromEntries(Object.entries(heads).map(([n, s]) => [n, plain(s)])), DROP, K });
+}, { heads: Object.fromEntries(Object.entries(heads).map(([n, s]) => [n, plain(s)])), DROP, K, EAR_TILT });
 await browser.close();
 
 for (const [name, r] of Object.entries(out)) {
   const svg = heads[name].replace(/<defs>[\s\S]*?<\/defs>/, '');
   const defs = `<defs><path id="shade_neck" d="${r.neck}"/><path id="shade_ears" d="${r.ears}"/></defs>`;
   writeFileSync(file(name), svg.replace(/<g id="art">/, `${defs}<g id="art">`));
-  console.log(`${name}: neck and ear shadows, ${((r.neck.length + r.ears.length) / 1024).toFixed(1)} KB`);
+  console.log(`${name}: neck and ear shadows (ears tilted ${r.tilts.join(' and ')} degrees), ${((r.neck.length + r.ears.length) / 1024).toFixed(1)} KB`);
 }
