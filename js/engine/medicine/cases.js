@@ -24,6 +24,7 @@ import { makeNpc } from '../npcFactory.js';
 import { M, med, W, year, grow, nextId, result, roll, currentSpecialty, qualified } from './core.js';
 import { hospital, deptHead } from './hospitals.js';
 import { recordPatientCondition } from './healthLink.js';
+import { patientSkin } from '../health/skin.js';
 import { npcHealth } from '../health/story.js';
 
 export const CASES_PER_YEAR = 3;
@@ -427,6 +428,9 @@ function resolve(c, plan, decision, how = 'played') {
   c.outcome = { result: res, points, rightDx, complication, how, year: year() };
   // The patient's own health record (the Health Engine) has the condition, diagnosed if this work found it.
   recordPatientCondition(store.state.npcs[c.patientId], fx, c, npcHealth);
+  // Acne and rosacea: the same patient's skin record (and portrait) takes what this visit found and did.
+  const skinKind = { acne_vulgaris: 'acne', rosacea: 'rosacea' }[fx.diagnosis];
+  if (skinKind && store.state.npcs[c.patientId] && npcHealth(store.state.npcs[c.patientId])) patientSkin(store.state.npcs[c.patientId], skinKind, 2, res !== 'poor' && c.dx === fx.diagnosis, c.dx === fx.diagnosis);
   // A poor result after care below the standard may bring a complaint or a claim (decided in a later year, engine/medicine/ladder.js).
   // A trainee's care is the program's responsibility; a good-faith decision that went badly is not negligence.
   if (c.role === 'physician' && res === 'poor' && (quality === 'unsafe' || points < 30) && roll(0.3)) {

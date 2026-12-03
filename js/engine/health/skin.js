@@ -42,13 +42,13 @@ const yearAt = (abs) => Math.floor(abs / 12);
 export function skinOf(p = player()) {
   const h = healthOf(p);
   if (!h.skin) {
-    h.skin = { v: 1, processed: absNow() - 1, seq: 0, pred: predisposition(p), conds: [], treatments: [], payments: {}, scenes: {} };
+    h.skin = { v: 1, processed: store.state.year * 12 - 1, seq: 0, pred: predisposition(p), conds: [], treatments: [], payments: {}, scenes: {} };
     absorbOldAcne(p, h.skin);
   }
   const s = h.skin;
   s.conds ??= []; s.treatments ??= []; s.payments ??= {}; s.scenes ??= {};
   s.depth ??= skinDepth(p); // skin tone does not change in a life: worked out once
-  if (s.processed == null) s.processed = absNow() - 1;
+  if (s.processed == null) s.processed = store.state.year * 12 - 1;
   return s;
 }
 const nextId = (s, kind) => `skin_${kind}_${(++s.seq).toString(36)}`;
@@ -320,11 +320,13 @@ function treatmentsMonth(abs, p, s) {
       const fx = def.effects.find(([, chance]) => r.chance(chance));
       if (fx) { t.side = fx[0]; t.adherence = Math.max(0.55, t.adherence - 0.12); event(rec, abs, 'side', `${def.name}: ${fx[0]}.`); }
     }
-    // Three months in: is it helping? Decided from how the acne or rosacea has actually changed.
-    if (n === 3 && !t.response) {
-      const before = t.levelAtStart ?? rec.level;
-      const drop = before ? (before - rec.level) / before : 0;
-      t.response = drop >= 0.35 ? 'good' : drop >= 0.12 ? 'partial' : 'none';
+    // After three months of it: is it helping? Decided from how the acne or rosacea has actually changed.
+    if (n === 2 && !t.response) {
+      // Not luck: how well it suits this person (fit), how consistently it is used (adherence), and whether it is meant
+      // for acne or rosacea this active (suits). The skin then shows it month by month.
+      const suits = def.fits.includes(Math.max(1, rec.severity)) ? 1 : 0.4;
+      const own = def.effect * t.fit * t.adherence * suits;
+      t.response = own >= 0.3 ? 'good' : own >= 0.15 ? 'partial' : 'none';
       event(rec, abs, 'response', { good: `${def.name} is clearly helping.`, partial: `${def.name} is helping a little.`, none: `${def.name} has not made much difference yet.` }[t.response]);
       if (t.response === 'good') rec.told[`better:${t.id}`] = false;
       else if (!def.otc) rec.told[`review:${t.id}`] = false;
@@ -560,7 +562,7 @@ export function statusWords(rec) {
   if (rec.status === 'quiet') return 'quiet at the moment';
   if (rec.status === 'controlled') return 'under control';
   const sev = SKIN_CONDITIONS[rec.kind].severities[rec.severity];
-  return rec.dx ? sev.toLowerCase() : ['barely noticeable', 'a few', 'quite a lot', 'a great deal'][rec.severity] + (rec.kind === 'acne' ? ' breakouts' : ' redness');
+  return rec.dx ? sev.toLowerCase() : ['barely noticeable', 'a few', 'quite a lot of', 'a great deal of'][rec.severity] + (rec.kind === 'acne' ? ' breakouts' : ' redness');
 }
 
 export { skinLook, skinLookOf } from './skinLook.js';
@@ -613,7 +615,7 @@ export function sceneChoice(value, p = player()) {
 }
 
 /** For the dermatologist's own patients (engine/medicine): the same skin record on a patient, from what the case found. */
-export function patientSkin(npc, kind, severity, treated) {
+export function patientSkin(npc, kind, severity, treated, named = true) {
   if (!npc || !SKIN_CONDITIONS[kind]) return null;
   npc.health ??= {};
   const s = (npc.health.skin ??= { v: 1, processed: absNow(), seq: 0, pred: 0, conds: [], treatments: [], payments: {}, scenes: {} });
@@ -625,7 +627,7 @@ export function patientSkin(npc, kind, severity, treated) {
     s.conds.push(rec);
   }
   rec.severity = treated ? Math.max(0, severity - 1) : severity;
-  rec.dx = { abs, name: nameIn({ named: SKIN_CONDITIONS[kind].named }, store.state.year), providerId: store.state.player?.id ?? null, profession: 'dermatologist' };
-  event(rec, abs, 'diagnosed', 'Seen in a dermatology clinic.');
+  if (named) rec.dx = { abs, name: nameIn({ named: SKIN_CONDITIONS[kind].named }, store.state.year), providerId: store.state.player?.id ?? null, profession: 'dermatologist' };
+  event(rec, abs, named ? 'diagnosed' : 'review', named ? 'Seen in a dermatology clinic.' : 'Seen in a clinic; the cause was not pinned down.');
   return rec;
 }
