@@ -6,7 +6,7 @@
 // or restyled parent passes on what they were born with.
 import { rng } from '../rng.js';
 import { CATALOG, INHERITED_KEYS, part, stylesFor, normalize, SKIN_TONES, DEPTH, HAIR_STYLES, TWEAKS, hairSuitsGender, fittedFor, hairSuits, hairTextureOf, hash } from './catalog.js';
-import { RESTING, OUTFITS, HAIR_COVERS_FACE, TEXTURES } from './curation.js';
+import { RESTING, OUTFITS, HAIR_COVERS_FACE, TEXTURES, EYE_SHAPE_TAGS } from './curation.js';
 import { cleanHeritage, blendHeritage, blendRoots, featureWeights, NATURAL_HAIR, heritageDice } from './heritage.js';
 
 const clampDepth = (d) => Math.max(0, Math.min(SKIN_TONES.length - 1, Math.round(d)));
@@ -14,8 +14,7 @@ const toneAt = (depth) => SKIN_TONES.find((t) => t.depth === clampDepth(depth)).
 const weighted = (table) => rng.weighted(Object.keys(table), (k) => table[k]);
 const FOLDER = { eyes: 'eyes', brows: 'eyebrows', nose: 'noses', lips: 'lips' };
 /** The options a random face is drawn from: resting faces only, never expressions. */
-// Eyes traced from pictures (eyes_f_*, eyes_m_*) are resting faces too.
-const pool = (key) => (FOLDER[key] ? CATALOG[key].filter((x) => RESTING[FOLDER[key]].includes(x.id) || (key === 'eyes' && /^eyes_[fm]_/.test(x.id))) : CATALOG[key]);
+const pool = (key) => (FOLDER[key] ? CATALOG[key].filter((x) => RESTING[FOLDER[key]].includes(x.id)) : CATALOG[key]);
 
 /**
  * A face with no parents to take after. With a heritage (js/avatar/heritage.js), skin, hair and eye color are drawn from
@@ -63,6 +62,10 @@ function heritageInherited(skinDepthHint, her) {
   g.hairColor = draw('hairColor', NATURAL_HAIR);
   g.hairTexture = draw('hairTexture', TEXTURES);
   g.eyeColor = draw('eyeColor', ['dark_brown', 'brown', 'hazel', 'amber', 'green', 'blue', 'gray']);
+  // The eye shape: each weighs 1, plus 3 for each share of the heritage among those it is common in (curation.EYE_SHAPE_TAGS).
+  const shapes = Object.entries(EYE_SHAPE_TAGS);
+  const eyeW = Object.fromEntries(shapes.map(([shape, tags], i) => [RESTING.eyes[i], 1 + 3 * tags.reduce((t, h) => t + (her[h] ?? 0), 0)]));
+  g.eyes = dice.weighted(RESTING.eyes, (id) => eyeW[id]);
   g.heritage = her;
   // Freckles were rolled for the skin first drawn: they stay only on skin light enough to show them.
   if (part('skin', g.skin).depth > DEPTH.golden) g.marks = g.marks.filter((m) => !/freckles/.test(m));
@@ -94,8 +97,8 @@ export function defaultStyle(inherited, gender) {
 /** A complete appearance for someone with no known parents (of a heritage, when one is given). */
 export function randomAppearance(skinDepthHint, gender, heritage) {
   const inherited = randomInherited(skinDepthHint, heritage);
-  // A man is born with one of the men's mouths, so every one of them turns up (it is drawn to suit a daughter: lipsFor).
-  if (gender === 'male') inherited.lips = rng.pick(CATALOG.lips.filter((x) => RESTING.lipsMasc.includes(x.id))).id;
+  // Mouths are anyone's; the roll a man's mouth once took is still made, so the rest comes out the same.
+  if (gender === 'male') inherited.lips = rng.pick(CATALOG.lips.filter((x) => RESTING.lips.includes(x.id))).id;
   const style = defaultStyle(inherited, gender);
   // Glasses, while there are any (they are being redrawn): the roll is made either way, so the rest comes out the same.
   const frames = CATALOG.glasses.filter((g) => !/star|visor/.test(g.id));

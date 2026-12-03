@@ -43,54 +43,76 @@ export const FITTED_TEXTURE = {
 };
 export const TEXTURES = ['straight', 'wavy', 'curly', 'coily'];
 
+/**
+ * The eye shapes everyone is born with, each with the heritages (js/data/heritage.js ids) it is more common in: a person of
+ * those heritages is born with it more often, but anyone can have any. One shape for life, drawn for each age and gender:
+ * eyes_kid_girl_2N_<shape> and eyes_kid_boy_2N_<shape> on the kid head (7 to 13), eyes_woman_0N_<shape> and
+ * eyes_man_0N_<shape> on the grown-up heads (the same drawings, fitted to the grown-up template by
+ * scripts/kid-eyes/adultize.py). Babies and toddlers have their own round eyes (BABY_EYES).
+ */
+export const EYE_SHAPE_TAGS = {
+  round: ['european', 'latino', 'mena', 'african', 'south_asian', 'pacific_islander', 'indigenous_australian'],
+  almond: ['south_asian', 'mena', 'latino', 'southeast_asian', 'european', 'east_asian'],
+  upturned: ['east_asian', 'southeast_asian', 'latino', 'mena', 'european', 'pacific_islander'],
+  downturned: ['european', 'south_asian', 'african', 'latino', 'indigenous_australian'],
+  hooded: ['european', 'east_asian', 'mena', 'indigenous_americas', 'central_asian'],
+  monolid: ['east_asian', 'central_asian', 'southeast_asian', 'indigenous_americas'],
+  deep_set: ['european', 'mena', 'indigenous_australian', 'central_asian'],
+};
+export const EYE_SHAPES = Object.keys(EYE_SHAPE_TAGS);
+/**
+ * The brow shapes everyone is born with, kept for life like the eye shapes: each is a girl's kid brow and the boy's kid
+ * brow nearest it (worn from 7 to 13, assets/CHATGPT_KID_BROWS_PROMPT.md), and the grown-up drawings of those two (the
+ * same drawings, fitted to the grown-up template by scripts/kid-eyes/adultize.py, over the eyes as on the kid head).
+ * [woman's, man's, girl's, boy's]
+ */
+export const BROW_SHAPES = [
+  ['brows_woman_01_soft_arch', 'brows_man_01_low_arch', 'brows_kid_girl_01_soft_arch', 'brows_kid_boy_03_low_arch'],
+  ['brows_woman_02_straight_soft', 'brows_man_02_soft_straight', 'brows_kid_girl_02_straight_soft', 'brows_kid_boy_02_soft_straight'],
+  ['brows_woman_03_high_round_arch', 'brows_man_03_straight_thick', 'brows_kid_girl_03_high_round_arch', 'brows_kid_boy_01_straight_thick'],
+  ['brows_woman_04_full_natural', 'brows_man_04_bushy', 'brows_kid_girl_04_full_natural', 'brows_kid_boy_04_bushy'],
+  ['brows_woman_05_thin_delicate', 'brows_man_05_flat_thin', 'brows_kid_girl_05_thin_delicate', 'brows_kid_boy_05_flat_thin'],
+  ['brows_woman_06_soft_angled', 'brows_man_06_slight_angle', 'brows_kid_girl_06_soft_angled', 'brows_kid_boy_06_slight_angle'],
+];
+
+/**
+ * Noses drawn for the kid head (assets/CHATGPT_KID_NOSE_PROMPT.md), for boys and girls alike, placed exactly as drawn.
+ * A person is born with one and keeps it for life: from 7 to 13 it is drawn as here, and on everyone else as its
+ * grown-up drawing (nose_adult_*, scripts/kid-eyes/adultize.py), which is what is saved.
+ */
+export const KID_NOSES = ['nose_kid_01_classic', 'nose_kid_02_button', 'nose_kid_03_snub', 'nose_kid_05_narrow_straight', 'nose_kid_07_rounded_triangle', 'nose_kid_08_low_flat_bridge', 'nose_kid_09_gentle_curve', 'nose_kid_10_heart_tip', 'nose_kid_11_petite_pointed', 'nose_kid_12_tall_bridge', 'nose_kid_13_short_diamond', 'nose_kid_14_slim_diamond', 'nose_kid_15_hooked', 'nose_kid_16_wide_round'];
+/**
+ * Mouths drawn for the kid head (assets/CHATGPT_KID_LIPS_PROMPT.md): closed lip shapes, for boys and girls alike, placed
+ * exactly as drawn. Like the noses, one for life: drawn as here from 7 to 13, and as its grown-up drawing (lips_adult_*)
+ * on everyone else, which is what is saved and passed on.
+ */
+export const KID_LIPS = ['lips_kid_01_soft_smile', 'lips_kid_02_small_round', 'lips_kid_03_full_lips', 'lips_kid_04_thin_smile', 'lips_kid_05_cupids_bow', 'lips_kid_06_neutral_straight', 'lips_kid_07_heart', 'lips_kid_08_wide_soft', 'lips_kid_09_rosebud', 'lips_kid_10_pout', 'lips_kid_11_upturned', 'lips_kid_12_soft_downturn'];
+
 /** Eyes, mouths and noses that are a resting face (others are expressions, or gags, and are never picked at random). */
 export const RESTING = {
-  // one family of eyes, so faces drawn at random look like they belong to the same world
-  eyes: ['eyes_6', 'eyes_8', 'eyes_9', 'eyes_10', 'eyes_16', 'eyes_18', 'eyes_19', 'eyes_22', 'eyes_25'],
+  // the eye shapes (EYE_SHAPES), saved as the women's drawing of each; a man is drawn with the men's (eyesFor)
+  eyes: Object.keys(EYE_SHAPE_TAGS).map((shape, i) => `eyes_woman_0${i + 1}_${shape}`),
   // neutral or pleasant mouths only
-  lips: ['lips_4', 'lips_6', 'lips_7', 'lips_8', 'lips_9', 'lips_10', 'lips_11', 'lips_14'],
-  // men's mouths: the men's own (the smirk, the grin and the parted lips showing teeth are left out), and the
-  // three neutral ones men and women share (lips_8, lips_9, lips_10); the other women's mouths are feminine
-  lipsMasc: ['lips_masc_02', 'lips_masc_03', 'lips_masc_04', 'lips_masc_06', 'lips_masc_07', 'lips_masc_09', 'lips_masc_10',
-    'lips_masc_11', 'lips_masc_12', 'lips_masc_13', 'lips_masc_14', 'lips_8', 'lips_9', 'lips_10'],
-  noses: ['nose_6', 'nose_7', 'nose_9', 'nose_10', 'nose_11', 'nose_12', 'nose_13', 'nose_14', 'nose_16', 'nose_17',
-    'nose_19', 'nose_20', 'nose_23'],
-  // relaxed brows: nothing angry, skeptical or comic
-  eyebrows: ['brows_10', 'brows_12', 'brows_14', 'brows_15', 'brows_16_feathered', 'brows_6', 'brows_8'],
-};
-/**
- * Each resting mouth's match in the other set, judged by eye: thin stays thin, full stays full, a bow stays a bow.
- * The neutral mouths both sets share (lips_8, lips_9, lips_10) have no match: they are drawn as they are on anyone.
- * A man is drawn with the `male` match of the mouth he was born with, a woman with the `female` match of hers
- * (lipsFor in js/avatar/catalog.js). What is saved, and passed on to children, is the mouth itself.
- */
-/**
- * Eyes drawn on a man: the eye shapes with lashes or winged liner (10, 16, 25, 6, 22, 20, and the closed 7) are drawn as
- * the plain shape closest to them (18, 19, 8, 9 have none). The eyes are still inherited as they are, so a son with his
- * mother's eyes passes hers on; only how they are drawn on him changes.
- */
-export const EYE_MATCH = {
-  male: { eyes_10: 'eyes_8', eyes_16: 'eyes_18', eyes_6: 'eyes_18', eyes_25: 'eyes_9', eyes_22: 'eyes_19', eyes_20: 'eyes_19', eyes_7: 'eyes_9' },
-};
-export const LIP_MATCH = {
-  male: { lips_4: 'lips_masc_04', lips_6: 'lips_masc_14', lips_7: 'lips_masc_09', lips_11: 'lips_masc_03', lips_14: 'lips_masc_13' },
-  female: { lips_masc_01: 'lips_8', lips_masc_05: 'lips_21', lips_masc_08: 'lips_8', lips_masc_02: 'lips_8', lips_masc_03: 'lips_11', lips_masc_04: 'lips_4', lips_masc_06: 'lips_10', lips_masc_07: 'lips_14',
-    lips_masc_09: 'lips_7', lips_masc_10: 'lips_8', lips_masc_11: 'lips_9', lips_masc_12: 'lips_8', lips_masc_13: 'lips_14', lips_masc_14: 'lips_6' },
+  // the grown-up drawings of the kid mouths and noses (KID_LIPS, KID_NOSES), for women and men alike
+  lips: KID_LIPS.map((id) => id.replace('lips_kid_', 'lips_adult_')),
+  noses: KID_NOSES.map((id) => id.replace('nose_kid_', 'nose_adult_')),
+  // the brow shapes (BROW_SHAPES), saved as the women's drawing of each; a man is drawn with the men's (browsFor)
+  eyebrows: BROW_SHAPES.map(([woman]) => woman),
 };
 /** The soft, thin brows every baby and toddler has, whatever they grow into. */
-export const BABY_BROWS = 'brows_8';
+export const BABY_BROWS = 'brows_baby_8';
 /**
  * A baby's, toddler's and child's eyes are round and open: eyes they were born with that are one of these are kept; any other
  * shape (heavy-lidded, almond, winged) is drawn as the round one it always maps to, until they are thirteen.
  */
-// Round and open, with nothing above the eye that would read as a second pair of brows: eyes_22, and eyes_6 without
-// its fold lines (assets/avatars/baby_eyes/baby_eyes_6.svg).
-export const BABY_EYES = ['eyes_22', 'baby_eyes_6'];
-/** Girls have the round eyes with lashes (eyes_6 without its fold lines), boys eyes_22; with no gender given, the shape the eyes map to. */
-export const BABY_EYES_BY_GENDER = { female: 'baby_eyes_6', male: 'eyes_22' };
+// Round and open, with nothing above the eye that would read as a second pair of brows: the earlier grown-up round eyes
+// (assets/avatars/baby_eyes/baby_eyes_22.svg), and the ones with lashes without their fold lines (baby_eyes_6.svg).
+export const BABY_EYES = ['baby_eyes_22', 'baby_eyes_6'];
+/** Girls have the round eyes with lashes, boys the plain round ones; with no gender given, the one the eyes map to. */
+export const BABY_EYES_BY_GENDER = { female: 'baby_eyes_6', male: 'baby_eyes_22' };
 export const babyEyes = (id, gender) => (BABY_EYES_BY_GENDER[gender] ?? (!id || BABY_EYES.includes(id) ? id : BABY_EYES[[...id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 9973, 7) % BABY_EYES.length]));
 /** Expressions the renderer can borrow for a mood. */
-export const EXPRESSION = { crying: 'eyes_14', laughing: 'lips_20', grin: 'lips_21', sadBrows: 'brows_11' };
+export const EXPRESSION = { crying: 'eyes_14', sadBrows: 'brows_11' };
 /**
  * How unhappy someone must be (their mood, 0 to 100) for their face to show it: sad brows (EXPRESSION.sadBrows) from
  * `sad` down, as happiness falls or after sad news, and crying eyes from `crying` down. Neither is ever a resting face.
@@ -105,11 +127,39 @@ export const LOW_MOOD = { sad: 30, crying: 15 };
  * so faces converted from older saves land where they always did.
  */
 export const WITHDRAWN = {
-  eyes: { eyes_11: 'eyes_22', eyes_12: 'eyes_26', eyes_24: 'eyes_7' },
-  lips: { lips_1: 'lips_9', lips_12: 'lips_9', lips_2: 'lips_20', lips_3: 'lips_21', lips_13: 'lips_21', lips_15: 'lips_8', lips_16: 'lips_8', lips_19: 'lips_8' },
-  brows: { brows_02: 'brows_10', brows_03: 'brows_12', brows_7: 'brows_04', brows_13: 'brows_04', brows_17_puppy: 'brows_14',
-    brows_18_unibrow: 'brows_16_feathered', brows_19_glam_arch: 'brows_10', brows_22_skeptical: 'brows_12', brows_11: 'brows_10' },
-  nose: { nose_1: 'nose_6', nose_2: 'nose_6', nose_4: 'nose_6', nose_3: 'nose_7', nose_5: 'nose_9', nose_8: 'nose_10', nose_18: 'nose_19', nose_22: 'nose_17', nose_15: 'nose_11', nose_24: 'nose_7' },
+  // The earlier eyes, all taken out when the eye shapes (EYE_SHAPES) came in: each becomes the shape nearest it.
+  eyes: { eyes_6: 'eyes_woman_01_round', eyes_22: 'eyes_woman_01_round', eyes_11: 'eyes_woman_01_round', eyes_8: 'eyes_woman_02_almond',
+    eyes_7: 'eyes_woman_02_almond', eyes_24: 'eyes_woman_02_almond', eyes_10: 'eyes_woman_03_upturned', eyes_19: 'eyes_woman_03_upturned',
+    eyes_18: 'eyes_woman_04_downturned', eyes_9: 'eyes_woman_05_hooded', eyes_20: 'eyes_woman_06_monolid', eyes_26: 'eyes_woman_06_monolid',
+    eyes_12: 'eyes_woman_06_monolid', eyes_16: 'eyes_woman_01_round', eyes_25: 'eyes_woman_07_deep_set',
+    // Doe eyes, taken out after the shapes came in, become round ones; deep set moved up into their number.
+    eyes_woman_07_doe: 'eyes_woman_01_round', eyes_woman_08_deep_set: 'eyes_woman_07_deep_set' },
+  // The earlier mouths and noses, all taken out when the kid ones were drawn for grown-ups: each becomes the one nearest it.
+  lips: { lips_4: 'lips_adult_10_pout', lips_5: 'lips_adult_02_small_round', lips_6: 'lips_adult_03_full_lips', lips_7: 'lips_adult_09_rosebud', lips_8:
+    'lips_adult_06_neutral_straight', lips_9: 'lips_adult_01_soft_smile', lips_10: 'lips_adult_08_wide_soft', lips_11: 'lips_adult_07_heart', lips_14:
+    'lips_adult_05_cupids_bow', lips_17: 'lips_adult_02_small_round', lips_18: 'lips_adult_01_soft_smile', lips_20: 'lips_adult_01_soft_smile', lips_21:
+    'lips_adult_11_upturned', lips_masc_01: 'lips_adult_11_upturned', lips_masc_02: 'lips_adult_06_neutral_straight', lips_masc_03:
+    'lips_adult_08_wide_soft', lips_masc_04: 'lips_adult_03_full_lips', lips_masc_05: 'lips_adult_01_soft_smile', lips_masc_06: 'lips_adult_08_wide_soft',
+    lips_masc_07: 'lips_adult_04_thin_smile', lips_masc_08: 'lips_adult_02_small_round', lips_masc_09: 'lips_adult_12_soft_downturn', lips_masc_10:
+    'lips_adult_06_neutral_straight', lips_masc_11: 'lips_adult_10_pout', lips_masc_12: 'lips_adult_04_thin_smile', lips_masc_13:
+    'lips_adult_12_soft_downturn', lips_masc_14: 'lips_adult_04_thin_smile', lips_1: 'lips_adult_01_soft_smile', lips_12: 'lips_adult_01_soft_smile',
+    lips_2: 'lips_adult_01_soft_smile', lips_3: 'lips_adult_11_upturned', lips_13: 'lips_adult_11_upturned', lips_15: 'lips_adult_06_neutral_straight',
+    lips_16: 'lips_adult_06_neutral_straight', lips_19: 'lips_adult_06_neutral_straight' },
+  // The earlier brows, all taken out when the brow shapes (BROW_SHAPES) came in: each becomes the shape nearest it.
+  brows: { brows_02: 'brows_woman_01_soft_arch', brows_03: 'brows_woman_03_high_round_arch', brows_7: 'brows_woman_02_straight_soft', brows_13: 'brows_woman_02_straight_soft',
+    brows_17_puppy: 'brows_woman_02_straight_soft', brows_18_unibrow: 'brows_woman_04_full_natural', brows_19_glam_arch: 'brows_woman_01_soft_arch',
+    brows_22_skeptical: 'brows_woman_03_high_round_arch', brows_11: 'brows_woman_01_soft_arch', brows_04: 'brows_woman_02_straight_soft',
+    brows_05: 'brows_woman_06_soft_angled', brows_6: 'brows_woman_04_full_natural', brows_8: 'brows_woman_05_thin_delicate', brows_9: 'brows_woman_01_soft_arch',
+    brows_10: 'brows_woman_01_soft_arch', brows_12: 'brows_woman_03_high_round_arch', brows_14: 'brows_woman_02_straight_soft', brows_15: 'brows_woman_06_soft_angled',
+    brows_16_feathered: 'brows_woman_04_full_natural', brows_20_doubleslit: 'brows_woman_02_straight_soft', brows_21_mini_comma: 'brows_woman_05_thin_delicate',
+    brows_23_elder_bushy: 'brows_woman_04_full_natural' },
+  nose: { nose_6: 'nose_adult_01_classic', nose_7: 'nose_adult_02_button', nose_9: 'nose_adult_16_wide_round', nose_10: 'nose_adult_12_tall_bridge', nose_11:
+    'nose_adult_07_rounded_triangle', nose_12: 'nose_adult_08_low_flat_bridge', nose_13: 'nose_adult_05_narrow_straight', nose_14: 'nose_adult_03_snub',
+    nose_16: 'nose_adult_13_short_diamond', nose_17: 'nose_adult_09_gentle_curve', nose_19: 'nose_adult_14_slim_diamond', nose_20:
+    'nose_adult_10_heart_tip', nose_21: 'nose_adult_11_petite_pointed', nose_23: 'nose_adult_15_hooked', nose_1: 'nose_adult_01_classic', nose_2:
+    'nose_adult_01_classic', nose_4: 'nose_adult_01_classic', nose_3: 'nose_adult_02_button', nose_5: 'nose_adult_16_wide_round', nose_8:
+    'nose_adult_12_tall_bridge', nose_18: 'nose_adult_14_slim_diamond', nose_22: 'nose_adult_09_gentle_curve', nose_15: 'nose_adult_07_rounded_triangle',
+    nose_24: 'nose_adult_02_button' },
   // Hairstyles taken out of the game: each becomes the nearest of the styles kept, by texture and length.
   hair: {
     hair_boy_long_06: 'hair_boy_updo_10_surfer_bun',
@@ -207,15 +257,8 @@ export const WITHDRAWN = {
     hair_updo_16: 'hair_boy_long_10',
   },
 };
-/**
- * Parts drawn a little larger or smaller than their file: the artwork is fitted to a box, which leaves a
- * tall, narrow nose looking slight beside the broad ones.
- */
-export const PART_SCALE = {
-  nose_10: 1.12,
-};
 /** Brows that come with age, to men: from 84 an old man's brows grow bushy (a woman's keep their shape and gray). */
-export const ELDER_BROWS = 'brows_23_elder_bushy';
+export const ELDER_BROWS = 'brows_man_04_bushy';
 /**
  * Hair in old age: from ELDER_HAIR_AGE (when graying has turned hair mostly white) a woman or man is drawn with one of
  * the elder styles for their gender, unless their own style is one, or they have chosen their hair at the salon since (style.keepHair).
@@ -245,9 +288,30 @@ export const BABY_HAIR_BY_TEXTURE = { straight: ['hair_baby_straight_01_soft_fri
  * texture. A kid wears one that suits their texture (seeded, so it stays the same through childhood); while a list is
  * empty they wear the older styles, as before.
  */
+/**
+ * Eyes drawn for the kid head (7 to 13), on assets/clothes_templates/kid_eyes_template.png, placed as drawn: by gender,
+ * one per eye shape (EYE_SHAPES), each with the heritages that shape is more common in. A child wears the kid drawing of
+ * the eye shape they were born with.
+ */
+export const KID_EYES = {
+  female: Object.fromEntries(Object.entries(EYE_SHAPE_TAGS).map(([shape, tags], i) => [`eyes_kid_girl_2${i + 1}_${shape}`, tags])),
+  male: Object.fromEntries(Object.entries(EYE_SHAPE_TAGS).map(([shape, tags], i) => [`eyes_kid_boy_2${i + 1}_${shape}`, tags])),
+};
+
+/**
+ * Eyebrows drawn for the kid head (assets/CHATGPT_KID_BROWS_PROMPT.md), placed exactly as drawn: from 7 to 13 a child
+ * wears the one for their gender of the brow shape they were born with (BROW_SHAPES).
+ */
+export const KID_BROWS = {
+  female: BROW_SHAPES.map((b) => b[2]),
+  male: BROW_SHAPES.map((b) => b[3]),
+};
+
+
+
 export const KID_HAIR = {
   female: { straight: ['hair_kid_girl_straight_01_blunt_bangs', 'hair_kid_girl_straight_02_ponytail', 'hair_kid_girl_straight_03_bob_headband', 'hair_kid_girl_straight_04_space_buns'], wavy: ['hair_kid_girl_wavy_05_side_braid', 'hair_kid_girl_wavy_06_half_up_bow', 'hair_kid_girl_wavy_07_dutch_braids', 'hair_kid_girl_wavy_08_pigtails'], curly: ['hair_kid_girl_curly_09_pineapple', 'hair_kid_girl_curly_10_ringlets', 'hair_kid_girl_curly_11_puff_pigtails'], coily: ['hair_kid_girl_coily_12_afro_puffs', 'hair_kid_girl_coily_13_box_braids_bun', 'hair_kid_girl_coily_14_afro_headband', 'hair_kid_girl_coily_15_bantu_knots'] },
-  male: { straight: ['hair_kid_boy_straight_01_quiff', 'hair_kid_boy_straight_02_swept', 'hair_kid_boy_straight_03_side_fringe', 'hair_kid_boy_straight_04_buzz'], wavy: ['hair_kid_boy_wavy_05_surfer', 'hair_kid_boy_wavy_06_curtain_bangs', 'hair_kid_boy_wavy_07_textured_crop', 'hair_kid_boy_wavy_08_side_part'], curly: ['hair_kid_boy_curly_09_curly_top', 'hair_kid_boy_curly_10_curly_mop', 'hair_kid_boy_curly_11_frohawk'], coily: ['hair_kid_boy_coily_12_short_afro', 'hair_kid_boy_coily_13_high_top', 'hair_kid_boy_coily_14_sponge_twists', 'hair_kid_boy_coily_15_cornrows'] },
+  male: { straight: ['hair_kid_boy_straight_01_quiff', 'hair_kid_boy_straight_02_swept', 'hair_kid_boy_straight_03_side_fringe', 'hair_kid_boy_straight_04_buzz'], wavy: ['hair_kid_boy_wavy_05_surfer', 'hair_kid_boy_wavy_06_curtain_bangs', 'hair_kid_boy_wavy_07_textured_crop', 'hair_kid_boy_wavy_08_side_part'], curly: ['hair_kid_boy_curly_09_curly_top', 'hair_kid_boy_curly_10_curly_mop', 'hair_kid_boy_curly_11_frohawk'], coily: ['hair_kid_boy_coily_12_short_afro', 'hair_kid_boy_coily_13_high_top', 'hair_kid_boy_coily_14_sponge_twists', 'hair_kid_boy_coily_15_starter_locs'] },
 };
 
 export const KID_OUTFITS = { any: [],
