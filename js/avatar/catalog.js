@@ -36,11 +36,22 @@ export const EYE_COLORS = named(PAL.EYE_COLOR_IDS, PAL.EYE_COLORS, PAL.EYE_COLOR
 export const LIP_COLORS = named(PAL.LIP_COLOR_IDS, PAL.LIP_COLORS, PAL.LIP_COLOR_NAMES);
 export const OUTFIT_COLORS = named(PAL.OUTFIT_COLOR_IDS, PAL.OUTFIT_COLORS, PAL.OUTFIT_COLOR_NAMES);
 export const HAIR_TEXTURES = TEXTURES.map((id) => ({ id, name: id[0].toUpperCase() + id.slice(1) }));
-/** Born-with marks, drawn with the make-up artwork. */
+/**
+ * Born-with marks, kept for life. Those drawn on the kid face (assets/CHATGPT_MARKS_PROMPT.md) have a file for each
+ * face, mark_<stage>_<id> (scripts/marks/build.py): `file` names the grown-up's, and the portrait draws the one for the
+ * age (CharacterAvatar.markFor). The freckles are the earlier make-up artwork until they are redrawn.
+ */
 export const MARKS = [
   { id: 'freckles', name: 'Freckles', file: 'makeup_04_freckles' },
   { id: 'dense_freckles', name: 'Lots of freckles', file: 'makeup_11_dense_freckles' },
-  { id: 'beauty_mark', name: 'Beauty mark', file: 'makeup_06_beauty_mark' },
+  { id: 'mole_lip_left', name: 'Mole by the lip (left)', file: 'mark_adult_mole_lip_left' },
+  { id: 'mole_lip_right', name: 'Mole by the lip (right)', file: 'mark_adult_mole_lip_right' },
+  { id: 'mole_cheek', name: 'Mole on the cheek', file: 'mark_adult_mole_cheek' },
+  { id: 'mole_eye', name: 'Mole under the eye', file: 'mark_adult_mole_eye' },
+  { id: 'mole_chin', name: 'Mole on the chin', file: 'mark_adult_mole_chin' },
+  { id: 'birthmark_cheek', name: 'Birthmark on the cheek', file: 'mark_adult_birthmark_cheek' },
+  { id: 'birthmark_forehead', name: 'Birthmark on the forehead', file: 'mark_adult_birthmark_forehead' },
+  { id: 'dimples', name: 'Dimples', file: 'mark_adult_dimples' },
 ];
 const MARK_FILES = new Set(MARKS.map((m) => m.file));
 
@@ -72,7 +83,7 @@ export const CATALOG = {
   eyeColor: EYE_COLORS, brows: parts('eyebrows', (p) => /^brows_(woman|man)_/.test(p.id)).map(shapeName), nose: parts('noses', (p) => /^nose_adult_/.test(p.id)).map(adultName), lips: parts('lips', (p) => /^lips_adult_/.test(p.id)).map(adultName),
   hairColor: HAIR_COLORS.filter((c) => c.natural), hairTexture: HAIR_TEXTURES, marks: MARKS,
   hair: [...HAIR_STYLES, ...FITTED_STYLES], hairDye: HAIR_COLORS, glasses: parts('glasses'),
-  makeup: parts('makeup', (p) => !MARK_FILES.has(p.id)), lipColor: LIP_COLORS, jewelry: parts('jewelry'),
+  makeup: parts('makeup', (p) => !MARK_FILES.has(p.id) && !/^mark_/.test(p.id)), lipColor: LIP_COLORS, jewelry: parts('jewelry'),
   outfit: parts('clothes', (p) => !AUTO_OUTFIT.test(p.id)), outfitColor: OUTFIT_COLORS, hat: [],
   // Shaped brows from the salon or barber, worn over the brows a person was born with (any of the brows).
   browStyle: parts('eyebrows', (p) => /^brows_(woman|man)_/.test(p.id)).map(shapeName),  // any of the brow shapes
@@ -264,7 +275,7 @@ export function normalize(a, seed = 'x') {
   // And the places their family comes from (country ids), likewise.
   const roots = Array.isArray(src.roots) ? src.roots.filter((r) => typeof r === 'string' && /^[a-z]{2}$/.test(r)).slice(0, 4) : [];
   if (roots.length) inherited.roots = roots;
-  inherited.marks = Array.isArray(src.marks) ? src.marks.filter((id) => has('marks', id))
+  inherited.marks = Array.isArray(src.marks) ? [...new Set(src.marks.map((id) => current('marks', id)))].filter((id) => has('marks', id))
     : hash(`${seed}:marks`) % 9 === 0 ? ['freckles'] : [];
 
   let st = a?.style ?? {};

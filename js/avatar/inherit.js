@@ -14,6 +14,11 @@ const toneAt = (depth) => SKIN_TONES.find((t) => t.depth === clampDepth(depth)).
 const weighted = (table) => rng.weighted(Object.keys(table), (k) => table[k]);
 const FOLDER = { eyes: 'eyes', brows: 'eyebrows', nose: 'noses', lips: 'lips' };
 /** The options a random face is drawn from: resting faces only, never expressions. */
+/** The marks other than freckles, with how often someone is born with each. */
+const OTHER_MARKS = [['mole_lip_left', 0.02], ['mole_lip_right', 0.02], ['mole_cheek', 0.025], ['mole_eye', 0.015], ['mole_chin', 0.015],
+  ['birthmark_cheek', 0.012], ['birthmark_forehead', 0.012], ['dimples', 0.1]];
+/** A roll in [0, 1) for one mark, from one random draw shared by all of them. */
+const rollFrom = (u, id) => hash(`${u}:${id}`) / 4294967296;
 const pool = (key) => (FOLDER[key] ? CATALOG[key].filter((x) => RESTING[FOLDER[key]].includes(x.id)) : CATALOG[key]);
 
 /**
@@ -41,7 +46,10 @@ export function randomInherited(skinDepthHint, heritage) {
   g.tweaks = Object.fromEntries(TWEAKS.map((k) => [k.id, rng.chance(0.3) ? rng.pick([-1, 1]) : 0]));
   g.marks = [];
   if (depth <= DEPTH.golden && rng.chance(0.14)) g.marks.push(rng.chance(0.3) ? 'dense_freckles' : 'freckles');
-  if (rng.chance(0.06)) g.marks.push('beauty_mark');
+  // A mole, a birthmark or dimples, now and then: each from the one draw the beauty mark once took (rollFrom), so the
+  // rest of the game's random draws come out as they always did.
+  const u = rng.next();
+  for (const [id, p] of OTHER_MARKS) if (rollFrom(u, id) < p) g.marks.push(id);
   return g;
 }
 
@@ -137,10 +145,11 @@ export function inheritAppearance(a, b) {
   g.hairTexture = childTexture(pa.hairTexture, pb.hairTexture);
   // Proportions run in families too.
   g.tweaks = Object.fromEntries(TWEAKS.map((k) => [k.id, rng.pick([pa.tweaks?.[k.id] ?? 0, pb.tweaks?.[k.id] ?? 0])]));
-  g.marks = CATALOG.marks.map((m) => m.id).filter((id) => {
-    const n = (pa.marks?.includes(id) ? 1 : 0) + (pb.marks?.includes(id) ? 1 : 0);
-    return rng.chance(n === 2 ? 0.8 : n === 1 ? 0.5 : 0.03);
-  });
+  // Freckles have a draw each; the other marks share one (rollFrom), so there are as many draws as there always were.
+  const odds = (id) => { const n = (pa.marks?.includes(id) ? 1 : 0) + (pb.marks?.includes(id) ? 1 : 0); return n === 2 ? 0.8 : n === 1 ? 0.5 : 0.03; };
+  g.marks = ['freckles', 'dense_freckles'].filter((id) => rng.chance(odds(id)));
+  const u = rng.next();
+  for (const { id } of CATALOG.marks) if (!/freckles/.test(id) && rollFrom(u, id) < odds(id)) g.marks.push(id);
   // Half of each parent's heritage (none is recorded where neither parent's is known).
   const her = blendHeritage(pa.heritage, pb.heritage);
   if (her) g.heritage = her;
