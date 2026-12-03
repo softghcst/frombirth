@@ -8,6 +8,8 @@ import vtracer
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 M = json.load(open(os.path.join(ROOT, 'assets', 'clothes_templates', 'lashes', 'measurements.json')))
 INK = '#23140f'
+# how far each shape's lashes are raised from where they were drawn (picture pixels), as agreed
+RAISE = {}
 
 def inverse(m):
     a, b, c, d, e, f = m; det = a * d - b * c
@@ -42,7 +44,8 @@ for shape in sys.argv[1:]:
             r, g, b, a = px[x, y]
             if a >= 128 and r + g + b < 330: q[x, y] = 255
     vx, vy, vw, _ = m['viewBox']; u = vw / W
-    pic = [u, 0, 0, u, vx, vy]  # the picture's pixels -> the portrait's units
+    up = float(os.environ.get('LASH_RAISE', RAISE.get(shape, 0)))
+    pic = [u, 0, 0, u, vx, vy - up * u]  # the picture's pixels -> the portrait's units
     body = []
     for side, x0, x1 in (('left', 0, W // 2), ('right', W // 2, W)):
         half = Image.new('L', im.size, 0); half.paste(mask.crop((x0, 0, x1, im.height)), (x0, 0))
@@ -51,5 +54,5 @@ for shape in sys.argv[1:]:
         body.append(f'<g transform="matrix({" ".join(f"{v:.6f}" for v in t)})" fill="{INK}">' + ''.join(f'<path d="{d}"/>' for d in trace(half)) + '</g>')
     svg = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" data-frombirth="1" '
            f'data-lashes="{shape}"><g id="art">' + ''.join(body) + '</g></svg>\n')
-    open(os.path.join(ROOT, 'assets', 'avatars', 'lashes', f'lashes_woman_{shape}.svg'), 'w').write(svg)
+    open(os.environ.get('LASH_OUT') or os.path.join(ROOT, 'assets', 'avatars', 'lashes', f'lashes_woman_{shape}.svg'), 'w').write(svg)
     print(shape, sum(b.count('<path') for b in body), 'lash shapes')
