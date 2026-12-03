@@ -186,7 +186,7 @@ body:has(.title-screen[data-landing="daydream"]) { --lp-hero: url("../assets/bra
 .lp-hero::before { content: ""; position: absolute; top: 0; left: 50%; width: var(--lp-art-w); height: calc(var(--lp-art-w) / 1.5); transform: translateX(-50%); z-index: -1;
   background: linear-gradient(transparent 82%, var(--lp-bg)), var(--lp-hero) center top / 100% auto no-repeat, var(--lp-bg); pointer-events: none; }
 .lp-logo-h { margin: 0; line-height: 0; }
-.lp-logo { display: block; width: clamp(140px, 42vw, 180px); height: auto; aspect-ratio: 1123 / 1401; margin: 0 auto; }
+.lp-logo { display: block; width: clamp(140px, 42vw, 180px); height: auto; aspect-ratio: 1261 / 1247; margin: 0 auto; }
 @media (min-width: 600px) { .lp-logo { width: 200px; } }
 @media (max-height: 640px) { .lp-logo { width: 128px; } }
 .lp-tagline { margin: 10px 0 0; font-family: var(--lp-round); font-weight: 800; font-size: 1.08rem; letter-spacing: .005em; color: var(--lp-text); }

@@ -1,6 +1,8 @@
 // Offline support. Network-first so a new deploy is picked up immediately;
 // the cache is only used when the network is unavailable.
-const CACHE = 'frombirth-v1';
+// Renamed when cached files must not be reused: v2 for the hourglass artwork. Only this file cache is dropped; saves and
+// settings live in localStorage and are never touched here.
+const CACHE = 'frombirth-v2';
 
 self.addEventListener('install', () => self.skipWaiting());
 
