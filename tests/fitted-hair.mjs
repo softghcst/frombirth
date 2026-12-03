@@ -19,7 +19,9 @@ const root = new URL('../', import.meta.url);
 const LAYERS = ['hair_back', 'hair_base', 'hair_bangs', 'hair_lines'];
 // The pipeline's own styles; older styles it anchors to the adult heads (legacy) are checked in section 4.
 const styles = Object.keys(FITTED_HAIR).filter((id) => !FITTED_HAIR[id].legacy);
-const legacy = Object.keys(FITTED_HAIR).filter((id) => FITTED_HAIR[id].legacy);
+const legacy = Object.keys(FITTED_HAIR).filter((id) => FITTED_HAIR[id].legacy && !FITTED_HAIR[id].redrawn);
+// Older styles redrawn as a picture under their own id (assets/hair_raw/, with an older drawing still for children).
+const redrawn = Object.keys(FITTED_HAIR).filter((id) => FITTED_HAIR[id].redrawn);
 const landmarks = JSON.parse(readFileSync(new URL('assets/landmarks.json', root), 'utf8'));
 
 check(FITTED_LOADED, 'assets/hair_manifest.json did not load');
@@ -28,7 +30,7 @@ check(landmarks.base_head === FITTED_BASE_HEAD, `the hair manifest was made from
 
 // 1. The files.
 const raw = readdirSync(new URL('assets/hair_raw/', root)).filter((f) => f.endsWith('.svg')).map((f) => f.slice(0, -4).toLowerCase().replace(/[^a-z0-9]+/g, '_'));
-check(raw.sort().join() === [...styles].sort().join(), `assets/hair_raw/ (${raw}) and assets/hair_manifest.json (${styles}) differ: run npm run fit-hair`);
+check(raw.sort().join() === [...styles, ...redrawn].sort().join(), `assets/hair_raw/ (${raw}) and assets/hair_manifest.json (${styles}) differ: run npm run fit-hair`);
 for (const f of readdirSync(new URL('assets/hair_raw/', root)).filter((x) => x.endsWith('.svg'))) {
   const head = readFileSync(new URL(`assets/hair_raw/${f}`, root), 'utf8').match(/<svg\b[^>]*>/)?.[0] ?? '';
   check(/viewBox="0 0 512 512"/.test(head), `assets/hair_raw/${f} is not on the 512x512 head canvas: run npm run soften-hair`);
