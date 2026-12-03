@@ -12,8 +12,13 @@ export const APP_ICONS = [
   { id: 'daydream', name: 'Daydream', blurb: 'Soft lavender and blue sky', master: 'assets/branding/icon_daydream.png' },
 ];
 export const APP_ICON_BY_ID = Object.fromEntries(APP_ICONS.map((x) => [x.id, x]));
+/**
+ * The branding images' version. The files keep their names when the artwork changes (the hourglass replaced the signpost),
+ * so each image URL carries this, and browsers, home screens and the offline cache fetch the new art instead of a held copy.
+ */
+export const BRAND_VERSION = 'hourglass';
 /** A sized copy of an icon: 32, 180, 192, 256, 512 or 1024 pixels. */
-export const iconSrc = (id, size = 256) => `icons/icon-${APP_ICON_BY_ID[id] ? id : DEFAULT_ICON}-${size}.png`;
+export const iconSrc = (id, size = 256) => `icons/icon-${APP_ICON_BY_ID[id] ? id : DEFAULT_ICON}-${size}.png?v=${BRAND_VERSION}`;
 
 /** The chosen icon (Afterglow unless another was chosen). */
 export function getAppIcon() {

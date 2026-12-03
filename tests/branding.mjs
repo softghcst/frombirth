@@ -12,18 +12,32 @@ const ok = [];
 const check = (c, m) => { if (!c) problems.push(m); };
 const section = (m) => { if (!problems.length) ok.push(m); };
 const root = new URL('..', import.meta.url).pathname;
-const png = (f) => { const b = readFileSync(root + f); return { w: b.readUInt32BE(16), h: b.readUInt32BE(20), sig: b.slice(1, 4).toString() }; };
+// A PNG's size and color type from its header (2: RGB, opaque; 6: RGBA, with transparency).
+const png = (f) => { const b = readFileSync(root + f.replace(/\?.*$/, '')); return { w: b.readUInt32BE(16), h: b.readUInt32BE(20), sig: b.slice(1, 4).toString(), type: b[25] }; };
 
 // 1. The assets: the supplied files, and the sizes made from them.
 for (const f of ['from_birth_logo.png', 'icon_afterglow.png', 'icon_midnight.png', 'icon_daydream.png']) check(existsSync(`${root}assets/branding/${f}`) && png(`assets/branding/${f}`).sig === 'PNG', `assets/branding/${f} is there`);
 check(png('assets/branding/from_birth_logo-640.png').w === 640, 'the landing logo has a sharp sized copy');
+// The hourglass artwork: the logo keeps its transparency and its own proportions; the icons are opaque squares.
+const logo = png('assets/branding/from_birth_logo.png'); const logo640 = png('assets/branding/from_birth_logo-640.png');
+check(logo.type === 6 && logo640.type === 6, 'the landing logo keeps its transparency');
+check(Math.abs(logo640.h / logo640.w - logo.h / logo.w) < 0.005, `the sized logo keeps the logo's proportions (${logo.w}x${logo.h}, ${logo640.w}x${logo640.h})`);
+const css = readFileSync(`${root}css/layout.css`, 'utf8'); const titleJs = readFileSync(`${root}js/ui/screens/title.js`, 'utf8');
+check(css.includes(`aspect-ratio: ${logo.w} / ${logo.h}`) && titleJs.includes(`width="${logo.w}" height="${logo.h}"`), 'the page reserves the logo\'s own shape, so nothing jumps as it loads');
+for (const id of ['afterglow', 'midnight', 'daydream']) { const m = png(`assets/branding/icon_${id}.png`); check(m.w === m.h && m.type === 2 && png(`icons/icon-${id}-1024.png`).type === 2, `the ${id} icon is an opaque square, for installing`); }
 for (const id of ['afterglow', 'midnight', 'daydream']) for (const s of [32, 180, 192, 256, 512, 1024]) { const i = png(`icons/icon-${id}-${s}.png`); check(i.w === s && i.h === s, `icons/icon-${id}-${s}.png is ${s}x${s}`); }
 const mf = JSON.parse(readFileSync(`${root}manifest.json`, 'utf8'));
 check(mf.name === 'From Birth' && mf.short_name === 'From Birth', 'the manifest is From Birth');
-check(mf.icons.every((i) => existsSync(root + i.src.replace('./', '')) && png(i.src.replace('./', '')).w === Number(i.sizes.split('x')[0])), 'every manifest icon exists at its stated size');
+const file = (src) => src.replace('./', '').replace(/\?.*$/, ''); // the file behind a URL, without its version
+check(mf.icons.every((i) => existsSync(root + file(i.src)) && png(file(i.src)).w === Number(i.sizes.split('x')[0])), 'every manifest icon exists at its stated size');
 const html = readFileSync(`${root}index.html`, 'utf8');
 check(/<title>From Birth<\/title>/.test(html) && /apple-mobile-web-app-title" content="From Birth"/.test(html) && /og:title" content="From Birth"/.test(html), 'the page, the home-screen title and sharing say From Birth');
-check(/apple-touch-icon" sizes="180x180" href="\.\/icons\/apple-touch-icon\.png"/.test(html) && /favicon-32\.png/.test(html), 'the install and tab icons are Afterglow');
+check(/apple-touch-icon" sizes="180x180" href="\.\/icons\/apple-touch-icon\.png\?v=hourglass"/.test(html) && /favicon-32\.png\?v=hourglass/.test(html), 'the install and tab icons are Afterglow');
+// New artwork under the same file names: every icon and logo URL carries the branding version, and the offline cache is renamed.
+const { BRAND_VERSION, iconSrc } = await import('../js/appIcon.js');
+check(BRAND_VERSION === 'hourglass' && iconSrc('midnight', 256) === 'icons/icon-midnight-256.png?v=hourglass', 'the icons the app shows carry the branding version');
+check(mf.icons.every((i) => i.src.endsWith('?v=hourglass')) && titleJs.includes('from_birth_logo-640.png?v=hourglass') && !/(favicon-\d+|apple-touch-icon|icon-\d+)\.png"/.test(html), 'the manifest, the page and the landing logo ask for the new artwork');
+check(/const CACHE = 'frombirth-v2'/.test(readFileSync(`${root}sw.js`, 'utf8')), 'the offline cache is renamed, so cached signpost art is dropped');
 // Afterglow is the default install icon: the files the manifest and the page use are Afterglow's.
 check(readFileSync(`${root}icons/icon-192.png`).equals(readFileSync(`${root}icons/icon-afterglow-192.png`)) && readFileSync(`${root}icons/apple-touch-icon.png`).equals(readFileSync(`${root}icons/icon-afterglow-180.png`)), 'the default installed icon is Afterglow');
 check(/og:image" content="https:\/\/softghcst\.github\.io\/frombirth\/icons\/icon-afterglow-1024\.png"/.test(html) && /og:url" content="https:\/\/softghcst\.github\.io\/frombirth\/"/.test(html), 'link previews use the site\'s full address');
