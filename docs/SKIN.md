@@ -18,7 +18,8 @@ are not risks for a real person, and no clinician has reviewed them.
 | `js/avatar/skinOverlay.js` | Draws it: spots, marks, scars, rosacea, in skin-tone-aware colors |
 | `js/ui/health/skin.js` | My Health → Body & Mind → Skin & Dermatology |
 | `js/data/events/skin.js` | The skin scenes (queued only when true) |
-| `tests/skin.mjs`, `tests/skin-ui.mjs` | The checks, including the vertical slice and the 3/6/12-month equivalence |
+| `js/data/health/hormones.js`, `js/engine/health/hormones.js` | Puberty's stages, and PCOS (see Hormones below) |
+| `tests/skin.mjs`, `tests/skin-ui.mjs`, `tests/skin-extras.mjs`, `tests/hormones.mjs` | The checks, including the vertical slice and the 3/6/12-month equivalence |
 
 ## The model
 
@@ -82,7 +83,14 @@ are not risks for a real person, and no clinician has reviewed them.
 - **Stability.** The pattern comes from the record (its id, its episode, and the month its severity last changed). It
   changes only when the condition does. Opening a screen changes nothing.
 - **Color.** Colors are worked out from the person's own skin tone. Inflammation on deep skin is darker and browner,
-  not bright red.
+  not bright red. On deep skin each spot is drawn a little larger, with a dark halo and a stronger highlight on the
+  dome, because it is the darkness and the raised shine that show, not redness.
+- **Rosacea.** A soft, uneven flush, not a shape: a chain of overlapping blotches from beside the nose out over the
+  cheeks (and the nose, and in a flare the chin and between the brows), blurred with a filter of the portrait's own,
+  with finer mottling, bumps and fine vessels over it. Each person's outline is their own.
+- **Texture.** The appearance editor (Face) has Skin texture: smooth, visible pores, or natural texture. It is
+  appearance only: its own layer (`pw-texture`), neutral in color, never a spot or redness, shown from 13. Older
+  saves are smooth; new people get a variety; children take after a parent.
 - **Health, not appearance.** Pores, texture and freckles are appearance. A condition cannot be removed in the editor,
   and changing someone's look does not change their record.
 
@@ -102,8 +110,27 @@ Medicine has acne and rosacea cases (`derm_acne`, `derm_rosacea`). After a case,
 what the visit found and did, so their portrait shows it. They stay the same patient with one record. A missed
 diagnosis is not recorded as a diagnosis. The doctor sees the case, not the patient's other records or bills.
 
-## Not built yet
+Patients come back on their own. When a year closes, an acne or rosacea patient whose skin still needs care books a
+review (`derm_acne_review`, `derm_rosacea_review`) for the next year, whether or not the physician arranged one. It is
+the same person with the same single record and portrait. Between visits their skin moves on by their own luck, keyed
+to them and the year: treated skin usually settles, untreated skin goes its own way. The case text says how their
+skin is now (`{skin}`). After three reviews, their family doctor carries on; someone whose skin has cleared does not
+come back.
 
-- A model of puberty stages and of PCOS (there is none to connect to yet).
-- Follow-up visits from the same NPC patient arriving on their own.
-- Cosmetic skin texture in the appearance editor.
+## Hormones
+
+- **Puberty.** It begins at an age fixed for each person (10–13 if born female, a year later if born male), and runs
+  through plain stages: early, well under way, late, grown. Reproductive health shows the stage. Puberty acne starts
+  from the same age.
+- **PCOS.** About 1 in 10 of those born female, decided once from the person (never the game's dice), beginning in the
+  late teens or early twenties. Each case meets two of the three criteria: irregular periods, signs of higher androgens
+  (acne-prone skin or extra hair growth), and the ovaries on an ultrasound.
+  - Irregular periods show in Menstrual health, and a scene (once) suggests mentioning them.
+  - It is found the way it is in life: someone mentions irregular periods or hair growth at a visit (about periods,
+    birth control, or adult acne), a clinician thinks to look further, and tests (paid once) show enough. Acne on its
+    own never leads there, and PCOS does not always bring acne.
+  - Names: none before 1935, "Stein–Leventhal syndrome" until 1980, then "polycystic ovary syndrome (PCOS)". The
+    ultrasound counts from 1975.
+  - PCOS that shows in the skin makes acne somewhat more active. The combined pill is the same pill as in birth
+    control, counted once: while it is in use, that extra is gone and the pill's help for acne counts as before.
+  - A diagnosis shows in Reproductive health → Hormones. No doses.

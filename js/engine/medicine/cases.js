@@ -24,7 +24,7 @@ import { makeNpc } from '../npcFactory.js';
 import { M, med, W, year, grow, nextId, result, roll, currentSpecialty, qualified } from './core.js';
 import { hospital, deptHead } from './hospitals.js';
 import { recordPatientCondition } from './healthLink.js';
-import { patientSkin } from '../health/skin.js';
+import { patientSkin, progressPatientSkin, patientSkinWords } from '../health/skin.js';
 import { npcHealth } from '../health/story.js';
 
 export const CASES_PER_YEAR = 3;
@@ -130,7 +130,10 @@ export function caseload(m = med(), p = player()) {
       const patient = store.state.npcs[due.patientId];
       if (!fx || !patient?.alive) continue;
       patient.age = year() - (W().patients[patient.id]?.bornYear ?? year() - patient.age);
-      openCase(fx, patient, spec, role, { followOf: due.caseId });
+      // A skin patient's skin has gone on in the meantime: better, the same, or worse.
+      if (SKIN_KIND[fx.diagnosis]) progressPatientSkin(patient, SKIN_KIND[fx.diagnosis]);
+      const fc = openCase(fx, patient, spec, role, { followOf: due.caseId });
+      if (due.own) fc.notes.push(`${patient.firstName} booked this visit on their own.`);
       m.yearCases.n += 1;
     }
     m.followUps = (m.followUps ?? []).filter((f) => f.year > year());
@@ -150,7 +153,12 @@ export function caseload(m = med(), p = player()) {
 /** Open cases this year. */
 export const openCases = () => caseload().filter((c) => c.status === 'open');
 
-const fill = (text, c, patient) => String(text ?? '').replaceAll('{patient}', patient ? patient.firstName : 'The patient').replaceAll('{age}', String(patient?.age ?? ''));
+const fill = (text, c, patient) => String(text ?? '').replaceAll('{patient}', patient ? patient.firstName : 'The patient').replaceAll('{age}', String(patient?.age ?? ''))
+  .replaceAll('{skin}', () => patientSkinWords(patient, SKIN_KIND[CASE_BY_ID[c?.fixtureId]?.diagnosis]) || 'much as before');
+/** Skin cases: the patient's own skin record goes with them (engine/health/skin.js). */
+const SKIN_KIND = { acne_vulgaris: 'acne', rosacea: 'rosacea' };
+/** How many times a skin patient comes back on their own before they are discharged to their family doctor. */
+const SKIN_RETURNS = 3;
 
 /** Everything the physician sees of a case, with the text filled in. Private. */
 export function caseView(id) {
@@ -429,8 +437,13 @@ function resolve(c, plan, decision, how = 'played') {
   // The patient's own health record (the Health Engine) has the condition, diagnosed if this work found it.
   recordPatientCondition(store.state.npcs[c.patientId], fx, c, npcHealth);
   // Acne and rosacea: the same patient's skin record (and portrait) takes what this visit found and did.
-  const skinKind = { acne_vulgaris: 'acne', rosacea: 'rosacea' }[fx.diagnosis];
-  if (skinKind && store.state.npcs[c.patientId] && npcHealth(store.state.npcs[c.patientId])) patientSkin(store.state.npcs[c.patientId], skinKind, 2, res !== 'poor' && c.dx === fx.diagnosis, c.dx === fx.diagnosis);
+  // A first visit finds moderate skin trouble; a review starts from how their skin is now.
+  const skinKind = SKIN_KIND[fx.diagnosis];
+  const sp = store.state.npcs[c.patientId];
+  if (skinKind && sp && npcHealth(sp)) {
+    const was = sp.health.skin?.conds.find((x) => x.kind === skinKind)?.severity;
+    patientSkin(sp, skinKind, c.followOf && was != null ? was : 2, res !== 'poor' && c.dx === fx.diagnosis, c.dx === fx.diagnosis);
+  }
   // A poor result after care below the standard may bring a complaint or a claim (decided in a later year, engine/medicine/ladder.js).
   // A trainee's care is the program's responsibility; a good-faith decision that went badly is not negligence.
   if (c.role === 'physician' && res === 'poor' && (quality === 'unsafe' || points < 30) && roll(0.3)) {
@@ -483,6 +496,11 @@ export function closeYear(m = med()) {
     c.plan = plan.id;
     resolve(c, plan, fx.decision ? { quality: rng.next() < sharp ? 'best' : 'ok' } : null, 'busy year');
   }
+  // Skin patients whose skin still needs care come back by themselves: they book the review, whether or not it was arranged.
+  for (const id of m.caseIds) {
+    const c = W().cases[id];
+    if (c?.status === 'closed' && c.year < year()) skinReturn(c, m);
+  }
   // Follow-ups the physician meant to book in a busy year: most are, some slip (a careful manager rarely lets them).
   for (const id of m.caseIds) {
     const c = W().cases[id];
@@ -525,6 +543,26 @@ function arrange(c, m) {
   (m.followUps ??= []).push({ fixtureId: c.followUpDue, patientId: c.patientId, caseId: c.id, year: c.year + 1 });
   return true;
 }
+/**
+ * A dermatology patient (acne, rosacea) whose skin is not yet clear comes back on their own, as the same person
+ * with the same record and portrait: up to SKIN_RETURNS times, then their family doctor carries on.
+ */
+function skinReturn(c, m) {
+  const fx = CASE_BY_ID[c.fixtureId];
+  const kind = SKIN_KIND[fx?.diagnosis];
+  if (!kind || !fx.followUp || c.followUpArranged || c.skinReturnChecked) return false;
+  c.skinReturnChecked = true;
+  const patient = store.state.npcs[c.patientId];
+  const rec = patient?.health?.skin?.conds.find((x) => x.kind === kind);
+  const visits = (W().patients[c.patientId]?.caseIds ?? []).filter((id) => SKIN_KIND[CASE_BY_ID[W().cases[id]?.fixtureId]?.diagnosis] === kind).length;
+  if (!patient?.alive || !rec || !rec.severity || visits > SKIN_RETURNS) return false;
+  c.followUpDue = fx.followUp;
+  c.followUpArranged = true;
+  c.followUpLapsed = false;
+  (m.followUps ??= []).push({ fixtureId: fx.followUp, patientId: c.patientId, caseId: c.id, year: c.year + 1, own: true });
+  return true;
+}
+
 /** Arranges a closed case's follow-up: the same patient comes back next year. */
 export function arrangeFollowUp(id) {
   const c = W().cases[id];

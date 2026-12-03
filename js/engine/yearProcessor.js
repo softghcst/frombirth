@@ -68,6 +68,7 @@ import { tickHealth } from './health/ailments.js';
 import { finishCareYear, healthYear } from './health/index.js';
 import { closeYear as closeContraceptionYear } from './health/contraception.js';
 import { closeYear as closeSkinYear } from './health/skin.js';
+import { closeYear as closeHormoneYear } from './health/hormones.js';
 import { rollDeath, die } from './death.js';
 import { livePlans } from './plans.js';
 import { snapshot } from './yearSummary.js';
@@ -233,6 +234,7 @@ export function advanceYear() {
   booked('health', 'Birth control', () => closeContraceptionYear(p));
   // Skin: the months left in the year (breakouts, flares, treatment and its bills), and at most one scene about it.
   booked('health', 'Skin care', () => closeSkinYear(p));
+  booked('health', 'Hormones', () => closeHormoneYear(p));
   // Trips booked for the year that is ending are taken, and anyone away comes home, before the year turns.
   if (p.travel) closeYear();
   finishYear(); // the year just lived: traditions nobody organized, invitations nobody answered (engine/moments.js)

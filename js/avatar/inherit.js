@@ -42,6 +42,9 @@ export function randomInherited(skinDepthHint, heritage) {
   g.marks = [];
   if (depth <= DEPTH.golden && rng.chance(0.14)) g.marks.push(rng.chance(0.3) ? 'dense_freckles' : 'freckles');
   if (rng.chance(0.06)) g.marks.push('beauty_mark');
+  // The skin's surface, picked from the face already drawn rather than the game's dice (so no other roll moves).
+  const t = textureHash(`${g.head}|${g.eyes}|${g.nose}|${g.lips}|${g.skin}`) % 20;
+  g.skinTexture = t < 12 ? 'smooth' : t < 17 ? 'pores' : 'textured';
   return g;
 }
 
@@ -110,6 +113,13 @@ export function randomAppearance(skinDepthHint, gender, heritage) {
   return { v: 3, inherited, style };
 }
 
+/** A small string hash (FNV-1a), for choices that must not use the game's dice. */
+function textureHash(str) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+  return h;
+}
+
 /**
  * A child's appearance from up to two parents' appearances (any saved
  * version, or missing). Each feature comes from one parent or the other,
@@ -137,6 +147,8 @@ export function inheritAppearance(a, b) {
   g.hairTexture = childTexture(pa.hairTexture, pb.hairTexture);
   // Proportions run in families too.
   g.tweaks = Object.fromEntries(TWEAKS.map((k) => [k.id, rng.pick([pa.tweaks?.[k.id] ?? 0, pb.tweaks?.[k.id] ?? 0])]));
+  // The skin's surface, like one parent's or the other's (picked from the child's own face, not the game's dice).
+  g.skinTexture = [pa.skinTexture ?? 'smooth', pb.skinTexture ?? 'smooth'][textureHash(`${g.head}|${g.nose}|${g.skin}`) % 2];
   g.marks = CATALOG.marks.map((m) => m.id).filter((id) => {
     const n = (pa.marks?.includes(id) ? 1 : 0) + (pb.marks?.includes(id) ? 1 : 0);
     return rng.chance(n === 2 ? 0.8 : n === 1 ? 0.5 : 0.03);
