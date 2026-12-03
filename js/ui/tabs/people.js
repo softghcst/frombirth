@@ -1,5 +1,6 @@
 // People tab: everyone in your life, what they remember, and everything you
 // can do with them, from a conversation to a wedding.
+import { skinLookOf } from '../../engine/health/skinLook.js';
 import { openBirthTag, openAdoptionCard } from '../birthTag.js';
 import { canTagOlder, olderBirthInfo } from '../../engine/birthTag.js';
 import * as hoodUi from '../neighborhood.js';
@@ -68,7 +69,7 @@ const GROUPS = [
 
 export const portrait = (npc) => (npc.role === 'pet'
   ? (animalById(npc.id) ? zooUi.animalFace(animalById(npc.id)) : `<div class="avatar glyph">${petGlyph(npc.species)}</div>`)
-  : `<div class="avatar">${avatarSvg({ age: npc.age, gender: npc.gender, appearance: npc.appearance, seed: npc.id, mood: npc.meters.relationship, royal: royalDress(npc.flags.royal?.rank, npc.flags.royal?.consort, player().royal?.countryId), label: npc.firstName })}</div>`);
+  : `<div class="avatar">${avatarSvg({ age: npc.age, gender: npc.gender, appearance: npc.appearance, seed: npc.id, mood: npc.meters.relationship, royal: royalDress(npc.flags.royal?.rank, npc.flags.royal?.consort, player().royal?.countryId), label: npc.firstName, skin: skinLookOf(npc) })}</div>`);
 
 /** The people a child was adopted by, as they were on the day. */
 const adoptiveParents = (child) => (child.adoptionInfo?.by ?? []).map((id) => (id === player().id ? player() : store.state.npcs[id])).filter(Boolean);

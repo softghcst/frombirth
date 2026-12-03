@@ -1188,6 +1188,64 @@ export const CASES = [
       poor: "{patient} feels pressured and does not come back.",
     },
   }),
+  // Acne and rosacea: the patient's skin record (engine/health/skin.js patientSkin) takes what the visit found, so the
+  // same person's portrait shows it, and they come back as the same patient.
+  C({
+    id: 'derm_acne', specialty: ['dermatology', 'family'], ages: [14, 32], minYear: 1985, tier: 'routine',
+    label: 'Persistent acne',
+    intro: "{patient}, {age}, has had breakouts for two years and the over-the-counter wash has not helped.",
+    history: "Inflamed spots on the cheeks and jaw, some leaving marks. Has tried scrubbing harder. Feels fed up rather than upset.",
+    exam: "Moderate inflammatory acne with blocked pores and a few small scars on the cheeks.",
+    tests: [
+      { test: 'exam_focused', value: 'useful', result: 'Moderate acne, with early scarring.' },
+      { test: 'blood_basic', value: 'low', result: 'Not needed to diagnose acne.' },
+      { test: 'biopsy', value: 'low', result: 'No place for this.' },
+    ],
+    differential: [
+      { id: 'acne_vulgaris', label: 'Acne vulgaris' },
+      { id: 'rosacea', label: 'Rosacea' },
+      { id: 'folliculitis', label: 'Folliculitis' },
+    ],
+    diagnosis: 'acne_vulgaris',
+    plans: [
+      { id: 'plan', label: 'Explain that acne is not about hygiene, start a prescription topical with a short oral course, warn it takes months, and book a follow-up, with a specialist route if scarring continues', quality: 'best' },
+      { id: 'scrub', label: 'Advise washing more often', quality: 'poor' },
+      { id: 'long_antibiotic', label: 'An open-ended course of antibiotics with nothing else', quality: 'poor' },
+    ],
+    outcomes: {
+      good: "{patient}'s skin settles over the following months, and the scarring stops.",
+      fair: "{patient} improves, with flares now and then.",
+      poor: "{patient}'s acne carries on and leaves more scars.",
+    },
+  }),
+  C({
+    id: 'derm_rosacea', specialty: ['dermatology', 'family'], ages: [30, 70], minYear: 1985, tier: 'routine',
+    label: 'Redness and flushing',
+    intro: "{patient}, {age}, flushes easily and has persistent redness across the cheeks and nose.",
+    history: "Worse with heat, hot drinks and stressful days. Some small bumps. A friend said it was adult acne.",
+    exam: "Central facial redness with a few inflamed bumps and fine visible vessels. No blocked pores.",
+    tests: [
+      { test: 'exam_focused', value: 'useful', result: 'A typical rosacea pattern, with no blocked pores to suggest acne.' },
+      { test: 'blood_special', value: 'low', result: 'Not needed when the picture is this clear.' },
+      { test: 'biopsy', value: 'low', result: 'No place for this.' },
+    ],
+    differential: [
+      { id: 'rosacea', label: 'Rosacea' },
+      { id: 'acne_vulgaris', label: 'Acne vulgaris' },
+      { id: 'lupus', label: 'Lupus' },
+    ],
+    diagnosis: 'rosacea',
+    plans: [
+      { id: 'plan', label: 'Explain rosacea is a long-term condition of its own, talk through their own triggers, start a prescription topical, and plan follow-up', quality: 'best' },
+      { id: 'acne_tx', label: 'Treat it as acne', quality: 'poor' },
+      { id: 'nothing', label: 'Say it is just a red face', quality: 'poor' },
+    ],
+    outcomes: {
+      good: "{patient}'s redness calms and flares come less often.",
+      fair: "{patient} has fewer flares but still flushes easily.",
+      poor: "{patient}'s rosacea keeps flaring.",
+    },
+  }),
 
   // ======================================================================================
   // NEUROLOGY

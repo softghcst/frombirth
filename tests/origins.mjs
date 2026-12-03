@@ -496,7 +496,11 @@ function makeHalf(m) {
   const m = mother(); m.alive = false; m.flags.diedYear = S().year - 1;
   const before = S().origins.search.requests.length;
   O.doOriginAction('intermediary'); years(3);
-  check(O.knowsFact(`died:${m.id}`) && O.originActions().find((a) => a.id === 'intermediary').why === 'Nobody in your file left to look for' || !rec().fatherNamed, 'an intermediary does not report the same death again and again');
+  // Once the death is known, asking an intermediary again (for anyone else still in the file) never reports it again.
+  const deathNews = () => JSON.stringify(S().origins.log).split(`died in ${m.flags.diedYear}`).length;
+  const once = deathNews();
+  if (O.originActions().find((a) => a.id === 'intermediary').why === '') { O.doOriginAction('intermediary'); years(3); }
+  check(O.knowsFact(`died:${m.id}`) && deathNews() === once && (O.originActions().find((a) => a.id === 'intermediary').why === 'Nobody in your file left to look for' || rec().fatherNamed), 'an intermediary does not report the same death again and again');
   check(S().origins.search.requests.length >= before && seen <= 1, 'the records answer was told once');
   // Raised by relatives: the birth mother is family, in touch; nobody asks for contact with her through a tracing service.
   adoptee('kinship'); S().origins.self.awareAge = 3; ageTo(20); S().origins.self.aware = true; years(1);
