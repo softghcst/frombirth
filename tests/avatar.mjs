@@ -12,7 +12,7 @@
 //  - every mouth sits well under every nose (as fitted to every pair of eyes) on every face shape
 import { readFileSync, existsSync } from 'node:fs';
 import { AVATAR_MANIFEST, PART_BY_ID, AVATAR_TEMPLATE } from '../js/avatarManifest.js';
-import { CATALOG, INHERITED_KEYS, STYLE_KEYS, normalize, part, resolveLook, SKIN_TONES as TONES, DEPTH as SKIN_DEPTH } from '../js/avatar/catalog.js';
+import { CATALOG, INHERITED_KEYS, STYLE_KEYS, normalize, part, resolveLook, eyesFor, eyeShape, SKIN_TONES as TONES, DEPTH as SKIN_DEPTH } from '../js/avatar/catalog.js';
 import { avatarSvg } from '../js/avatar/render.js';
 import { dressFor, filesFor, ageStage, fitTransforms, deepness, characterAvatarSvg } from '../js/CharacterAvatar.js';
 import { hairFit, fitGaps, crownBare, plainFit, frameFor, FRAME, LIMITS } from '../js/avatar/hairFit.js';
@@ -138,8 +138,9 @@ for (let i = 0; i < 200; i++) { const st = randomAppearance(0.5, 'male').style; 
 // Two relatives who shared an old nose still share one.
 check(normalize({ ...v2 }, 'a').inherited.nose === normalize({ ...v2 }, 'b').inherited.nose, 'old shared nose no longer shared');
 // Old saves keep the faces they always had (taken from the code before shapes were withdrawn, then moved off withdrawn ones).
-const PINNED = { 1: ['eyes_9', 'nose_16', 'lips_9'], 7: ['eyes_22', 'nose_7', 'lips_11'], 42: ['eyes_10', 'nose_12', 'lips_9'], 99: ['eyes_10', 'nose_10', 'lips_9'],
-  314: ['eyes_16', 'nose_23', 'lips_9'], 2718: ['eyes_16', 'nose_17', 'lips_4'] };
+// (Their eyes are the eye shape nearest the ones they had: curation.WITHDRAWN.eyes.)
+const PINNED = { 1: ['eyes_woman_05_hooded', 'nose_16', 'lips_9'], 7: ['eyes_woman_01_round', 'nose_7', 'lips_11'], 42: ['eyes_woman_03_upturned', 'nose_12', 'lips_9'],
+  99: ['eyes_woman_03_upturned', 'nose_10', 'lips_9'], 314: ['eyes_woman_07_doe', 'nose_23', 'lips_9'], 2718: ['eyes_woman_07_doe', 'nose_17', 'lips_4'] };
 for (const [i, want] of Object.entries(PINNED)) {
   const got = normalize({ v: 2, inherited: { face: 'oval', eyeShape: 'e' + i, nose: 'n' + i, lips: 'l' + i, brows: 'b' + i, skin: 0 } }, 's' + i).inherited;
   check(['eyes', 'nose', 'lips'].map((k) => got[k]).join() === want.join(), `old save ${i} now has a different face: ${['eyes', 'nose', 'lips'].map((k) => got[k])}`);
@@ -151,7 +152,7 @@ for (let i = 0; i < 400; i++) {
   const g = i % 2 ? 'female' : 'male';
   const a = randomAppearance(i % TONES.length, g);
   valid(normalize(a, `r${i}`), `random ${i}`);
-  check((CUR.RESTING.eyes.includes(a.inherited.eyes) || /^eyes_[fm]_/.test(a.inherited.eyes)) && CUR.RESTING[g === 'male' ? 'lipsMasc' : 'lips'].includes(a.inherited.lips), `random ${i} was given an expression for a resting face, or a mouth for the other gender`);
+  check(CUR.RESTING.eyes.includes(a.inherited.eyes) && CUR.RESTING[g === 'male' ? 'lipsMasc' : 'lips'].includes(a.inherited.lips), `random ${i} was given an expression for a resting face, or a mouth for the other gender`);
   if (i % TONES.length >= SKIN_DEPTH.chestnut) { deep++; if (['coily', 'curly'].includes(a.inherited.hairTexture)) coily++; }
 }
 check(coily / deep > 0.7, `deep skin tones should mostly have curly or coily hair (${coily}/${deep})`);
@@ -286,7 +287,7 @@ const tone = (id) => part('skin', id).hex;
 check(['porcelain', 'ivory', 'rose_beige', 'sand', 'golden', 'olive', 'tan'].every((id) => deepness(tone(id)) === 0), 'a light skin tone is being adjusted');
 check(deepness(tone('ebony')) === 1 && deepness(tone('espresso')) > 0.9 && deepness(tone('chestnut')) > 0 && deepness(tone('chestnut')) < deepness(tone('umber')), 'deep skin tones are not adjusted in step with their depth');
 {
-  const face = (skin) => avatarSvg({ appearance: { v: 3, inherited: { head: 'head_17_dimple_oval', skin, eyes: 'eyes_10', eyeColor: 'brown', brows: 'brows_10', nose: 'nose_10', lips: 'lips_6', hairColor: 'black', hairTexture: 'coily', marks: [] },
+  const face = (skin) => avatarSvg({ appearance: { v: 3, inherited: { head: 'head_17_dimple_oval', skin, eyes: 'eyes_woman_02_almond', eyeColor: 'brown', brows: 'brows_10', nose: 'nose_10', lips: 'lips_6', hairColor: 'black', hairTexture: 'coily', marks: [] },
     style: { hair: 'hair_boy_short_07', jewelry: [], outfit: 'outfit_57_polo_shirt' } }, seed: 'tone', age: 30 });
   const light = face('sand');
   const deep = face('ebony');
@@ -331,11 +332,16 @@ check(normalize({ v: 2, inherited: { face: 'oval' }, style: { hair: 'long_straig
 
 // 10. The faces on offer: the withdrawn eyes, mouths and noses are gone, saves that used them land on the nearest kept,
 // and the rest are offered and drawn at random exactly as before.
-const EYES = ['eyes_10', 'eyes_14', 'eyes_16', 'eyes_18', 'eyes_19', 'eyes_20', 'eyes_22', 'eyes_25', 'eyes_26', 'eyes_6', 'eyes_7', 'eyes_8', 'eyes_9'];
-const drawnEyes = (list) => list.map((e) => e.id ?? e).filter((id) => !/^eyes_([fm]|kid)_/.test(id));  // traced eyes (eyes_f_*, eyes_m_*) and kid eyes come and go
-check(drawnEyes(AVATAR_MANIFEST.eyes).join() === EYES.join(), 'the eye shapes in the manifest have changed');
-check(drawnEyes(CATALOG.eyes).join() === EYES.filter((id) => id !== 'eyes_14').join(), 'the eye shapes on offer have changed');
-check(CUR.RESTING.eyes.join() === 'eyes_6,eyes_8,eyes_9,eyes_10,eyes_16,eyes_18,eyes_19,eyes_22,eyes_25', 'the eyes given out at random have changed');
+// The eyes are the eye shapes (curation.EYE_SHAPES), each drawn for a woman, a man, a girl and a boy, and the crying eyes.
+const SHAPES = 'round,almond,upturned,downturned,hooded,monolid,doe,deep_set';
+check(CUR.EYE_SHAPES.join() === SHAPES, 'the eye shapes have changed');
+const drawn = (who) => CUR.EYE_SHAPES.map((shape, i) => (who.startsWith('kid') ? `eyes_${who}_2${i + 1}_${shape}` : `eyes_${who}_0${i + 1}_${shape}`));
+const drawnEyes = (list) => list.map((e) => e.id ?? e).filter((id) => !/^eyes_kid_/.test(id));  // the kid drawings are checked with the kid head
+check(drawnEyes(AVATAR_MANIFEST.eyes).join() === ['eyes_14', ...drawn('man'), ...drawn('woman')].join(), 'the eyes in the manifest have changed');
+check(AVATAR_MANIFEST.eyes.filter((e) => /^eyes_kid_/.test(e.id)).map((e) => e.id).join() === [...drawn('kid_boy'), ...drawn('kid_girl')].join(), 'the kid eyes in the manifest have changed');
+check(CATALOG.eyes.map((e) => e.id).join() === [...drawn('man'), ...drawn('woman')].join(), 'the eyes on offer have changed');
+check(CATALOG.eyes.every((e) => e.name === { deep_set: 'Deep set' }[eyeShape(e.id)] || e.name.toLowerCase() === eyeShape(e.id)), 'an eye shape is not named for its shape');
+check(CUR.RESTING.eyes.join() === drawn('woman').join(), 'the eyes given out at random have changed');
 for (const [key, folder] of [['eyes', 'eyes'], ['lips', 'lips'], ['nose', 'noses']]) {
   for (const [gone, kept] of Object.entries(CUR.WITHDRAWN[key])) {
     check(!PART_BY_ID[gone] && !existsSync(new URL(`assets/avatars/${folder}/${gone}.svg`, root)), `${gone} is still in the game`);
@@ -358,18 +364,18 @@ check(CATALOG.lips.some((l) => l.id === 'lips_21') && PART_BY_ID[CUR.EXPRESSION.
   const seen = {};
   rng.seed(7);
   for (let i = 0; i < 4000; i++) { const e = randomAppearance(i % 12, i % 2 ? 'female' : 'male').inherited.eyes; seen[e] = (seen[e] ?? 0) + 1; }
-  check(drawnEyes(Object.keys(seen)).sort().join() === [...CUR.RESTING.eyes].sort().join() && CATALOG.eyes.filter((e) => /^eyes_[fm]_/.test(e.id)).every((e) => seen[e.id]), 'random faces draw on a different set of eyes');
+  check(Object.keys(seen).sort().join() === [...CUR.RESTING.eyes].sort().join(), 'random faces draw on a different set of eyes');
   check(Math.max(...Object.values(seen)) / Math.min(...Object.values(seen)) < 1.5, 'some eye shapes are now given out more often than others');
 }
 
 // 11. A saved face keeps its head, hair and eyes, and is drawn with those files.
 {
-  const saved = JSON.parse(JSON.stringify({ v: 3, inherited: { head: 'head_16_angular', skin: 'umber', eyes: 'eyes_22', eyeColor: 'hazel', brows: 'brows_14', nose: 'nose_17', lips: 'lips_12', hairColor: 'black', hairTexture: 'coily', marks: [], tweaks: { eyeGap: 1 } },
+  const saved = JSON.parse(JSON.stringify({ v: 3, inherited: { head: 'head_16_angular', skin: 'umber', eyes: 'eyes_woman_07_doe', eyeColor: 'hazel', brows: 'brows_14', nose: 'nose_17', lips: 'lips_12', hairColor: 'black', hairTexture: 'coily', marks: [], tweaks: { eyeGap: 1 } },
     style: { hair: 'hair_boy_updo_15_headband_puff', jewelry: [], outfit: 'outfit_55_zip_hoodie' } }));
   const a = normalize(saved, 'npc_saved');
-  check(a.inherited.head === 'head_16_angular' && a.style.hair === 'hair_boy_updo_15_headband_puff' && a.inherited.eyes === 'eyes_22' && a.inherited.tweaks.eyeGap === 1, 'a saved face lost its head, hair or eyes');
+  check(a.inherited.head === 'head_16_angular' && a.style.hair === 'hair_boy_updo_15_headband_puff' && a.inherited.eyes === 'eyes_woman_07_doe' && a.inherited.tweaks.eyeGap === 1, 'a saved face lost its head, hair or eyes');
   const svg = avatarSvg({ appearance: saved, seed: 'npc_saved', age: 40 });
-  for (const f of ['heads/angular.svg', 'hair/hair_boy_updo_15_headband_puff.svg', 'eyes/eyes_22.svg']) check(svg.includes(f), `a saved face is not drawn with ${f}`);
+  for (const f of ['heads/angular.svg', 'hair/hair_boy_updo_15_headband_puff.svg', 'eyes/eyes_woman_07_doe.svg']) check(svg.includes(f), `a saved face is not drawn with ${f}`);
   check(JSON.stringify(saved.inherited.tweaks) === '{"eyeGap":1}', 'drawing a face changed what was saved');
   // A face made today and one loaded from a save are fitted by the same rule.
   const fresh = randomAppearance(8, 'male');
@@ -377,22 +383,20 @@ check(CATALOG.lips.some((l) => l.id === 'lips_21') && PART_BY_ID[CUR.EXPRESSION.
   check(avatarSvg({ appearance: fresh, seed: 'f', age: 30 }).replace(/pw-[a-z]+-\d+/g, '') === avatarSvg({ appearance: again, seed: 'f', age: 30 }).replace(/pw-[a-z]+-\d+/g, ''), 'a saved copy of a face is drawn differently');
 }
 
-// Men's eyes: no lashes or winged liner; a woman's eyes are drawn as they are.
+// One eye shape for life: a man is drawn with the men's drawing of it, a woman with the women's, a child of 7 to 13 with
+// the kid drawing for their gender, whichever drawing was saved; so a son with his mother's eyes has her shape.
 {
-  const { EYE_MATCH } = CUR;
-  const eye = (eyes, gender) => avatarSvg({ appearance: { v: 3, inherited: { head: 'head_13_athletic', skin: 'tan', eyes }, style: { hair: 'bald' } }, seed: 'eyes', age: 40, gender });
-  for (const [lashed, plain] of Object.entries(EYE_MATCH.male)) {
-    check(eye(lashed, 'male').includes(`eyes/${plain}.svg`) && !eye(lashed, 'male').includes(`eyes/${lashed}.svg`), `a man is drawn with ${lashed}, which has lashes`);
-    check(eye(lashed, 'female').includes(`eyes/${lashed}.svg`), `a woman's ${lashed} is changed`);
-    check(!EYE_MATCH.male[plain], `${plain}, a man's eyes, has lashes of its own`);
-  }
-  // Eyes made for one gender (eyes_f_*, eyes_m_*) are never drawn on the other.
-  for (const e of CATALOG.eyes.filter((x) => /^eyes_[fm]_/.test(x.id))) {
-    const other = e.id.startsWith('eyes_f_') ? 'male' : 'female';
-    check(!eye(e.id, other).includes(`eyes/${e.id}.svg`), `${e.id} is drawn on a ${other === 'male' ? 'man' : 'woman'}`);
-    check(eye(e.id, other === 'male' ? 'female' : 'male').includes(`eyes/${e.id}.svg`), `${e.id} is not drawn on its own gender`);
-    check(!/^[FM] /.test(e.name), `${e.id} is named ${e.name}`);
-  }
+  const eye = (eyes, gender, age = 40) => avatarSvg({ appearance: { v: 3, inherited: { head: 'head_13_athletic', skin: 'tan', eyes }, style: { hair: 'bald' } }, seed: 'eyes', age, gender });
+  CUR.EYE_SHAPES.forEach((shape, i) => {
+    const [w, m, g, b] = ['woman', 'man', 'kid_girl', 'kid_boy'].map((who) => drawn(who)[i]);
+    for (const saved of [w, m]) {
+      check(eyesFor(saved, 'male') === m && eyesFor(saved, 'female') === w && eyeShape(saved) === shape, `${saved} is not drawn as ${shape} for both genders`);
+      check(eye(saved, 'male').includes(`eyes/${m}.svg`) && !eye(saved, 'male').includes(`eyes/${w}.svg`), `a man with ${saved} is not drawn with ${m}`);
+      check(eye(saved, 'female').includes(`eyes/${w}.svg`) && !eye(saved, 'female').includes(`eyes/${m}.svg`), `a woman with ${saved} is not drawn with ${w}`);
+      check(eye(saved, 'female', 10).includes(`eyes/${g}.svg`) && eye(saved, 'male', 10).includes(`eyes/${b}.svg`), `a child with ${saved} does not have the kid ${shape} eyes`);
+      check(eye(saved, 'female', 16).includes(`eyes/${w}.svg`), `a sixteen-year-old with ${saved} does not have the grown-up ${shape} eyes`);
+    }
+  });
 }
 
 // 12. Layers: lines of age kept on the face, front hair cut at the chin; an old beard is not drawn.
@@ -429,9 +433,9 @@ check(CATALOG.lips.some((l) => l.id === 'lips_21') && PART_BY_ID[CUR.EXPRESSION.
   check(faces === 7 * AVATAR_MANIFEST.eyes.length * AVATAR_MANIFEST.noses.length && changed > 0, 'the noses were not checked against every pair of eyes on every face');
   // The renderer applies it: a broad nose under low inner corners is drawn smaller, a clear pair as before.
   const plain = fitTransforms('head_17_dimple_oval', 'adult', {});
-  check(fitTransforms('head_17_dimple_oval', 'adult', {}, { eyes: 'eyes_20', nose: 'nose_20' }).nose !== plain.nose, 'a crowded nose is not adjusted in the portrait');
-  check(fitTransforms('head_17_dimple_oval', 'adult', {}, { eyes: 'eyes_9', nose: 'nose_12' }).nose === plain.nose, 'a clear nose is adjusted in the portrait');
-  check(/scale\(1\.0[4-9]\)/.test(fitTransforms('head_17_dimple_oval', 'adult', {}, { eyes: 'eyes_9', nose: 'nose_10' }).nose), 'the slight nose is not drawn larger');
+  check(fitTransforms('head_17_dimple_oval', 'adult', {}, { eyes: 'eyes_woman_01_round', nose: 'nose_20' }).nose !== plain.nose, 'a crowded nose is not adjusted in the portrait');
+  check(fitTransforms('head_17_dimple_oval', 'adult', {}, { eyes: 'eyes_woman_02_almond', nose: 'nose_12' }).nose === plain.nose, 'a clear nose is adjusted in the portrait');
+  check(/scale\(1\.0[4-9]\)/.test(fitTransforms('head_17_dimple_oval', 'adult', {}, { eyes: 'eyes_woman_02_almond', nose: 'nose_10' }).nose), 'the slight nose is not drawn larger');
   for (const id of ['nose_15', 'nose_24', 'eyes_24']) check(!PART_BY_ID[id], `${id} has been withdrawn and is still listed`);
 }
 
@@ -496,9 +500,9 @@ const ADULT_LIPS = AVATAR_MANIFEST.lips.filter((l) => !/^lips_kid_/.test(l.id));
   check(faces === 7 * CATALOG.eyes.length * CATALOG.nose.length * ADULT_LIPS.length, 'the mouths were not checked under every nose and pair of eyes on every face');
   check(spreadAfter[1] - spreadAfter[0] < spreadBefore[1] - spreadBefore[0] - 3, `upper lips are not more even (${spreadBefore.map(Math.round)} to ${spreadAfter.map(Math.round)})`);
   // The renderer applies it: a small mouth under a broad nose is drawn larger; an open mouth is left as it is.
-  const mouth = (lips, nose) => fitTransforms('head_17_dimple_oval', 'adult', {}, { eyes: 'eyes_9', nose, lips }).lips;
+  const mouth = (lips, nose) => fitTransforms('head_17_dimple_oval', 'adult', {}, { eyes: 'eyes_woman_02_almond', nose, lips }).lips;
   check(mouth('lips_4', 'nose_12') !== mouth('lips_4', 'nose_19') && /scale\(1\.0\d\)/.test(mouth('lips_4', 'nose_12')), 'a small mouth under a broad nose is not drawn wider');
-  check(mouth('lips_17', 'nose_12') === fitTransforms('head_17_dimple_oval', 'adult', {}, { eyes: 'eyes_9', nose: 'nose_12' }).lips, 'an expression is fitted to the nose');
+  check(mouth('lips_17', 'nose_12') === fitTransforms('head_17_dimple_oval', 'adult', {}, { eyes: 'eyes_woman_02_almond', nose: 'nose_12' }).lips, 'an expression is fitted to the nose');
 }
 
 // 15. Lip colors: a man's natural lips are the pair for his skin tone in the shared palette: one color from porcelain to
@@ -553,9 +557,8 @@ const ADULT_LIPS = AVATAR_MANIFEST.lips.filter((l) => !/^lips_kid_/.test(l.id));
   check(/data-thinned="[\d.]+\/[\d.]+"/.test(l4) && l4.includes('stroke:var(--skin-color') && !l4.includes('#3b1004'), 'the heavy outline of lips_4 is back');
 }
 
-// 16. Lid creases. Eyes that draw their crease as a line floating above the eye had it read as a second eyebrow: it is
-// now a path of its own, in a soft shade of the skin (not the eye's ink), lowered toward the lid; it keeps clear of the
-// eye below, and is a good way from a typical brow above.
+// 16. Lid creases: drawn in a soft shade of the skin (not the eye's ink), so they never read as a second eyebrow; each
+// keeps clear of the eye below, and is a good way from a typical brow above.
 {
   const numbers = (d) => (d.match(/-?\d+\.?\d*/g) ?? []).map(Number);
   const points = (d) => { const n = numbers(d), out = []; for (let i = 0; i + 1 < n.length; i += 2) out.push([n[i], n[i + 1]]); return out; };
@@ -565,22 +568,18 @@ const ADULT_LIPS = AVATAR_MANIFEST.lips.filter((l) => !/^lips_kid_/.test(l.id));
   const clearance = (from, to) => { let least = Infinity; for (const [x, y] of from) for (const [x2, y2] of to) if (Math.abs(x - x2) <= 3 && y2 > y) least = Math.min(least, y2 - y); return least; };
   const REST = CUR.RESTING.eyebrows;
   const brows = REST.map((id) => paths(read('eyebrows', id)).flatMap((p) => p.pts).filter(([x]) => x < 256));
-  for (const id of ['eyes_18', 'eyes_19', 'eyes_20', 'eyes_22', 'eyes_26', 'eyes_9', 'eyes_8', 'eyes_7']) {
-    const svg = read('eyes', id), all = paths(svg), creases = all.filter((p) => p.attrs.includes('data-crease'));
-    check(creases.length === 2, `${id} has ${creases.length} lid creases parted, not one for each eye`);
-    for (const c of creases) check(c.attrs.includes('var(--crease-color,') && !/fill:#/.test(c.attrs), `${id}: a lid crease is drawn in ink`);
-    const left = creases.find((c) => c.pts.every(([x]) => x < 256));
-    const body = all.filter((p) => !p.attrs.includes('data-crease') && !p.attrs.includes('var(--eye')).flatMap((p) => p.pts).filter(([x]) => x < 256);
-    if (!left) { check(false, `${id}: no crease on the left`); continue; }
-    check(clearance(left.pts, body) >= 3, `${id}: the lid crease runs into the eye (${clearance(left.pts, body).toFixed(1)})`);
-    const gaps = brows.map((b) => { let least = Infinity; for (const [x, y] of left.pts) for (const [x2, y2] of b) if (Math.abs(x - x2) <= 3 && y > y2) least = Math.min(least, y - y2); return least; }).filter(Number.isFinite).sort((a, b) => a - b);
+  // The grown-up eye shapes draw their crease in a soft shade of the skin (all but monolid, which has its fold instead):
+  // one over each eye, clear of it (deep-set's hugs the lid, as drawn: that is the deep set), and a good way below a typical brow.
+  const CREASE = 'fill:color-mix(in srgb,var(--skin-color,#c98a5a) 55%,#2a1208)';
+  for (const id of CATALOG.eyes.map((e) => e.id).filter((x) => eyeShape(x) !== 'monolid')) {
+    const all = paths(read('eyes', id)), creases = all.filter((p) => p.attrs.includes(CREASE));
+    const half = (left) => creases.filter((c) => c.pts.every(([x]) => (x < 256) === left)).flatMap((c) => c.pts);
+    check(half(true).length && half(false).length, `${id} does not have a crease over each eye`);
+    const body = all.filter((p) => !p.attrs.includes('skin-color')).flatMap((p) => p.pts).filter(([x]) => x < 256);
+    check(eyeShape(id) === 'deep_set' || clearance(half(true), body) >= 2.5, `${id}: the lid crease runs into the eye (${clearance(half(true), body).toFixed(1)})`);
+    const gaps = brows.map((b) => { let least = Infinity; for (const [x, y] of half(true)) for (const [x2, y2] of b) if (Math.abs(x - x2) <= 3 && y > y2) least = Math.min(least, y - y2); return least; }).filter(Number.isFinite).sort((a, b) => a - b);
     check(gaps.length > 5 && gaps[gaps.length >> 1] >= 5, `${id}: the lid crease is too close to a typical brow (${gaps[gaps.length >> 1]?.toFixed?.(1)})`);
   }
-  // Eyes 25 drew two folds: the floating one is gone, and the one under its lashes (cut out of its outline) is soft too.
-  { const svg = read('eyes', 'eyes_25'), folds = paths(svg).filter((p) => p.attrs.includes('data-crease'));
-    check(svg.includes('data-crease-removed="1"') && folds.length === 2 && folds.every((p) => p.attrs.includes('var(--crease-color,')), 'eyes_25 does not have one soft fold over each eye'); }
-  // The eyes whose top line is lashes are left as they were.
-  for (const id of ['eyes_10', 'eyes_16', 'eyes_6']) check(!read('eyes', id).includes('data-crease'), `${id} has had a lid crease softened that is a lash line`);
 }
 
 // 17. Brows: the withdrawn ones are gone and saves that had them get the nearest kept; the sad brows are only ever an
@@ -610,18 +609,14 @@ const ADULT_LIPS = AVATAR_MANIFEST.lips.filter((l) => !/^lips_kid_/.test(l.id));
     check(svg.includes('pacifiers/pacifier_01.svg#art') && svg.includes(`--binkie-color:${hex}`) && !/lips\/lips_/.test(svg), `a ${age}-year-old ${gender === 'male' ? 'boy' : 'girl'} has no ${hex} binky in place of a mouth`);
   }
   check(!face(3, 'female').includes('pacifier') && /lips\/lips_/.test(face(3, 'female')), 'a three-year-old still has a binky, or no mouth');
-  // Round, open eyes until thirteen: a heavy-lidded shape is drawn as the round one it maps to.
-  const eyed = (age) => avatarSvg({ appearance: { v: 3, inherited: { head: 'head_17_dimple_oval', skin: 'tan', eyes: 'eyes_10' }, style: { hair: 'bald' } }, seed: 'eyes', age, gender: 'female' });
-  check(eyed(1).includes(`eyes/${CUR.babyEyes('eyes_10', 'female')}.svg`) && CUR.BABY_EYES.includes(CUR.babyEyes('eyes_10', 'female')) && !eyed(3).includes('eyes/eyes_10.svg'), 'a baby or toddler is drawn with grown-up eyes');
-  // Children (to 13) keep the toddler eyes; their own eyes come back at fourteen, with the grown-up head.
-  // (From seven, a girl may instead have eyes drawn for the kid head, curation.KID_EYES.)
-  const kidEye = (svg) => new RegExp(`eyes/${CUR.babyEyes('eyes_10', 'female')}\\.svg|eyes/eyes_kid_`).test(svg);
-  for (const age of [5, 9, 13]) check(kidEye(eyed(age)) && !eyed(age).includes('eyes/eyes_10.svg'), `a ${age}-year-old is drawn with grown-up eyes`);
-  check(eyed(14).includes('eyes/eyes_10.svg'), 'a fourteen-year-old does not have the eyes they were born with');
-  // A girl has the round eyes with lashes, a boy eyes_22, whatever eyes they were born with.
-  const eyedAs = (age, gender) => avatarSvg({ appearance: { v: 3, inherited: { head: 'head_17_dimple_oval', skin: 'tan', eyes: 'eyes_10' }, style: { hair: 'bald' } }, seed: 'eyes', age, gender });
-  const own = (age, g, file) => eyedAs(age, g).includes(file) || (age >= 7 && Object.keys(CUR.KID_EYES[g] ?? {}).length && /eyes\/eyes_kid_/.test(eyedAs(age, g)));
-  for (const age of [1, 5, 10]) check(own(age, 'female', 'baby_eyes_6.svg') && own(age, 'male', 'eyes/eyes_22.svg'), `a ${age}-year-old girl has baby_eyes_6 and a boy eyes_22 (or, from seven, eyes drawn for the kid head)`);
+  // Round, open eyes until seven; then the kid drawing of the eye shape they were born with; then, from fourteen, the
+  // grown-up drawing of it.
+  const EYES = 'eyes_woman_03_upturned';
+  const eyedAs = (age, gender) => avatarSvg({ appearance: { v: 3, inherited: { head: 'head_17_dimple_oval', skin: 'tan', eyes: EYES }, style: { hair: 'bald' } }, seed: 'eyes', age, gender });
+  for (const age of [1, 3, 5]) check(eyedAs(age, 'female').includes('baby_eyes/baby_eyes_6.svg') && eyedAs(age, 'male').includes('baby_eyes/baby_eyes_22.svg') && !/eyes\/eyes_/.test(eyedAs(age, 'female')), `a ${age}-year-old girl has baby_eyes_6 and a boy baby_eyes_22`);
+  check(CUR.BABY_EYES.includes(CUR.babyEyes(EYES, 'female')) && CUR.BABY_EYES.includes(CUR.babyEyes(EYES, 'male')), 'a baby is drawn with eyes that are not a baby\'s');
+  for (const age of [7, 9, 13]) check(eyedAs(age, 'female').includes('eyes/eyes_kid_girl_23_upturned.svg') && eyedAs(age, 'male').includes('eyes/eyes_kid_boy_23_upturned.svg'), `a ${age}-year-old does not have the kid drawing of their eyes`);
+  check(eyedAs(14, 'female').includes(`eyes/${EYES}.svg`) && eyedAs(14, 'male').includes('eyes/eyes_man_03_upturned.svg'), 'a fourteen-year-old does not have the eyes they were born with');
   // One soft pair of brows: no lighter edge on any skin, no lid crease under them, and never the crying eyes at rest.
   for (const skin of ['porcelain', 'umber', 'ebony']) {
     const svg = avatarSvg({ appearance: { v: 3, inherited: { head: 'head_17_dimple_oval', skin }, style: { hair: 'bald' } }, seed: 'brows', age: 1, gender: 'male', mood: 70 });

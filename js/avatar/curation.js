@@ -43,10 +43,29 @@ export const FITTED_TEXTURE = {
 };
 export const TEXTURES = ['straight', 'wavy', 'curly', 'coily'];
 
+/**
+ * The eye shapes everyone is born with, each with the heritages (js/data/heritage.js ids) it is more common in: a person of
+ * those heritages is born with it more often, but anyone can have any. One shape for life, drawn for each age and gender:
+ * eyes_kid_girl_2N_<shape> and eyes_kid_boy_2N_<shape> on the kid head (7 to 13), eyes_woman_0N_<shape> and
+ * eyes_man_0N_<shape> on the grown-up heads (the same drawings, fitted to the grown-up template by
+ * scripts/kid-eyes/adultize.py). Babies and toddlers have their own round eyes (BABY_EYES).
+ */
+export const EYE_SHAPE_TAGS = {
+  round: ['european', 'latino', 'mena', 'african', 'south_asian', 'pacific_islander', 'indigenous_australian'],
+  almond: ['south_asian', 'mena', 'latino', 'southeast_asian', 'european', 'east_asian'],
+  upturned: ['east_asian', 'southeast_asian', 'latino', 'mena', 'european', 'pacific_islander'],
+  downturned: ['european', 'south_asian', 'african', 'latino', 'indigenous_australian'],
+  hooded: ['european', 'east_asian', 'mena', 'indigenous_americas', 'central_asian'],
+  monolid: ['east_asian', 'central_asian', 'southeast_asian', 'indigenous_americas'],
+  doe: ['south_asian', 'mena', 'latino', 'european', 'african'],
+  deep_set: ['european', 'mena', 'indigenous_australian', 'central_asian'],
+};
+export const EYE_SHAPES = Object.keys(EYE_SHAPE_TAGS);
+
 /** Eyes, mouths and noses that are a resting face (others are expressions, or gags, and are never picked at random). */
 export const RESTING = {
-  // one family of eyes, so faces drawn at random look like they belong to the same world
-  eyes: ['eyes_6', 'eyes_8', 'eyes_9', 'eyes_10', 'eyes_16', 'eyes_18', 'eyes_19', 'eyes_22', 'eyes_25'],
+  // the eye shapes (EYE_SHAPES), saved as the women's drawing of each; a man is drawn with the men's (eyesFor)
+  eyes: Object.keys(EYE_SHAPE_TAGS).map((shape, i) => `eyes_woman_0${i + 1}_${shape}`),
   // neutral or pleasant mouths only
   lips: ['lips_4', 'lips_6', 'lips_7', 'lips_8', 'lips_9', 'lips_10', 'lips_11', 'lips_14'],
   // men's mouths: the men's own (the smirk, the grin and the parted lips showing teeth are left out), and the
@@ -64,14 +83,6 @@ export const RESTING = {
  * A man is drawn with the `male` match of the mouth he was born with, a woman with the `female` match of hers
  * (lipsFor in js/avatar/catalog.js). What is saved, and passed on to children, is the mouth itself.
  */
-/**
- * Eyes drawn on a man: the eye shapes with lashes or winged liner (10, 16, 25, 6, 22, 20, and the closed 7) are drawn as
- * the plain shape closest to them (18, 19, 8, 9 have none). The eyes are still inherited as they are, so a son with his
- * mother's eyes passes hers on; only how they are drawn on him changes.
- */
-export const EYE_MATCH = {
-  male: { eyes_10: 'eyes_8', eyes_16: 'eyes_18', eyes_6: 'eyes_18', eyes_25: 'eyes_9', eyes_22: 'eyes_19', eyes_20: 'eyes_19', eyes_7: 'eyes_9' },
-};
 export const LIP_MATCH = {
   male: { lips_4: 'lips_masc_04', lips_6: 'lips_masc_14', lips_7: 'lips_masc_09', lips_11: 'lips_masc_03', lips_14: 'lips_masc_13' },
   female: { lips_masc_01: 'lips_8', lips_masc_05: 'lips_21', lips_masc_08: 'lips_8', lips_masc_02: 'lips_8', lips_masc_03: 'lips_11', lips_masc_04: 'lips_4', lips_masc_06: 'lips_10', lips_masc_07: 'lips_14',
@@ -83,11 +94,11 @@ export const BABY_BROWS = 'brows_8';
  * A baby's, toddler's and child's eyes are round and open: eyes they were born with that are one of these are kept; any other
  * shape (heavy-lidded, almond, winged) is drawn as the round one it always maps to, until they are thirteen.
  */
-// Round and open, with nothing above the eye that would read as a second pair of brows: eyes_22, and eyes_6 without
-// its fold lines (assets/avatars/baby_eyes/baby_eyes_6.svg).
-export const BABY_EYES = ['eyes_22', 'baby_eyes_6'];
-/** Girls have the round eyes with lashes (eyes_6 without its fold lines), boys eyes_22; with no gender given, the shape the eyes map to. */
-export const BABY_EYES_BY_GENDER = { female: 'baby_eyes_6', male: 'eyes_22' };
+// Round and open, with nothing above the eye that would read as a second pair of brows: the earlier grown-up round eyes
+// (assets/avatars/baby_eyes/baby_eyes_22.svg), and the ones with lashes without their fold lines (baby_eyes_6.svg).
+export const BABY_EYES = ['baby_eyes_22', 'baby_eyes_6'];
+/** Girls have the round eyes with lashes, boys the plain round ones; with no gender given, the one the eyes map to. */
+export const BABY_EYES_BY_GENDER = { female: 'baby_eyes_6', male: 'baby_eyes_22' };
 export const babyEyes = (id, gender) => (BABY_EYES_BY_GENDER[gender] ?? (!id || BABY_EYES.includes(id) ? id : BABY_EYES[[...id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 9973, 7) % BABY_EYES.length]));
 /** Expressions the renderer can borrow for a mood. */
 export const EXPRESSION = { crying: 'eyes_14', laughing: 'lips_20', grin: 'lips_21', sadBrows: 'brows_11' };
@@ -105,7 +116,11 @@ export const LOW_MOOD = { sad: 30, crying: 15 };
  * so faces converted from older saves land where they always did.
  */
 export const WITHDRAWN = {
-  eyes: { eyes_11: 'eyes_22', eyes_12: 'eyes_26', eyes_24: 'eyes_7' },
+  // The earlier eyes, all taken out when the eye shapes (EYE_SHAPES) came in: each becomes the shape nearest it.
+  eyes: { eyes_6: 'eyes_woman_01_round', eyes_22: 'eyes_woman_01_round', eyes_11: 'eyes_woman_01_round', eyes_8: 'eyes_woman_02_almond',
+    eyes_7: 'eyes_woman_02_almond', eyes_24: 'eyes_woman_02_almond', eyes_10: 'eyes_woman_03_upturned', eyes_19: 'eyes_woman_03_upturned',
+    eyes_18: 'eyes_woman_04_downturned', eyes_9: 'eyes_woman_05_hooded', eyes_20: 'eyes_woman_06_monolid', eyes_26: 'eyes_woman_06_monolid',
+    eyes_12: 'eyes_woman_06_monolid', eyes_16: 'eyes_woman_07_doe', eyes_25: 'eyes_woman_08_deep_set' },
   lips: { lips_1: 'lips_9', lips_12: 'lips_9', lips_2: 'lips_20', lips_3: 'lips_21', lips_13: 'lips_21', lips_15: 'lips_8', lips_16: 'lips_8', lips_19: 'lips_8' },
   brows: { brows_02: 'brows_10', brows_03: 'brows_12', brows_7: 'brows_04', brows_13: 'brows_04', brows_17_puppy: 'brows_14',
     brows_18_unibrow: 'brows_16_feathered', brows_19_glam_arch: 'brows_10', brows_22_skeptical: 'brows_12', brows_11: 'brows_10' },
@@ -247,32 +262,12 @@ export const BABY_HAIR_BY_TEXTURE = { straight: ['hair_baby_straight_01_soft_fri
  */
 /**
  * Eyes drawn for the kid head (7 to 13), on assets/clothes_templates/kid_eyes_template.png, placed as drawn: by gender,
- * each with the heritages its shape is more common in (js/data/heritage.js ids; catalog.kidEyesFor). While a gender has
- * none, its children keep the round toddler eyes.
+ * one per eye shape (EYE_SHAPES), each with the heritages that shape is more common in. A child wears the kid drawing of
+ * the eye shape they were born with.
  */
 export const KID_EYES = {
-  female: {
-    eyes_kid_girl_01_round: ['european', 'latino', 'mena', 'african', 'south_asian', 'pacific_islander'],
-    eyes_kid_girl_02_long_almond: ['south_asian', 'mena', 'latino', 'southeast_asian', 'european'],
-    eyes_kid_girl_03_monolid: ['east_asian', 'central_asian', 'southeast_asian', 'indigenous_americas'],
-    eyes_kid_girl_05_double_crease: ['east_asian', 'southeast_asian', 'pacific_islander', 'central_asian'],
-    eyes_kid_girl_06_hooded: ['european', 'east_asian', 'mena', 'indigenous_americas', 'central_asian'],
-    eyes_kid_girl_07_upturned: ['east_asian', 'southeast_asian', 'latino', 'mena', 'european'],
-    eyes_kid_girl_09_downturned: ['european', 'south_asian', 'african', 'latino', 'indigenous_australian'],
-    eyes_kid_girl_10_doe: ['south_asian', 'mena', 'latino', 'european', 'african'],
-    eyes_kid_girl_11_wide_round: ['african', 'pacific_islander', 'latino', 'south_asian', 'indigenous_australian'],
-  },
-  male: {
-    eyes_kid_boy_01_soft_almond: ['european', 'latino', 'mena', 'african', 'south_asian', 'pacific_islander'],
-    eyes_kid_boy_02_long_almond: ['south_asian', 'mena', 'latino', 'southeast_asian', 'european'],
-    eyes_kid_boy_03_monolid: ['east_asian', 'central_asian', 'southeast_asian', 'indigenous_americas'],
-    eyes_kid_boy_04_double_crease: ['east_asian', 'southeast_asian', 'pacific_islander', 'central_asian'],
-    eyes_kid_boy_05_hooded: ['european', 'east_asian', 'mena', 'indigenous_americas', 'central_asian'],
-    eyes_kid_boy_06_upturned: ['east_asian', 'southeast_asian', 'latino', 'mena', 'european'],
-    eyes_kid_boy_07_downturned: ['european', 'south_asian', 'african', 'latino', 'indigenous_australian'],
-    eyes_kid_boy_08_doe: ['south_asian', 'mena', 'latino', 'european', 'african'],
-    eyes_kid_boy_09_wide_round: ['african', 'pacific_islander', 'latino', 'south_asian', 'indigenous_australian'],
-  },
+  female: Object.fromEntries(Object.entries(EYE_SHAPE_TAGS).map(([shape, tags], i) => [`eyes_kid_girl_2${i + 1}_${shape}`, tags])),
+  male: Object.fromEntries(Object.entries(EYE_SHAPE_TAGS).map(([shape, tags], i) => [`eyes_kid_boy_2${i + 1}_${shape}`, tags])),
 };
 
 /**
