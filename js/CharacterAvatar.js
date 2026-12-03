@@ -401,6 +401,14 @@ function noseHighlight(skin) {
   return '#' + ch.map((v, i) => Math.min(Math.round(v * 1.16 + 10), Math.round(v + (cream[i] - v) * 0.45), 255).toString(16).padStart(2, '0')).join('');
 }
 
+/** How much darker a born-with mark is drawn on deeper skin: none from tan up, up to MARK_DEEP.most on the deepest. */
+export const MARK_DEEP = { from: 0.3, full: 0.05, most: 55 };
+export const markDeep = (skin) => {
+  if (!skin) return null;
+  const k = Math.max(0, Math.min(1, (MARK_DEEP.from - luminance(skin)) / (MARK_DEEP.from - MARK_DEEP.full)));
+  return k ? `${Math.round(k * MARK_DEEP.most)}%` : null;
+};
+
 function colorVars(look, ctx) {
   const c = look.colors ?? {};
   const age = ctx.age ?? 25;
@@ -419,7 +427,10 @@ function colorVars(look, ctx) {
     // Its highlight: the child's own skin, brighter in proportion (a deep warm glow on dark skin, a pale one on light).
     'nose-hi': c.skin ? noseHighlight(c.skin) : null,
     // A kid mouth's highlight: the child's own lip color, brightened the same way.
-    'lip-hi': c.lip ? noseHighlight(c.lip) : null };
+    'lip-hi': c.lip ? noseHighlight(c.lip) : null,
+    // Born-with marks (moles, birthmarks, freckles, dimples) are shades of the skin; on deeper skin they are taken this
+    // much further toward black, so they still show (MARK_DEEP).
+    'mark-deep': markDeep(c.skin) };
   if (c.outfit) vars['outfit-color'] = c.outfit;
   // Babies and toddlers: no lid crease line (on their big eyes it reads as a second pair of brows).
   if (['baby', 'toddler', 'kid'].includes(ageStage(age))) vars['crease-color'] = 'transparent';

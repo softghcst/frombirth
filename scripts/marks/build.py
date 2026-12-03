@@ -10,7 +10,8 @@ import vtracer
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 LM = json.load(open(sys.argv[1]))
 SKIN = 'var(--skin-color,#e8b68c)'
-mix = lambda p, dark: f'fill:color-mix(in srgb,{SKIN} {p}%,{dark})'
+# a shade of the skin, taken further toward black on deeper skin (--mark-deep, CharacterAvatar.markDeep)
+mix = lambda p, dark: f'fill:color-mix(in srgb,color-mix(in srgb,{SKIN} {p}%,{dark}),#000 var(--mark-deep,0%))'
 # Each mark's tones as drawn (nearest wins) and the skin shade it is drawn in.
 TONES = {
     'mole': [((0x4a, 0x2a, 0x1c), mix(22, '#2e140a'))],
