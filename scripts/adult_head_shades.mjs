@@ -69,7 +69,7 @@ const out = await page.evaluate(async ({ heads, DROP, K, EAR_TILT }) => {
         if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
       }
       if (x1 < 0) continue;
-      const w = x1 - x0, h = y1 - y0, cx = side ? x0 + w * 0.32 : x1 - w * 0.32, cy = y0 + h * 0.55, rx = w * 0.3, ry = h * 0.36;
+      const w = x1 - x0, h = y1 - y0, cx = side ? x0 + w * 0.25 : x1 - w * 0.25, cy = y0 + h * 0.55, rx = w * 0.26, ry = h * 0.31;
       // Tilted the way the ear leans: the long axis of the ear's own shape (its pixels' principal direction).
       let n = 0, mx = 0, my = 0;
       for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (ears[y * S + x]) { n++; mx += x; my += y; }
