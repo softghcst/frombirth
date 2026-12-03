@@ -61,8 +61,9 @@ for (const id of styles) {
     check(fittedHairFile(id, h.id) === want, `${id} on ${h.id} uses ${fittedHairFile(id, h.id)}, not ${want}`);
     const svg = characterAvatarSvg(dressFor({ head: h.id, hair: id, eyes: 'eyes_woman_02_almond', eyebrows: 'brows_woman_02_straight_soft', nose: 'nose_adult_12_tall_bridge', lips: 'lips_adult_03_full_lips', clothes: 'outfit_57_polo_shirt', makeup: [], jewelry: [], colors: { skin: '#c68642', hair: '#2b1b14' } }, { age: 30 }), { age: 30 });
     const at = (s) => svg.indexOf(s);
+    const last = (s) => svg.lastIndexOf(s);  // the front hair is also drawn, flat, as its shadow on the forehead
     check(at(`${want}#hair_back`) > 0 && at(`${want}#hair_back`) < at(`${h.file}#art`), `${id} on ${h.id}: hair_back is not drawn behind the head`);
-    for (const layer of LAYERS.slice(1)) check(at(`${want}#${layer}`) > at('outfit_57_polo_shirt'), `${id} on ${h.id}: ${layer} is not drawn in front`);
+    for (const layer of LAYERS.slice(1)) check(last(`${want}#${layer}`) > at('outfit_57_polo_shirt'), `${id} on ${h.id}: ${layer} is not drawn in front`);
     check(!svg.includes(`${id}.svg`) && !/scale\(/.test(svg.slice(at(`${want}#hair_back`) - 120, at(`${want}#hair_back`))), `${id} on ${h.id} is moved again at run time`);
   }
   // A style marked clipToHead is drawn inside the head's skin, back and front; one that is not, is not clipped to it.
@@ -185,8 +186,8 @@ for (const id of legacy) {
     const file = `hair_fitted/${id}_${name}.svg`;
     check(fittedHairFile(id, h.id) === file && existsSync(new URL(`assets/${file}`, root)), `${id} on ${h.id} is not drawn from ${file}`);
     const svg = characterAvatarSvg(dressFor({ head: h.id, hair: id, makeup: [], jewelry: [], colors: { skin: '#c68642', hair: '#2b1b14' } }, { age: 30 }), { age: 30 });
-    const uses = svg.split(`${file}#hair_base`).length - 1;
-    check(uses === 2 && svg.indexOf(`${file}#hair_base`) < svg.indexOf(`${h.file}#art`), `${id} on ${h.id}: not drawn behind the head and again in front`);
+    const uses = svg.split(`${file}#hair_base`).length - 1;  // behind the head, in front, and as its shadow on the forehead
+    check(uses === 3 && svg.indexOf(`${file}#hair_base`) < svg.indexOf(`${h.file}#art`), `${id} on ${h.id}: not drawn behind the head and again in front`);
   }
   // A young child (3 to 6) wears the older file itself; from 7 to 13 a child wears the hair drawn for the kid head
   // (curation.KID_HAIR) when there is one for them, and never the grown-up fitted file.

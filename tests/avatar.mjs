@@ -325,7 +325,7 @@ check(deepness(tone('ebony')) === 1 && deepness(tone('espresso')) > 0.9 && deepn
 // gets the nearest kept style, the same every time.
 for (const [gone, kept] of Object.entries(CUR.WITHDRAWN.hair)) {
   check(!PART_BY_ID[gone] && !existsSync(new URL(`assets/avatars/hair/${gone}.svg`, root)) && !CATALOG.hair.some((h) => h.id === gone) && !CUR.HAIR_TYPE[gone], `${gone} is still in the game`);
-  check(!!PART_BY_ID[kept] && !CUR.WITHDRAWN.hair[kept], `${gone} is replaced by ${kept}, which is not a kept style`);
+  check(CATALOG.hair.some((h) => h.id === kept) && !CUR.WITHDRAWN.hair[kept], `${gone} is replaced by ${kept}, which is not a kept style`);  // an older drawing or a picture-drawn style
   const a = normalize({ v: 3, inherited: { head: 'head_12_sculpted' }, style: { hair: gone } }, `saved-${gone}`);
   check(a.style.hair === kept && normalize(a, 'again').style.hair === kept, `a save with ${gone} does not land on ${kept}`);
 }

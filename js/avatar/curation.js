@@ -13,7 +13,7 @@ const T = (ids, type) => Object.fromEntries(ids.map((id) => [id, type]));
 export const HAIR_TYPE = {
   ...T(['hair_boy_short_06', 'hair_boy_short_07',
     'hair_boy_updo_02_samurai', 'hair_boy_updo_11_high_ponytail'], 'straight'),
-  ...T(['hair_girl_long_06', 'hair_girl_short_04', 'hair_girl_short_12',
+  ...T(['hair_girl_short_04', 'hair_girl_short_12',
     'hair_boy_short_01', 'hair_boy_short_03', 'hair_boy_short_08', 'hair_boy_short_12', 'hair_boy_updo_01_manbun', 'hair_boy_updo_10_surfer_bun', 'hair_updo_02'], 'wavy'),
   ...T(['hair_girl_long_07', 'hair_girl_short_05', 'hair_boy_short_05', 'hair_boy_updo_03_curly_puff'], 'curly'),
   ...T(['hair_girl_medium_11', 'hair_girl_short_11', 'hair_boy_medium_12', 'hair_boy_short_09', 'hair_boy_short_10', 'hair_boy_short_11', 'hair_boy_short_15', 'hair_boy_updo_15_headband_puff'], 'coily'),

@@ -379,7 +379,7 @@
       "clipToHead": false,
       "kids": false,
       "length": "long",
-      "type": "any",
+      "type": "wavy",
       "heads": [
         "almond",
         "angular",
@@ -390,8 +390,7 @@
         "sculpted"
       ],
       "gender": "female",
-      "legacy": true,
-      "redrawn": true
+      "minAge": 13
     },
     {
       "id": "half_up_half_down_waves",

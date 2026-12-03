@@ -383,6 +383,12 @@ export const KID_SHADE = { on: true, neck: '#cfa491',
   hair: true, shade: '#d2ab97',
   // And the hollow of each ear, under its inner fold and inside its rim.
   ears: true, earShade: '#dfbcaa' };
+/**
+ * The same shadows on a grown-up's face (14 and up), fitted to each adult head: the chin's shadow on the neck and the
+ * ear hollows are kept in the head's own file (#shade_neck, #shade_ears: scripts/adult_head_shades.mjs), and the hair's
+ * shadow on the forehead is the front hair's silhouette, moved down a little, as a child's is.
+ */
+export const ADULT_SHADE = { on: true, neck: '#cfa491', hair: true, shade: '#d2ab97', ears: true, earShade: '#dfbcaa' };
 /** How big a kid's drawn mouth is worn, about the middle of the template's mouth box (256, 400 in the 512 frame). */
 // sizes: a design's own size, by id (1 as drawn). Soft smile, small round and rosebud are worn as drawn (the first two
 // were scaled down to fit, and a rosebud is meant to be tiny); the rest are a little small beside the kid eyes.
@@ -521,7 +527,11 @@ export function characterAvatarSvg(look, ctx = {}, opts = {}) {
     return `<g clip-path="url(#pw-low-${n})">${g}</g><g transform="translate(0 ${hf.line}) scale(1 ${hf.squash}) translate(0 ${-hf.line})" clip-path="url(#pw-high-${n})">${g}</g>`;
   };
   const kidShade = KID_SHADE.on && ageStage(ctx.age ?? 25) === 'kid';
-  if (kidShade && KID_SHADE.hair) defs.push(`<filter id="pw-sil-${n}" x="-0.2" y="-0.2" width="1.4" height="1.4" color-interpolation-filters="sRGB"><feFlood flood-color="${KID_SHADE.shade}"/><feComposite in2="SourceAlpha" operator="in"/></filter>`);
+  // A grown-up's head with its shadows worked out (the adult heads; not the kid, toddler or baby head).
+  const headFile = PART_BY_ID[d.head]?.file;
+  const adultShade = ADULT_SHADE.on && (ctx.age ?? 25) >= 14 && !kidShade && PART_BY_ID[d.head]?.tags?.age === 'adult';
+  const shadeOf = (id, color) => `<g clip-path="url(#pw-face-${n})" style="mix-blend-mode:multiply"><use href="${AVATAR_BASE}${headFile}#${id}" fill="${color}"/></g>`;
+  if ((kidShade && KID_SHADE.hair) || (adultShade && ADULT_SHADE.hair)) defs.push(`<filter id="pw-sil-${n}" x="-0.2" y="-0.2" width="1.4" height="1.4" color-interpolation-filters="sRGB"><feFlood flood-color="${kidShade ? KID_SHADE.shade : ADULT_SHADE.shade}"/><feComposite in2="SourceAlpha" operator="in"/></filter>`);
   if (hf && hf.squash < 1) defs.push(`<clipPath id="pw-low-${n}"><rect x="-400" y="${hf.line}" width="1312" height="1400"/></clipPath><clipPath id="pw-high-${n}"><rect x="-400" y="-2000" width="1312" height="${2000 + hf.line}"/></clipPath>`);
   // Eyes and brows are drawn as a pair in one file: each half is shown separately so they can sit closer or further apart.
   const pair = (id, l, r, extra = '') => (href(id) ? `<g${l} clip-path="url(#pw-l-${n})">${use(id, extra)}</g><g${r} clip-path="url(#pw-r-${n})">${use(id, extra)}</g>` : '');
@@ -565,6 +575,9 @@ export function characterAvatarSvg(look, ctx = {}, opts = {}) {
     kidShade ? `<g clip-path="url(#pw-face-${n})" style="mix-blend-mode:multiply"><path d="M219 433Q256 452 295 433L295 447Q256 467 219 447Z" fill="${KID_SHADE.neck}"/></g>` : '',
     kidShade && KID_SHADE.ears ? `<g clip-path="url(#pw-face-${n})" style="mix-blend-mode:multiply" fill="${KID_SHADE.earShade}"><path d="M131.5 318.9C132.6 318.7 135.4 319.4 137.2 320.1C139.0 320.9 140.6 322.1 142.1 323.4C143.6 324.7 145.1 326.3 146.2 327.9C147.3 329.4 147.9 330.9 148.6 332.8C149.3 334.6 150.1 336.6 150.3 338.9C150.4 341.1 150.7 344.7 149.4 346.2C148.2 347.7 144.9 348.0 142.9 347.9C140.9 347.7 139.1 346.6 137.2 345.4C135.3 344.2 133.0 342.4 131.5 340.5C130.0 338.6 128.7 336.3 128.2 334.0C127.7 331.7 127.8 328.8 128.2 326.6C128.6 324.5 130.1 322.2 130.7 320.9C131.2 319.6 130.4 319.0 131.5 318.9Z"/><path d="M380.5 318.9C379.4 318.7 376.6 319.4 374.8 320.1C373.0 320.9 371.4 322.1 369.9 323.4C368.4 324.7 366.9 326.3 365.8 327.9C364.7 329.4 364.1 330.9 363.4 332.8C362.7 334.6 361.9 336.6 361.7 338.9C361.6 341.1 361.3 344.7 362.6 346.2C363.8 347.7 367.1 348.0 369.1 347.9C371.1 347.7 372.9 346.6 374.8 345.4C376.7 344.2 379.0 342.4 380.5 340.5C382.0 338.6 383.3 336.3 383.8 334.0C384.3 331.7 384.2 328.8 383.8 326.6C383.4 324.5 381.9 322.2 381.3 320.9C380.8 319.6 381.6 319.0 380.5 318.9Z"/></g>` : '',
     kidShade && KID_SHADE.hair && d.hair ? `<g clip-path="url(#pw-face-${n})" style="mix-blend-mode:multiply"><g transform="translate(-2 5)" filter="url(#pw-sil-${n})">${hairLayer(`pw-front-${n}`)}</g></g>` : '',
+    adultShade ? shadeOf('shade_neck', ADULT_SHADE.neck) : '',
+    adultShade && ADULT_SHADE.ears ? shadeOf('shade_ears', ADULT_SHADE.earShade) : '',
+    adultShade && ADULT_SHADE.hair && d.hair ? `<g clip-path="url(#pw-face-${n})" style="mix-blend-mode:multiply"><g transform="translate(-2 5)" filter="url(#pw-sil-${n})">${hairLayer(`pw-front-${n}`)}</g></g>` : '',
     // Eyes drawn on the kid template are placed as drawn; any others are fitted to this face.
     /^eyes_kid_/.test(d.eyes ?? '') ? pair(d.eyes, kid.eyeL, kid.eyeR, weigh(READABLE.line)) : pair(d.eyes, f.eyesL, f.eyesR, weigh(READABLE.line)),
     // Brows, as a pair over the eyes: a child's drawn on the kid head as drawn; anyone else's set as wide as their eyes,

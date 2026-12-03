@@ -317,7 +317,7 @@ def base_inside():
     return _BASE_INSIDE[0]
 
 
-def regions(mask, head, lobe_y, shoulder_y, neck_y, sides='front', drawn=None):
+def regions(mask, head, lobe_y, shoulder_y, neck_y, sides='front', drawn=None, intact=False):
     """Where hair is in front of a head and where behind it (fields, > 0 inside), in the base head's frame.
 
     Behind: only the hair next to the jaw and neck, below the ear lobes and above the shoulders, so the jaw draws over
@@ -369,6 +369,10 @@ def regions(mask, head, lobe_y, shoulder_y, neck_y, sides='front', drawn=None):
     # over the face, so it goes behind the jaw and peeks out past it.
     if sides == 'behind':
         behind |= head & (y > (BASE_EAR_Y - SIDES_ABOVE_EAR) * PX) & ~shoulders
+    # A style marked data-front="intact": its front is drawn exactly as it was drawn on every face (bangs, locks and
+    # curls beside the face are never cut or tucked behind a cheek); only what lies over the neck goes behind it.
+    if intact:
+        behind = neck & head & (y > lobe_y * PX)
     # Locks drawn well over the face (not the neck) stay in front: whole pieces of hair, not slivers or the ends of strand lines.
     # Judged on the base head the hair was drawn on, so hair drawn beside a jaw is not taken for a lock on a wider one.
     over = mask & behind & (base_inside() > FACE_MARGIN * PX) & (y < LOCK_MAX_Y * PX) & (sides == 'front')  # the face, not the neck
@@ -399,12 +403,13 @@ def regions(mask, head, lobe_y, shoulder_y, neck_y, sides='front', drawn=None):
 def hair_svg(style, tags, fparts, fmask, head, lobe_y, shoulder_y, neck_y, extra_back, head_name, drawn=None):
     front_r, back_r, gap, edge = regions(fmask, head, lobe_y, shoulder_y, neck_y,
                                          'behind' if 'data-sides="behind"' in tags else 'jaw' if 'data-sides="jaw"' in tags else 'front',
-                                         drawn)
+                                         drawn, 'data-front="intact"' in tags)
     base, details = emit(fparts, front_r)
     if edge.any():
         details += emit([('edge', np.minimum((soft(edge, 1.5) - 0.5) * 8, front_r), OUTLINE)])[1]
     bmain, bdetails = emit(fparts, back_r)
-    filler = emit([('fill', (soft(gap) - 0.5) * 8, hexc(np.array(MAIN) * 0.72))])[1] if gap.any() else []
+    # data-back="none": nothing filled in behind the head (pigtails or ponytails, with nothing hanging down the back).
+    filler = emit([('fill', (soft(gap) - 0.5) * 8, hexc(np.array(MAIN) * 0.72))])[1] if gap.any() and 'data-back="none"' not in tags else []
     which = f' Front and back as they fall on the {head_name} head.' if head_name else ''
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" data-from-png="1" {tags}>
 <!-- Traced from assets/hair_png/{style}.png by scripts/trace_hair_png.py.{which} Redraw the PNG and trace again, rather than editing this. -->
@@ -545,7 +550,7 @@ def build(style, force=False):
     if os.path.exists(out):
         import re
         head400 = open(out, encoding='utf-8').read(600)
-        found = re.findall(r'data-(?:length|type|min-age|drawn-on|elder|elder-ok|gender|sides|crown)="[a-z0-9_]+"', head400)
+        found = re.findall(r'data-(?:length|type|min-age|drawn-on|elder|elder-ok|gender|sides|crown|front|back)="[a-z0-9_]+"', head400)
         found += re.findall(r'data-name="[^"<>]*"', head400)  # its name in the game, kept as written (spaces, capitals)
         tags = ' '.join(found) or tags
     # The head it was drawn on: kept from an earlier trace, or the base head now (a new style is drawn on the template).
@@ -582,7 +587,7 @@ def build(style, force=False):
             svg = hair_svg(style, tags, oparts, omask, head, lobe_y, shoulder_y, neck_y, bm + brest, name)
             print(f'  {name}: its own drawing, {ostats}')
         else:
-            if name != base_name:
+            if name != base_name and 'data-front="intact"' not in tags:
                 # In on a narrower jaw, out on rounder cheeks or a wider jaw: the hair keeps the spacing it was drawn with.
                 inl, inr = (np.maximum(d, 0) for d in jaw_shift(drawn_head, head, drawn_lobe, lobe_y))
                 outl, outr = widen_shift(drawn_head, head) if name in SNAP_HEADS else (np.zeros(SIZE), np.zeros(SIZE))
