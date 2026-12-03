@@ -140,4 +140,4 @@ Coily:
 12. A short rounded afro with a crisp line-up at the forehead and temples.
 13. A high-top fade: a tall flat-topped block of coily hair on top, faded sides.
 14. Short twists on top (sponge twists) with faded sides.
-15. Neat cornrows running straight back from the forehead over the whole head.
+15. Short starter locs on top (chunky little locs standing up and falling slightly forward), tapered sides.

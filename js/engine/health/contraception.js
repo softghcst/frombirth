@@ -26,6 +26,7 @@
 //     payments: { [ref]: amount }, processed, lastYear, scenes, baseline, lifeStage, notes }
 //   MethodRecord = { id, methodId, formulation, status, startAbs, protectFrom, endAbs, protectUntil, expiresAbs,
 //     deviceId, providerId, facilityId, countryId, rx, nextDueAbs, effects, reported, events, reason, replacedBy, ... }
+import { askAboutCycles, cyclesIrregular } from './hormones.js';
 import { store, player, country, log } from '../../state.js';
 import { clamp, localCost, fmtMoney } from '../../util.js';
 import { METHODS, METHOD_BY_ID, UNSPECIFIED, EMERGENCY, EC_BY_ID, SIDE_EFFECTS, PROVIDER_SCOPE, TRAINED_SHARE, COUNTRY_RULES,
@@ -457,7 +458,9 @@ export function consult(provider, topic = 'options', p = player()) {
   const careful = options.filter((o) => o.cat === 3).map((o) => METHOD_BY_ID[o.id].name.toLowerCase());
   const text = `${clinicianName(npc)} goes through the options with you, asks about your health and what matters to you, and answers your questions. `
     + `${fits.length ? `Suitable for you: ${list(fits)}.` : ''}${careful.length ? ` To think through carefully together: ${list(careful)}.` : ''}`
-    + ' The choice is yours.';
+    + ' The choice is yours.'
+    // The history includes periods: irregular ones (or new hair growth) may lead a clinician to look further (engine/health/hormones.js).
+    + ((c2) => (c2 ? ` ${c2}` : ''))(askAboutCycles(p, { profession: provider.profession, npc, apptId: a.id }));
   log(text, 'system', 'neutral');
   return result(true, text, 'neutral', { consultId: c.consults.length - 1 });
 }
@@ -1206,7 +1209,7 @@ export function bleedingNow(p = player()) {
   const b = baseline(p);
   const rec = primaryNow(p);
   const onMethod = rec && !def(rec)?.permanent && rec.bleeding;
-  const base = `${b.regular ? 'Regular' : 'Irregular'} cycles, ${b.flow} flow${b.cramps !== 'none' ? `, ${b.cramps} cramps` : ''}`;
+  const base = `${b.regular && !cyclesIrregular(p) ? 'Regular' : 'Irregular'} cycles, ${b.flow} flow${b.cramps !== 'none' ? `, ${b.cramps} cramps` : ''}`;
   return { stage: st, text: onMethod ? `On ${def(rec).name.toLowerCase()}: ${rec.bleeding}. (Before: ${base.toLowerCase()}.)` : `${base}.${st === 'perimenopause' ? ' Cycles may become less predictable approaching menopause; contraception can still be needed.' : ''}` };
 }
 

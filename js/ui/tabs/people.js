@@ -1,5 +1,6 @@
 // People tab: everyone in your life, what they remember, and everything you
 // can do with them, from a conversation to a wedding.
+import { skinLookOf } from '../../engine/health/skinLook.js';
 import { openBirthTag, openAdoptionCard } from '../birthTag.js';
 import { canTagOlder, olderBirthInfo } from '../../engine/birthTag.js';
 import * as hoodUi from '../neighborhood.js';
@@ -45,6 +46,7 @@ import * as fostering from '../../engine/fostering.js';
 import { friendGroups as friendGroupsOf } from '../../engine/friendGroups.js';
 import { openFostering } from '../fostering.js';
 import { originsRow, openOrigins } from '../origins.js';
+import { rootsText } from '../roots.js';
 
 const ORDER = ['spouse', 'partner', 'child', 'stepchild', 'fosterchild', 'ward', 'grandchild', 'greatgrandchild', 'parent', 'stepparent', 'sibling', 'stepsibling', 'grandparent', 'inlaw', 'niece', 'relative',
   'guardian', 'pet', 'friend', 'classmate', 'roommate', 'neighbor', 'mentor', 'coworker', 'boss', 'coach', 'teammate', 'agent', 'clinician', 'ex', 'enemy', 'cellmate', 'groupmate'];
@@ -67,7 +69,7 @@ const GROUPS = [
 
 export const portrait = (npc) => (npc.role === 'pet'
   ? (animalById(npc.id) ? zooUi.animalFace(animalById(npc.id)) : `<div class="avatar glyph">${petGlyph(npc.species)}</div>`)
-  : `<div class="avatar">${avatarSvg({ age: npc.age, gender: npc.gender, appearance: npc.appearance, seed: npc.id, mood: npc.meters.relationship, royal: royalDress(npc.flags.royal?.rank, npc.flags.royal?.consort, player().royal?.countryId), label: npc.firstName })}</div>`);
+  : `<div class="avatar">${avatarSvg({ age: npc.age, gender: npc.gender, appearance: npc.appearance, seed: npc.id, mood: npc.meters.relationship, royal: royalDress(npc.flags.royal?.rank, npc.flags.royal?.consort, player().royal?.countryId), label: npc.firstName, skin: skinLookOf(npc) })}</div>`);
 
 /** The people a child was adopted by, as they were on the day. */
 const adoptiveParents = (child) => (child.adoptionInfo?.by ?? []).map((id) => (id === player().id ? player() : store.state.npcs[id])).filter(Boolean);
@@ -273,7 +275,9 @@ function geoLine(npc) {
   const now = typeof npc.flags.abroad === 'string' && COUNTRIES[npc.flags.abroad] ? COUNTRIES[npc.flags.abroad].name : COUNTRIES[player().countryId].name;
   const lived = new Set((npc.places ?? []).map((l) => l.countryId)).size;
   const home = npc.flags.homeLanguage?.pace ? ` Growing up with ${npc.flags.homeLanguage.lang.replace(/^./, (c) => c.toUpperCase()).replace('_', ' ')} at home.` : '';
-  return `<p class="muted" style="margin-top:8px">${born ? `Born in ${esc(born)}. ` : ''}${npc.alive ? `Lives in ${esc(now)}.` : ''}${lived > 1 ? ` Has lived in ${lived} countries.` : ''}${esc(home)}</p>`;
+  // Family roots, when they are somewhere other than where they were born.
+  const roots = rootsText(npc.appearance, npc.bornIn);
+  return `<p class="muted" style="margin-top:8px">${born ? `Born in ${esc(born)}. ` : ''}${npc.alive ? `Lives in ${esc(now)}.` : ''}${lived > 1 ? ` Has lived in ${lived} countries.` : ''}${esc(home)}${roots ? ` ${esc(roots)}` : ''}</p>`;
 }
 
 /** What the courts recorded about someone, as far as it is public. */
@@ -376,7 +380,7 @@ export function openNpc(npc, api, back, o = {}) {
   const actions = !inLife ? [] : [
     ...(npc.alive ? love.romanceActions(npc) : []),
     ...(npc.alive ? bonds.bondActions(npc) : []),
-    ...(npc.role === 'child' && npc.alive ? kid.actionsFor(npc) : []),
+    ...((npc.role === 'child' || kid.homeKid(npc)) && npc.alive ? kid.actionsFor(npc) : []), // your own, a stepchild at home, a child in your care
     ...(canEncourage ? [{ id: 'encourage', label: 'Encourage their ambition' }] : []),
     ...npcCareActions(npc),
     // A method in place (an implant, an IUD, a pill, a permanent method) greys it out, with why underneath.
@@ -463,6 +467,7 @@ export function openNpc(npc, api, back, o = {}) {
         if (how) await report(api, kid.homework(npc.id, how));
       },
       schoolEvent: () => report(api, kid.attend(npc.id)),
+      carePlan: () => report(api, kid.carePlanMeeting(npc.id)),
       kidTutor: async () => {
         const c = country();
         const yes = await confirmModal({ title: 'Pay for a tutor?', body: `Two evenings a week for a year: ${fmtMoney(localMoney(kid.TUTOR_COST, c), c)}.`, yes: 'Pay for it' });
@@ -589,7 +594,8 @@ export default {
       ${list.length ? (() => {
         // The people who matter most first: partner, children, family and close friends. Everyone else (classmates,
         // coworkers, neighbors, acquaintances) is folded under one line, so the list stays a list.
-        const close = (n) => CLOSE_ROLES.includes(n.role) || (n.role === 'friend' && (n.meters.relationship >= 40 || n.flags.title === 'Best friend' || n.flags.tag));
+        // Birth family the player is in touch with are family too: shown with the family, not folded away with classmates.
+        const close = (n) => CLOSE_ROLES.includes(n.role) || !!n.flags.birthKin || (n.role === 'friend' && (n.meters.relationship >= 40 || n.flags.title === 'Best friend' || n.flags.tag));
         const groups = (people, roles = GROUPS) => roles.map(([title, rs]) => {
           const group = people.filter((n) => rs.includes(n.role));
           return group.length ? `<div class="section-label">${esc(title)}</div><div class="rel-grid">${group.map(row).join('')}</div>` : '';

@@ -51,6 +51,7 @@ export const PROFESSIONS = {
   physician_assistant: { name: 'Physician assistant', title: '', from: 1967, career: 'Physician assistant', diagnoses: [], prescribes: ['contraceptive'], qual: 'Physician assistant degree' },
   midwife: { name: 'Midwife', title: '', from: 1800, career: 'Midwife', diagnoses: [], prescribes: ['contraceptive'], qual: 'Midwifery training' },
   sexual_health_nurse: { name: 'Sexual health nurse', title: '', from: 1920, career: 'Nurse', diagnoses: [], prescribes: ['contraceptive'], qual: 'Nursing degree, sexual and reproductive health training' },
+  dermatologist: { name: 'Dermatologist', title: 'Dr.', from: 1870, career: 'Dermatologist', diagnoses: [], prescribes: [], qual: 'Medical degree, dermatology training' },
   optometrist: { name: 'Optometrist', title: '', from: 1900, career: 'Optometrist', diagnoses: ['sensory', 'genetic'], only: ['low_vision', 'color_vision'], prescribes: [], qual: 'Optometry degree' },
 };
 
@@ -85,6 +86,9 @@ export const FACILITIES = [
     staff: ['sexual_health_nurse', 'nurse_practitioner', 'gp'], services: ['reproductive'], access: 0.9, fee: 0.6 },
   { id: 'womens', name: (city) => `${city} Women's Health Practice`, kind: 'Obstetrics and gynecology practice', from: 1900, public: false,
     staff: ['obgyn', 'nurse_practitioner', 'midwife'], services: ['reproductive'], access: 0.8, fee: 1.3 },
+  // Skin: a dermatology practice (engine/health/skin.js). Before it, a family doctor sees skin.
+  { id: 'skin', name: (city) => `${city} Dermatology Clinic`, kind: 'Dermatology practice', from: 1900, public: false,
+    staff: ['dermatologist'], services: ['skin'], access: 0.7, fee: 1.3, waits: 4 },
   { id: 'community', name: (city) => `${city} Community Center`, kind: 'Community organization', from: 1900, public: true,
     staff: [], services: ['peer'], access: 0.9 },
 ];

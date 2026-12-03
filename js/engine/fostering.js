@@ -29,6 +29,7 @@ import { adoptionInfoFor } from './birthTag.js';
 import { dateNow } from './birthday.js';
 import * as N from './neighborhood.js';
 import { COUNTRIES } from '../data/countries.js';
+import { enrollFromCare } from './kidschool.js';
 
 /** This file's dice: keyed to the life, the year and what is being decided (engine/keyedDice.js), never the game's own. */
 let rng = keyedDice('foster');
@@ -133,7 +134,8 @@ function referralNow({ age = null, reason = null } = {}) {
   const p = player();
   const c = COUNTRIES[p.countryId];
   const last = rng.pick(c.names.last);
-  const mother = makeNpc({ role: 'fosterfamily', countryId: p.countryId, gender: 'female', lastName: last, age: rng.int(22, 44), relationship: rng.int(30, 55) });
+  // A child of a given age has a mother old enough to have had them.
+  const mother = makeNpc({ role: 'fosterfamily', countryId: p.countryId, gender: 'female', lastName: last, age: rng.int(Math.min(44, Math.max(22, (age ?? 0) + 16)), 44), relationship: rng.int(30, 55) });
   const father = rng.chance(0.55) ? makeNpc({ role: 'fosterfamily', countryId: p.countryId, gender: 'male', lastName: last, age: mother.age + rng.int(-2, 6), relationship: rng.int(25, 50) }) : null;
   const kidAge = age ?? rng.int(1, 15);
   const child = makeNpc({ role: 'fosterchild', countryId: p.countryId, lastName: last, age: Math.min(kidAge, mother.age - 16), relationship: rng.int(30, 50),
@@ -163,6 +165,9 @@ export function acceptPlacement(ref, { kind = 'foster' } = {}) {
   child.flags.placementId = id;
   child.flags.careSince = S().year;
   child.lastInteractionAge = p.age;
+  // A life of their own (school marks, friends, plans), made on dice of its own, and school from the first week.
+  people(`life/${child.id}`, () => ensureLife(child));
+  enrollFromCare(child);
   for (const n of [child, ...parents]) if (!p.npcIds.includes(n.id)) p.npcIds.push(n.id);
   N.syncHousehold(S());
   log(`${child.firstName} ${child.lastName}, ${child.age}, came to live with you${kind === 'kinship' ? '' : ` through ${pl.agency}`}: ${REASONS[reason]?.line ?? 'their family needs time'}. What ${word(child, 'he', 'she', 'they')} needs most: ${child.flags.needs}.`, 'system', 'good');

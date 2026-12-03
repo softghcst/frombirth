@@ -139,6 +139,188 @@ export default [
       { label: 'Not this time', outcomes: [any('You could hear the laughter through the floor. Nice to know it is there.', 'neutral')] },
     ],
   },
+  // ---------- Each community event in its own words (data/neighborhoods.js COMMUNITY_EVENTS scene) ----------
+  {
+    ...base, id: 'hood_event_welcome', ageRange: [4, 120],
+    text: 'New people have moved onto the street, and {person} is putting together a little {event} so they meet everyone.',
+    choices: [
+      { label: 'Go and say hello to the new people', outcomes: [any('You were the first to shake their hands. They asked you where the good bakery was, and you told them the truth.', 'good', hood({ do: 'attend', how: 'attend' }))] },
+      { label: 'Bake something for the welcome table', requires: teen, outcomes: [any('Your cake was gone in ten minutes. {person} asked for the recipe.', 'good', hood({ do: 'attend', how: 'help' }), cash(-10))] },
+      { label: 'Wave from across the street', outcomes: [any('A wave, and a promise to yourself to introduce yourself properly later.', 'neutral')] },
+    ],
+  },
+  {
+    ...base, id: 'hood_event_picnic', ageRange: [4, 120],
+    text: '{person} is organizing a {event}: blankets on the grass in the park, and everyone bringing something to share.',
+    choices: [
+      { label: 'Bring something and spread out a blanket', outcomes: [any('Sandwiches traded, a game of catch, and a long lazy afternoon in the sun.', 'good', hood({ do: 'attend', how: 'attend' }), st('mood', 3))] },
+      { label: 'Organize the games', requires: teen, outcomes: [any('An egg-and-spoon race, a three-legged race and a tug of war that ended in a heap. {person} said it was the best picnic yet.', 'good', hood({ do: 'attend', how: 'help' }), st('mood', 3))] },
+      { label: 'It looks like rain', outcomes: [any('It did not rain.', 'neutral')] },
+    ],
+  },
+  {
+    ...base, id: 'hood_event_sale', ageRange: [8, 120],
+    text: 'The whole neighborhood is holding a {event}, and {person} is putting up signs on every lamppost.',
+    choices: [
+      { label: 'Wander round and look at everything', outcomes: [any('You came home with a lamp, a stack of old records and the life stories of four neighbors.', 'good', hood({ do: 'attend', how: 'attend' }), cash(-10))] },
+      { label: 'Set out a table of your own things', requires: teen, outcomes: [any('You sold almost everything, haggled like a professional and made a little money.', 'good', hood({ do: 'attend', how: 'help' }), cash(30))] },
+      { label: 'Keep your money in your pocket', outcomes: [any('A wise move, and a little sad.', 'neutral')] },
+    ],
+  },
+  {
+    ...base, id: 'hood_event_cleanup', ageRange: [6, 120],
+    text: '{person} has organized a {event}: gloves, bags and a promise of coffee afterward.',
+    choices: [
+      { label: 'Grab a bag and join in', outcomes: [any('Three hours, eleven bags and a shopping cart pulled out of the stream. The park looked like new.', 'good', hood({ do: 'attend', how: 'attend' }), hid('karma', 2), st('health', 1))] },
+      { label: 'Help organize the teams', requires: teen, outcomes: [any('A clipboard, a map of the area and a lot of cheerful volunteers. It went like clockwork.', 'good', hood({ do: 'attend', how: 'help' }), hid('karma', 2))] },
+      { label: 'Leave it to the volunteers', outcomes: [any('The park looked lovely afterward. You noticed.', 'neutral')] },
+    ],
+  },
+  {
+    ...base, id: 'hood_event_fundraiser', ageRange: [6, 120],
+    text: '{person} is running a {event} for a local cause, with a cake stall and a raffle with some surprisingly good prizes.',
+    choices: [
+      { label: 'Buy raffle tickets and a slice of cake', outcomes: [any('You did not win the bicycle, but you won a jar of pickles and a lot of goodwill.', 'good', hood({ do: 'attend', how: 'attend' }), cash(-10), hid('karma', 2))] },
+      { label: 'Run the raffle', requires: teen, outcomes: [any('You sold tickets to everyone, including people who had not meant to come in. A record amount was raised.', 'good', hood({ do: 'attend', how: 'help' }), hid('karma', 3), st('charm', 1))] },
+      { label: 'Put something in the tin and go', outcomes: [any('A small donation, quietly given.', 'neutral', hid('karma', 1))] },
+    ],
+  },
+  {
+    ...base, id: 'hood_event_holiday', ageRange: [4, 120],
+    text: '{person} is hosting a {event} for the neighborhood: lights strung up, warm drinks and food for everyone.',
+    choices: [
+      { label: 'Go and bring a dish', outcomes: [any('Lights, songs and far too much food. You walked home warm in every way.', 'good', hood({ do: 'attend', how: 'attend' }), st('mood', 4))] },
+      { label: 'Help string the lights', requires: teen, outcomes: [any('A ladder, a tangle of wires and a lot of laughing. When they finally came on, everyone cheered.', 'good', hood({ do: 'attend', how: 'help' }), st('mood', 4))] },
+      { label: 'Stay home this year', outcomes: [any('You saw the lights from your window, twinkling down the street.', 'neutral')] },
+    ],
+  },
+  {
+    ...base, id: 'hood_event_sports_day', ageRange: [4, 120],
+    text: '{person} has organized a {event}: races for the children, a tug of war for the grown-ups and a lot of shouting.',
+    choices: [
+      { label: 'Enter the tug of war', outcomes: [any('Your team won after a long, red-faced struggle and then fell over together.', 'good', hood({ do: 'attend', how: 'attend' }), st('health', 1), st('mood', 4))] },
+      { label: 'Be the referee', requires: teen, outcomes: [any('A whistle, a lot of arguments about the egg-and-spoon rules and nobody seriously hurt. A success.', 'good', hood({ do: 'attend', how: 'help' }), st('charm', 1))] },
+      { label: 'Watch from the side', outcomes: [any('You cheered for whoever was losing.', 'neutral', st('mood', 1))] },
+    ],
+  },
+  {
+    ...base, id: 'hood_event_meeting', ageRange: [16, 120],
+    text: '{person} has called a {event} in the hall about the neighborhood: the roads, the park, and what people want changed.',
+    choices: [
+      { label: 'Go and listen', outcomes: [any('Two hours, a lot of opinions and some bad coffee. You came away understanding the place better.', 'good', hood({ do: 'attend', how: 'attend' }), st('intellect', 1))] },
+      { label: 'Stand up and speak', requires: teen, outcomes: [any('You said what you had been thinking for months. People nodded. {person} wrote it down.', 'good', hood({ do: 'attend', how: 'help' }), st('charm', 2))] },
+      { label: 'Read the minutes later', outcomes: [any('Nothing much was decided, the minutes say, at length.', 'neutral')] },
+    ],
+  },
+  {
+    ...base, id: 'hood_event_festival', ageRange: [4, 120],
+    text: 'It is time for the {event}, and {person} is one of the people running it: stalls, music, and half the town out.',
+    choices: [
+      { label: 'Spend the whole day there', outcomes: [any('Music, food from every stall and a funnel cake you will remember for years.', 'good', hood({ do: 'attend', how: 'attend' }), cash(-15), st('mood', 5))] },
+      { label: 'Volunteer on a stall', requires: teen, outcomes: [any('You sold lemonade for six hours and met what felt like everyone in town.', 'good', hood({ do: 'attend', how: 'help' }), st('charm', 2), st('mood', 3))] },
+      { label: 'Avoid the crowds', outcomes: [any('You heard the music drifting over the roofs all afternoon.', 'neutral')] },
+    ],
+  },
+  {
+    ...base, id: 'hood_event_harvest', ageRange: [4, 120],
+    text: '{person} invites everyone to the {event} in the hall: long tables, home cooking and a speech nobody can hear.',
+    choices: [
+      { label: 'Go and sit at the long table', outcomes: [any('You sat between two farmers who argued about rain all evening. The pie was magnificent.', 'good', hood({ do: 'attend', how: 'attend' }), st('mood', 4))] },
+      { label: 'Help in the kitchen', requires: teen, outcomes: [any('Steam, noise and a mountain of potatoes. You were thanked in the speech, which nobody could hear.', 'good', hood({ do: 'attend', how: 'help' }), st('mood', 3))] },
+      { label: 'Not this year', outcomes: [any('A plate was sent round to you anyway, covered in foil.', 'neutral')] },
+    ],
+  },
+  // ---------- Each kind of help a neighbor asks for, in its own words (data/neighborhoods.js NEIGHBOR_NEEDS) ----------
+  {
+    ...base, id: 'hood_hand_move', ageRange: [14, 120],
+    text: '{person} is standing at the bottom of their stairs with a wardrobe, looking at it the way people look at mountains.',
+    choices: [
+      { label: 'Take the other end', outcomes: [any('Up, round the bend, a scraped knuckle, a lot of "to you, to me". It is in. {person} insisted on making you lunch.', 'good', hood({ do: 'help', how: 'help' }), hid('karma', 2), st('health', 1))] },
+      { label: 'Tell them about a cheap moving company', outcomes: [any('Two strong people came the next day. {person} was grateful for the number.', 'neutral', hood({ do: 'help', how: 'suggest' }))] },
+      { label: 'Say your back would not survive it', outcomes: [any('{person} laughed and said theirs would not either.', 'neutral', hood({ do: 'help', how: 'decline' }))] },
+    ],
+  },
+  {
+    ...base, id: 'hood_hand_meal', ageRange: [14, 120],
+    text: '{person} is home after an operation and cannot stand at the stove for long. They mention it, a little embarrassed.',
+    choices: [
+      { label: 'Bring round a hot meal every few days', outcomes: [any('Soup, a stew, a pie. {person} said it was the thing that got them through.', 'good', hood({ do: 'help', how: 'help' }), hid('karma', 3), st('mood', 2))] },
+      { label: 'Set up a schedule with other neighbors', outcomes: [any('Six households, a different dinner every night. {person} has never eaten so well.', 'good', hood({ do: 'help', how: 'suggest' }), hid('karma', 2))] },
+      { label: 'Wish them a quick recovery', outcomes: [any('They thanked you, and you meant it.', 'neutral', hood({ do: 'help', how: 'decline' }))] },
+    ],
+  },
+  {
+    ...base, id: 'hood_hand_garden', ageRange: [12, 120],
+    text: '{person}\'s garden has turned into a jungle, and they admit they do not know where to start.',
+    choices: [
+      { label: 'Spend a Saturday on it together', outcomes: [any('Brambles out, grass cut, a rose found under it all. {person} sat on the step and cried a little, happily.', 'good', hood({ do: 'help', how: 'help' }), st('health', 1), hid('karma', 2))] },
+      { label: 'Recommend a gardener', outcomes: [any('The gardener was good and cheap. {person} was pleased.', 'neutral', hood({ do: 'help', how: 'suggest' }))] },
+      { label: 'Say gardening is not your thing', outcomes: [any('Fair enough, said {person}, looking at the brambles.', 'neutral', hood({ do: 'help', how: 'decline' }))] },
+    ],
+  },
+  {
+    ...base, id: 'hood_hand_pet', ageRange: [10, 120],
+    text: '{person} is going away for a week and asks if you could feed their animals and keep them company.',
+    choices: [
+      { label: 'Of course', outcomes: [any('A week of feeding, a few walks and a lot of affection. They greeted you every day like an old friend.', 'good', hood({ do: 'help', how: 'help' }), st('mood', 3))] },
+      { label: 'Suggest a pet-sitter you know', outcomes: [any('The sitter was wonderful. {person} sent a postcard.', 'neutral', hood({ do: 'help', how: 'suggest' }))] },
+      { label: 'Say you will be away too', outcomes: [any('{person} found someone else.', 'neutral', hood({ do: 'help', how: 'decline' }))] },
+    ],
+  },
+  {
+    ...base, id: 'hood_hand_errand', ageRange: [12, 120],
+    text: '{person} has hurt their ankle and asks, if you are passing the shops, whether you could pick up a few things.',
+    choices: [
+      { label: 'Pick up everything on the list', outcomes: [any('Milk, bread, cat food and some very specific cookies. {person} pressed a bar of chocolate on you.', 'good', hood({ do: 'help', how: 'help' }), hid('karma', 2))] },
+      { label: 'Tell them which shop delivers', outcomes: [any('A delivery the next day. {person} said they had not known that was possible.', 'neutral', hood({ do: 'help', how: 'suggest' }))] },
+      { label: 'Say you are not going that way', outcomes: [any('{person} said not to worry.', 'neutral', hood({ do: 'help', how: 'decline' }))] },
+    ],
+  },
+  {
+    ...base, id: 'hood_hand_gutter', ageRange: [16, 120],
+    text: 'Rain is forecast, and {person}\'s gutters are overflowing with leaves. They are eyeing a wobbly ladder.',
+    choices: [
+      { label: 'Hold the ladder, or go up yourself', outcomes: [any('A bucket of leaves, a dead bird\'s nest and one alarming wobble. The gutters ran clear when the rain came.', 'good', hood({ do: 'help', how: 'help' }), hid('karma', 2))] },
+      { label: 'Find them someone with proper equipment', outcomes: [any('A man with a long pole sorted it in ten minutes.', 'neutral', hood({ do: 'help', how: 'suggest' }))] },
+      { label: 'Say you do not do ladders', outcomes: [any('{person} nodded. They do not either, really.', 'neutral', hood({ do: 'help', how: 'decline' }))] },
+    ],
+  },
+  {
+    ...base, id: 'hood_hand_kids', ageRange: [16, 120],
+    text: '{person} has an evening out they cannot miss, and asks whether you could watch their children for a few hours.',
+    choices: [
+      { label: 'Say yes', outcomes: [any('Board games, a bedtime story read in silly voices and a quiet house by nine. The children ask for you by name now.', 'good', hood({ do: 'help', how: 'help' }), st('mood', 3))] },
+      { label: 'Recommend a teenager you trust', outcomes: [any('The teenager was perfect. {person} was very grateful for the name.', 'neutral', hood({ do: 'help', how: 'suggest' }))] },
+      { label: 'Say you are busy that night', outcomes: [any('{person} found someone else.', 'neutral', hood({ do: 'help', how: 'decline' }))] },
+    ],
+  },
+  {
+    ...base, id: 'hood_hand_ride', ageRange: [17, 120],
+    text: '{person} has a hospital appointment across town and no way of getting there. They ask, hesitantly, about a ride.',
+    choices: [
+      { label: 'Drive them, and wait', outcomes: [any('An hour in the waiting room together. It was good news, and you drove home with the radio on loud.', 'good', hood({ do: 'help', how: 'help' }), hid('karma', 3))] },
+      { label: 'Help them book the hospital transport', outcomes: [any('A van came to the door. {person} had not known it existed.', 'neutral', hood({ do: 'help', how: 'suggest' }))] },
+      { label: 'Say you are working that day', outcomes: [any('{person} took a taxi.', 'neutral', hood({ do: 'help', how: 'decline' }))] },
+    ],
+  },
+  {
+    ...base, id: 'hood_hand_letter', ageRange: [16, 120],
+    text: '{person} knocks with an official letter full of long words, and asks if you could help them understand it.',
+    choices: [
+      { label: 'Sit down and go through it together', outcomes: [any('It was less frightening than it looked. You filled in the form together, and {person} let out a long breath.', 'good', hood({ do: 'help', how: 'help' }), st('intellect', 1), hid('karma', 2))] },
+      { label: 'Point them to the free advice office', outcomes: [any('The advice office sorted it out in twenty minutes.', 'neutral', hood({ do: 'help', how: 'suggest' }))] },
+      { label: 'Say it is beyond you too', outcomes: [any('It probably was.', 'neutral', hood({ do: 'help', how: 'decline' }))] },
+    ],
+  },
+  {
+    ...base, id: 'hood_hand_tech', ageRange: [12, 120],
+    text: '{person} has a brand-new computer still in its box, and a look of deep suspicion.',
+    choices: [
+      { label: 'Set it up and show them the basics', outcomes: [any('An afternoon of patience. By the end, {person} sent their first message to a grandchild, and was delighted.', 'good', hood({ do: 'help', how: 'help' }), st('mood', 2))] },
+      { label: 'Tell them about the free class at the library', outcomes: [any('They went every week and now know more than you do.', 'neutral', hood({ do: 'help', how: 'suggest' }))] },
+      { label: 'Say you are no good with computers', outcomes: [any('The box stayed sealed for another month.', 'neutral', hood({ do: 'help', how: 'decline' }))] },
+    ],
+  },
   {
     ...base, id: 'hood_need_hand', ageRange: [12, 120],
     text: '{person} from down the street asks, a little awkwardly, whether you could help them {need}.',
@@ -146,6 +328,117 @@ export default [
       { label: 'Of course', outcomes: [any('It took a few hours, and {person} would not stop thanking you.', 'good', hood({ do: 'help', how: 'help' }), hid('karma', 2), st('mood', 2))] },
       { label: 'Suggest someone better placed to help', outcomes: [any('You gave them the number of someone who does it for a living. {person} was grateful for that too.', 'neutral', hood({ do: 'help', how: 'suggest' }))] },
       { label: 'Say kindly that you cannot this time', outcomes: [any('{person} said it was no trouble to ask. It was not.', 'neutral', hood({ do: 'help', how: 'decline' }))] },
+    ],
+  },
+  // ---------- Each kind of disagreement in its own words (data/neighborhoods.js DISAGREEMENTS scene) ----------
+  {
+    ...base, id: 'hood_dispute_noise', ageRange: [18, 120],
+    text: 'Music and voices from {person}\'s place, past midnight, for the third weekend running. You have work in the morning.',
+    choices: [
+      { label: 'Knock and ask them, nicely, to turn it down', outcomes: [any('You knocked in your pajamas. {person} opened the door with a drink in hand and a guilty look.', 'neutral', hood({ do: 'dispute', how: 'ask' }))] },
+      { label: 'Suggest a deal: loud until eleven, quiet after', outcomes: [any('You offered a cut-off time. {person} said they would think about it.', 'neutral', hood({ do: 'dispute', how: 'compromise' }))] },
+      { label: 'Put a polite note through their door', outcomes: [any('A short, clear note: you need to sleep, and this cannot go on.', 'neutral', hood({ do: 'dispute', how: 'boundary' }))] },
+      { label: 'Call the noise line', outcomes: [any('You made the call. A van came by around one, and the music stopped.', 'neutral', hood({ do: 'dispute', how: 'formal' }))] },
+    ],
+  },
+  {
+    ...base, id: 'hood_dispute_parking', ageRange: [18, 120],
+    text: 'For the fourth day in a row, {person} has parked right across the front of your house.',
+    choices: [
+      { label: 'Ask them about it, friendly', outcomes: [any('You caught {person} at their car. They had not realized it bothered you.', 'neutral', hood({ do: 'dispute', how: 'ask' }))] },
+      { label: 'Suggest you take turns with the good spot', outcomes: [any('Alternate days for the spot by the tree. {person} laughed, but did not say no.', 'neutral', hood({ do: 'dispute', how: 'compromise' }))] },
+      { label: 'Tell them plainly the space is not theirs', outcomes: [any('You said it straight. {person} went a little red.', 'neutral', hood({ do: 'dispute', how: 'boundary' }))] },
+      { label: 'Report it to the city', outcomes: [any('A warning notice appeared on the windshield. {person} knows who called.', 'neutral', hood({ do: 'dispute', how: 'formal' }))] },
+    ],
+  },
+  {
+    ...base, id: 'hood_dispute_boundary', ageRange: [18, 120],
+    text: '{person} has put up a new fence, and you are fairly sure it is a foot onto your side.',
+    choices: [
+      { label: 'Ask them to look at the old plans with you', outcomes: [any('You spread out the old house papers on the hood of a car together.', 'neutral', hood({ do: 'dispute', how: 'ask' }))] },
+      { label: 'Offer to split the difference', outcomes: [any('You suggested the fence stay, with the cost of a hedge shared. {person} is thinking.', 'neutral', hood({ do: 'dispute', how: 'compromise' }))] },
+      { label: 'Ask someone from the street they trust to look', outcomes: [any('An old neighbor who remembers the original fence came over to have a look.', 'neutral', hood({ do: 'dispute', how: 'mediate' }))] },
+      { label: 'Get a surveyor and a lawyer\'s letter', outcomes: [any('A surveyor came with a measuring wheel. Letters were exchanged.', 'neutral', hood({ do: 'dispute', how: 'formal' }))] },
+    ],
+  },
+  {
+    ...base, id: 'hood_dispute_pet', ageRange: [18, 120],
+    text: '{person}\'s dog barks from the moment they leave in the morning until they come home at night.',
+    choices: [
+      { label: 'Tell them, kindly; they may not know', outcomes: [any('{person} had no idea. They looked genuinely upset about it.', 'neutral', hood({ do: 'dispute', how: 'ask' }))] },
+      { label: 'Offer to walk the dog at lunchtime', outcomes: [any('An unusual offer. {person} said they would love that, and so would the dog.', 'neutral', hood({ do: 'dispute', how: 'compromise' }))] },
+      { label: 'Say clearly it has to stop', outcomes: [any('You said the barking is not something you can live with.', 'neutral', hood({ do: 'dispute', how: 'boundary' }))] },
+      { label: 'Complain to the city', outcomes: [any('A letter from the city about the dog. {person} was hurt that you did not knock first.', 'neutral', hood({ do: 'dispute', how: 'formal' }))] },
+    ],
+  },
+  {
+    ...base, id: 'hood_dispute_shared', ageRange: [18, 120],
+    text: 'The shared hallway is full of {person}\'s things again, and the trash cans are overflowing beside them.',
+    choices: [
+      { label: 'Ask {person} about it on the stairs', outcomes: [any('A slightly awkward chat on the landing. {person} said they were between storage places.', 'neutral', hood({ do: 'dispute', how: 'ask' }))] },
+      { label: 'Propose a cleaning schedule for the whole floor', outcomes: [any('A schedule on the bulletin board, everyone\'s name on it, {person}\'s included.', 'neutral', hood({ do: 'dispute', how: 'compromise' }))] },
+      { label: 'Ask the building manager to sort it out', outcomes: [any('The manager sent a friendly note to everyone on the floor.', 'neutral', hood({ do: 'dispute', how: 'mediate' }))] },
+      { label: 'Make a formal complaint to the landlord', outcomes: [any('A formal complaint, with photographs.', 'neutral', hood({ do: 'dispute', how: 'formal' }))] },
+    ],
+  },
+  {
+    ...base, id: 'hood_dispute_rules', ageRange: [18, 120],
+    text: '{person} keeps three bikes in the stairwell, and you have to squeeze past them every time you come home.',
+    choices: [
+      { label: 'Ask whether they could find somewhere else', outcomes: [any('{person} said there is nowhere else, and asked if you had any ideas.', 'neutral', hood({ do: 'dispute', how: 'ask' }))] },
+      { label: 'Suggest the residents club together for a bike rack', outcomes: [any('A bike rack in the courtyard, the cost shared. {person} liked the idea.', 'neutral', hood({ do: 'dispute', how: 'compromise' }))] },
+      { label: 'Say they block the fire exit, and must go', outcomes: [any('You put it plainly: it is a safety rule, not a preference.', 'neutral', hood({ do: 'dispute', how: 'boundary' }))] },
+      { label: 'Report it to the building\'s management', outcomes: [any('A notice went up in the lobby about the stairwell.', 'neutral', hood({ do: 'dispute', how: 'formal' }))] },
+    ],
+  },
+  {
+    ...base, id: 'hood_dispute_tree', ageRange: [18, 120],
+    text: '{person}\'s big tree hangs over your garden, dropping leaves, sap and the occasional branch.',
+    choices: [
+      { label: 'Ask them if it could be trimmed', outcomes: [any('You stood together under the tree. {person} said they love it, and see what you mean.', 'neutral', hood({ do: 'dispute', how: 'ask' }))] },
+      { label: 'Offer to share the cost of a tree surgeon', outcomes: [any('Half each for a careful trim. The tree stays, and so does the light.', 'neutral', hood({ do: 'dispute', how: 'compromise' }))] },
+      { label: 'Tell them you will cut back what hangs over', outcomes: [any('You said you will trim the branches on your side, as is your right.', 'neutral', hood({ do: 'dispute', how: 'boundary' }))] },
+      { label: 'Ask the city about the rules', outcomes: [any('The city sent a leaflet about overhanging trees, and a copy to {person}.', 'neutral', hood({ do: 'dispute', how: 'formal' }))] },
+    ],
+  },
+  {
+    ...base, id: 'hood_dispute_smoke', ageRange: [18, 120],
+    text: 'Every Sunday {person} burns garden waste, and the smoke drifts straight into your laundry and your windows.',
+    choices: [
+      { label: 'Ask them about it over the fence', outcomes: [any('{person} had never thought about which way the wind blows.', 'neutral', hood({ do: 'dispute', how: 'ask' }))] },
+      { label: 'Suggest they burn only when the wind is the other way', outcomes: [any('A simple deal about the wind. {person} said it seemed fair.', 'neutral', hood({ do: 'dispute', how: 'compromise' }))] },
+      { label: 'Tell them it has to stop', outcomes: [any('You said the smoke is making your house smell, and it has to stop.', 'neutral', hood({ do: 'dispute', how: 'boundary' }))] },
+      { label: 'Complain to the city', outcomes: [any('A city inspector came round to talk to {person} about bonfires.', 'neutral', hood({ do: 'dispute', how: 'formal' }))] },
+    ],
+  },
+  {
+    ...base, id: 'hood_dispute_building', ageRange: [18, 120],
+    text: '{person} is having building work done, and the drilling starts at seven every morning, Saturdays included.',
+    choices: [
+      { label: 'Ask how long it will go on', outcomes: [any('{person} sighed: another two months. They said they are sick of it too.', 'neutral', hood({ do: 'dispute', how: 'ask' }))] },
+      { label: 'Ask for a later start on weekends', outcomes: [any('You asked for no drilling before ten on Saturdays. {person} said they would talk to the builders.', 'neutral', hood({ do: 'dispute', how: 'compromise' }))] },
+      { label: 'Ask the builders to keep to the proper hours', outcomes: [any('You told the foreman the hours the rules allow.', 'neutral', hood({ do: 'dispute', how: 'boundary' }))] },
+      { label: 'Report it to the city', outcomes: [any('The city reminded the builders of the permitted hours.', 'neutral', hood({ do: 'dispute', how: 'formal' }))] },
+    ],
+  },
+  {
+    ...base, id: 'hood_dispute_light', ageRange: [18, 120],
+    text: '{person} has put up a security light that clicks on whenever a cat walks by, and shines straight into your bedroom.',
+    choices: [
+      { label: 'Mention it, and ask if it could be angled down', outcomes: [any('{person} came over that evening to see it from your window, and winced.', 'neutral', hood({ do: 'dispute', how: 'ask' }))] },
+      { label: 'Offer to help fit a shade on it', outcomes: [any('A small shade on the lamp. You offered to hold the ladder.', 'neutral', hood({ do: 'dispute', how: 'compromise' }))] },
+      { label: 'Say it has to be moved', outcomes: [any('You said you cannot sleep with it, and it needs to go.', 'neutral', hood({ do: 'dispute', how: 'boundary' }))] },
+      { label: 'Complain to the city about the light', outcomes: [any('A formal complaint about the light.', 'neutral', hood({ do: 'dispute', how: 'formal' }))] },
+    ],
+  },
+  {
+    ...base, id: 'hood_dispute_drums', ageRange: [14, 120],
+    text: 'Someone at {person}\'s place has taken up the drums, and practices for two hours every evening.',
+    choices: [
+      { label: 'Ask about it, and when they practice', outcomes: [any('{person} looked embarrassed: their teenager, and a passion that came from nowhere.', 'neutral', hood({ do: 'dispute', how: 'ask' }))] },
+      { label: 'Suggest set practice hours, and rubber pads on the drums', outcomes: [any('An hour a day, before eight, with practice pads. {person} said it sounded fair.', 'neutral', hood({ do: 'dispute', how: 'compromise' }))] },
+      { label: 'Say the evenings need to be quiet', outcomes: [any('You said that two hours a night is too much.', 'neutral', hood({ do: 'dispute', how: 'boundary' }))] },
+      { label: 'Ask someone neutral to help work it out', outcomes: [any('A neighbor you both trust sat you down over coffee to agree on something.', 'neutral', hood({ do: 'dispute', how: 'mediate' }))] },
     ],
   },
   {

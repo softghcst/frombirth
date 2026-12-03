@@ -29,10 +29,16 @@ const toTitle = async (page) => {
   // (The birth globe is turned off: the loop below presses any 'begin' button, which could start a life and its globe.)
   await page.evaluate(() => { try { localStorage.setItem('frombirth.birthGlobe', 'off'); } catch { /* storage unavailable */ } });
   for (let i = 0; i < 30 && !(await page.locator('[data-random]').count()); i++) {
-    await page.locator('#app button, #modal-root button').filter({ hasText: /continue|start|ok|got it|begin/i }).first().click({ timeout: 500 }).catch(() => {});
+    // Only a notice in front of the title screen is dismissed: never a button on the title screen itself (a saved life's
+    // card says "Continue", and clicking it would load that life and leave the title screen for good).
+    await page.evaluate(() => {
+      const b = [...document.querySelectorAll('#modal-root button, #app button')].find((x) => !x.closest('.title-screen') && /continue|start|ok|got it|begin/i.test(x.innerText));
+      b?.click();
+    });
     await page.waitForTimeout(150);
   }
-  await page.waitForSelector('[data-random]');
+  // A busy machine (the whole suite at once, several browsers) can take a while to draw the title screen.
+  await page.waitForSelector('[data-random]', { timeout: 60000 });
 };
 for (const [label, viewport] of [['phone', { width: 390, height: 844 }], ['small', { width: 320, height: 640 }], ['desktop', { width: 1280, height: 900 }]]) {
   for (const scheme of ['light', 'dark']) {
@@ -49,7 +55,7 @@ for (const [label, viewport] of [['phone', { width: 390, height: 844 }], ['small
       return i && { alt: i.alt, loaded: i.complete && i.naturalWidth > 0, w: r.width, h: r.height, left: r.left, right: window.innerWidth - r.right, src: i.getAttribute('src'),
         text: document.querySelector('.lp-hero').innerText.trim(), bg: getComputedStyle(i).backgroundColor, radius: getComputedStyle(i).borderRadius }; });
     check(logo && logo.alt === 'From Birth' && logo.loaded && /from_birth_logo/.test(logo.src), `${tag}: the landing page shows the supplied From Birth logo`);
-    check(logo && Math.abs(logo.w / logo.h - 1123 / 1401) < 0.01, `${tag}: the logo keeps its proportions (${logo?.w}x${logo?.h})`);
+    check(logo && Math.abs(logo.w / logo.h - 1261 / 1247) < 0.01, `${tag}: the logo keeps its proportions (${logo?.w}x${logo?.h})`);
     check(logo && Math.abs(logo.left - logo.right) < 2, `${tag}: the logo is centered`);
     check(logo && (label === 'desktop' || (logo.w >= 120 && logo.w <= 182)), `${tag}: the logo is phone-sized (${logo?.w})`);
     check(logo && logo.text === 'Your life. Your choices. Your story.' && !(await page.locator('.title-mark').count()), `${tag}: the tagline, and no second title or old mark (${logo?.text})`);

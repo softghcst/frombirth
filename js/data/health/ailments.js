@@ -12,8 +12,10 @@ export const ILLNESSES = [
     yearly: { health: -5, mood: -4 }, recover: 0.9 },
   { id: 'asthma', name: 'asthma', ages: [3, 40], chance: 0.004, severity: 30,
     yearly: { health: -2 }, recover: 0.05, chronic: true },
-  { id: 'acne', name: 'stubborn acne', ages: [12, 19], chance: 0.06, severity: 5,
-    yearly: { charm: -3, mood: -2 }, recover: 0.4 },
+  // Acne is kept in the health record's skin now (engine/health/skin.js), month by month and with no charm penalty.
+  // Never drawn here; listed so older saves still find it (it is carried over to the skin record when they load).
+  { id: 'acne', name: 'stubborn acne', ages: [12, 19], chance: 0, severity: 5,
+    yearly: {}, recover: 0.4 },
   { id: 'anxiety', name: 'an anxiety disorder', ages: [13, 80], chance: 0.008, severity: 30,
     yearly: { mood: -6 }, recover: 0.2 },
   { id: 'back_pain', name: 'chronic back pain', ages: [30, 120], chance: 0.012, severity: 25,
