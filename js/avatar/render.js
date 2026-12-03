@@ -6,6 +6,7 @@ import { resolveLook } from './catalog.js';
 import { characterAvatarSvg, MAKEUP_AGE } from '../CharacterAvatar.js';
 import { mixHex } from './color.js';
 import { MONARCHIES } from '../data/royalty.js';
+import { skinLook } from '../engine/health/skinLook.js';
 
 /** A royal or noble rank as portraits dress it: crowns for the royal family, a coronet for the peerage. */
 export function royalDress(rank, consort = false, countryId = null) {
@@ -41,7 +42,9 @@ export function faceGenderOf(p) {
 
 export function dressOfPlayer(p) {
   return { face: faceGenderOf(p), jailed: !!p.legal?.incarceration, royal: p.royal && !p.royal.waiting ? royalDress(p.royal.rank, p.royal.rank === 'monarch' && !p.royal.reigning, p.royal.countryId) : null,
-    career: p.career?.careerId && !p.career.retired ? { id: p.career.careerId, level: p.career.level ?? 0 } : null };
+    career: p.career?.careerId && !p.career.retired ? { id: p.career.careerId, level: p.career.level ?? 0 } : null,
+    // The skin the Health Engine says they have now (engine/health/skin.js), read from the saved record.
+    skin: skinLook(p) };
 }
 
 /** A color part-way from a to b. Kept for older callers. */
@@ -60,6 +63,6 @@ export function avatarSvg(o) {
   // Lipstick is a grown-up's choice: children's lips stay their natural color.
   // The face (lips and their color, an old man's brows) follows `face` where it is given: see faceGenderOf.
   const look = resolveLook(o.appearance, seed, o.face ?? o.gender, { child: age < MAKEUP_AGE });
-  return characterAvatarSvg(look, { age, gender: o.gender, face: o.face ?? o.gender, mood: o.mood, jailed: o.jailed, royal: o.royal, career: o.career, emotion: o.emotion, label: o.label },
+  return characterAvatarSvg(look, { age, gender: o.gender, face: o.face ?? o.gender, mood: o.mood, jailed: o.jailed, royal: o.royal, career: o.career, emotion: o.emotion, label: o.label, skin: o.skin },
     { size: o.size, viewBox: o.viewBox });
 }
