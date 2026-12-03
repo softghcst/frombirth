@@ -83,7 +83,8 @@ are not risks for a real person, and no clinician has reviewed them.
 - **Stability.** The pattern comes from the record (its id, its episode, and the month its severity last changed). It
   changes only when the condition does. Opening a screen changes nothing.
 - **Color.** Colors are worked out from the person's own skin tone. Inflammation on deep skin is darker and browner,
-  not bright red. On deep skin each spot is drawn a little larger, with a dark halo and a stronger highlight on the
+  not bright red. Nothing reaches the eyes or brows: a spot (halo included) that would is moved just clear of them,
+  and the band follows each person's eye height and size. On deep skin each spot is drawn a little larger, with a dark halo and a stronger highlight on the
   dome, because it is the darkness and the raised shine that show, not redness.
 - **Rosacea.** A soft, uneven flush, not a shape: a chain of overlapping blotches from beside the nose out over the
   cheeks (and the nose, and in a flare the chin and between the brows), blurred with a filter of the portrait's own,

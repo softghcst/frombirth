@@ -149,6 +149,18 @@ const section = (m) => passed.push(`${problems.length ? '(after failures) ' : ''
   }
   const light = skinOverlayMarkup({ acne: { sev: 2, seed: 3, pih: 0, pie: 0, scars: 0 } }, '#f1d0b5');
   check(!/data-skin="papule"><circle[^>]*opacity/.test(light), 'no halo on light skin, where redness already shows');
+  // No spot, mark, scar or halo reaches the eyes or brows (template y 236–320), on any skin, at any severity.
+  let into = 0;
+  for (let seed = 1; seed <= 300; seed++) for (const skin of ['#f1d0b5', '#3b2219']) {
+    const mk = skinOverlayMarkup({ acne: { sev: 1 + (seed % 3), seed, adult: seed % 5 === 0, pih: 1, pie: 1, scars: 2, scarSeed: seed } }, skin);
+    for (const m of mk.matchAll(/<(circle|ellipse) cx="[\d.]+" cy="([\d.]+)" (?:r="([\d.]+)"|rx="[\d.]+" ry="([\d.]+)")/g)) {
+      const y = +m[2], r = +(m[3] ?? m[4]);
+      if (y + r > 236.2 && y - r < 319.8) into += 1;
+    }
+  }
+  check(into === 0, `acne keeps clear of the eyes and brows (${into} spots in the way)`);
+  const lowEyes = skinOverlayMarkup({ acne: { sev: 3, seed: 13, pih: 0, pie: 0, scars: 0 } }, '#3b2219', 0, 12);
+  check([...lowEyes.matchAll(/cy="([\d.]+)" r="([\d.]+)"/g)].every((m) => +m[1] + +m[2] <= 236.2 || +m[1] - +m[2] >= 331.8), 'and further down for lower-set or larger eyes');
   section('rosacea: a soft, uneven central flush with bumps and vessels; acne: darker spots, highlights and halos on deep skin');
 }
 

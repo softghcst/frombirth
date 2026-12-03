@@ -544,7 +544,7 @@ export function characterAvatarSvg(look, ctx = {}, opts = {}) {
     // The skin's surface (pores, texture): appearance, from the editor, from the teenage years on. Under any
     // skin-health layer, and never part of it.
     (ctx.age ?? 25) >= 13 ? textureLayer(look.skinTexture, look.colors?.skin, f.makeup, n) : '',
-    skinLayer(ctx.skin, look.colors?.skin, f.makeup, n),
+    skinLayer(ctx.skin, look.colors?.skin, f.makeup, n, eyesReachLower(look.tweaks)),
     d.makeup.length ? `<g clip-path="url(#pw-face-${n})">${d.makeup.map((m) => use(m, f.makeup)).join('')}</g>` : '',
     // Lines of age stay on the face: on a narrow head they would otherwise run out over the hair.
     d.aging.length ? `<g clip-path="url(#pw-face-${n})">${d.aging.map((a) => use(a, `${f.aging ?? ''} opacity=".38"`)).join('')}</g>` : '',
@@ -586,8 +586,13 @@ function textureLayer(kind, color, at, n) {
 }
 
 /** The skin-health overlay, fitted to the head like make-up and clipped to its skin. */
-function skinLayer(skin, color, at, n) {
-  const markup = skinOverlayMarkup(skin, color, n);
+/** How much lower than drawn a person's eyes reach (lower-set or larger eyes), so skin spots keep clear of them. */
+function eyesReachLower(tweaks) {
+  const st = (k) => Math.max(-2, Math.min(2, Number(tweaks?.[k]) || 0));
+  return Math.max(0, -st('eyeY')) * TWEAK_STEP.height + Math.max(0, st('eyeSize')) * TWEAK_STEP.size * 30;
+}
+function skinLayer(skin, color, at, n, low = 0) {
+  const markup = skinOverlayMarkup(skin, color, n, low);
   return markup ? `<g class="pw-skin" clip-path="url(#pw-face-${n})"><g${at ?? ''}>${markup}</g></g>` : '';
 }
 
