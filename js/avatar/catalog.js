@@ -39,11 +39,11 @@ export const HAIR_TEXTURES = TEXTURES.map((id) => ({ id, name: id[0].toUpperCase
 /**
  * Born-with marks, kept for life. Those drawn on the kid face (assets/CHATGPT_MARKS_PROMPT.md) have a file for each
  * face, mark_<stage>_<id> (scripts/marks/build.py): `file` names the grown-up's, and the portrait draws the one for the
- * age (CharacterAvatar.markFor). The freckles are the earlier make-up artwork until they are redrawn.
+ * age (CharacterAvatar.markFor).
  */
 export const MARKS = [
-  { id: 'freckles', name: 'Freckles', file: 'makeup_04_freckles' },
-  { id: 'dense_freckles', name: 'Lots of freckles', file: 'makeup_11_dense_freckles' },
+  { id: 'freckles', name: 'Freckles', file: 'mark_adult_freckles' },
+  { id: 'dense_freckles', name: 'Lots of freckles', file: 'mark_adult_dense_freckles' },
   { id: 'mole_lip_left', name: 'Mole by the lip (left)', file: 'mark_adult_mole_lip_left' },
   { id: 'mole_lip_right', name: 'Mole by the lip (right)', file: 'mark_adult_mole_lip_right' },
   { id: 'mole_cheek', name: 'Mole on the cheek', file: 'mark_adult_mole_cheek' },

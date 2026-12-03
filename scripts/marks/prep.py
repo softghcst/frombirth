@@ -6,14 +6,15 @@ from PIL import Image, ImageOps
 up = sys.argv[1]
 OUT = os.path.join(os.path.dirname(__file__), '..', '..', 'assets', 'marks_src')
 SRC = {'mole_lip_left': 'fcb60af4', 'mole_cheek': '58d88809', 'mole_eye': '9a6f5963', 'mole_chin': '32e4c69a',
-       'birthmark_cheek': '78c37769', 'birthmark_forehead': 'dcde9b5d', 'dimples': '54aaa7d2'}
+       'birthmark_cheek': '78c37769', 'birthmark_forehead': 'dcde9b5d', 'dimples': '54aaa7d2',
+       'freckles': '253b668e', 'dense_freckles': '9f44366d'}
 def shift(im, dx, dy):
     o = Image.new('RGBA', im.size, (0, 0, 0, 0)); o.alpha_composite(im, (max(dx, 0), max(dy, 0)), (max(-dx, 0), max(-dy, 0))); return o
 def clean(im):  # the generator's faint haze: anything mostly see-through is dropped
     px = im.load()
     for y in range(im.size[1]):
         for x in range(im.size[0]):
-            if px[x, y][3] < 128: px[x, y] = (0, 0, 0, 0)
+            if px[x, y][3] < 128 or sum(px[x, y][:3]) > 600: px[x, y] = (0, 0, 0, 0)  # and the near-white specks
             else: px[x, y] = px[x, y][:3] + (255,)
     return im
 ims = {k: clean(Image.open(os.path.join(up, f'{v}-image.png')).convert('RGBA')) for k, v in SRC.items()}

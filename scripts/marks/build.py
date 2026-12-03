@@ -16,9 +16,12 @@ TONES = {
     'mole': [((0x4a, 0x2a, 0x1c), mix(22, '#2e140a'))],
     'birthmark': [((0xb0, 0x6a, 0x45), mix(60, '#5a1e05')), ((0x96, 0x56, 0x3a), mix(46, '#5a1e05'))],
     'dimples': [((0x7a, 0x41, 0x28), mix(42, '#3a1206'))],
+    # freckles: each spot its own shade, as dark as it was drawn (shade below)
+    'freckles': 'shade',
 }
 MARKS = {'mole_lip_left': 'mole', 'mole_lip_right': 'mole', 'mole_cheek': 'mole', 'mole_eye': 'mole', 'mole_chin': 'mole',
-         'birthmark_cheek': 'birthmark', 'birthmark_forehead': 'birthmark', 'dimples': 'dimples'}
+         'birthmark_cheek': 'birthmark', 'birthmark_forehead': 'birthmark', 'dimples': 'dimples',
+         'freckles': 'freckles', 'dense_freckles': 'freckles'}
 
 def frame(vb, px=1254):
     x, y, w, h = map(float, vb.split()); return lambda p: (x + p[0] * w / px, y + p[1] * h / px), w / px
@@ -97,13 +100,23 @@ def trace(mask_pixels, box):
 def build(mid):
     im = Image.open(os.path.join(ROOT, 'assets', 'marks_src', f'{mid}.png')).convert('RGBA'); px = im.load()
     tones = TONES[MARKS[mid]]
+    if tones == 'shade':
+        # A freckle drawn darker is a darker shade of the skin: from 62% skin (the palest drawn) to 30% (the darkest).
+        lum = lambda comp: sum(sum(px[p][:3]) for p in comp) / len(comp)
+        drawn = [lum(c) for c in components(im) if len(c) >= 6]; lo, hi = min(drawn), max(drawn)
+        tones = None
     near = lambda c: min(range(len(tones)), key=lambda i: sum((c[j] - tones[i][0][j]) ** 2 for j in range(3)))
     spots = []
     for comp in components(im):
         if len(comp) < 6: continue
         xs = [p[0] for p in comp]; ys = [p[1] for p in comp]; box = (min(xs), min(ys), max(xs), max(ys))
         c = (sum(xs) / len(xs), sum(ys) / len(ys))
+        # a spot past the chin is off the face (the portrait would cut it off), so it is left out
+        if TEMPLATE(c)[1] > LM['kid']['fit']['chin'] - 6: continue
         layers = []
+        if tones is None:
+            p = round(30 + 32 * (lum(comp) - lo) / max(hi - lo, 1))
+            spots.append((c, [(mix(p, '#3a1206'), trace(comp, box))])); continue
         for i, (_, style) in enumerate(tones):
             sel = [p for p in comp if near(px[p][:3]) == i]
             if len(sel) < 4 and i: continue
