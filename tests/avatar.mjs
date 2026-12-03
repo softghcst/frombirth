@@ -129,7 +129,7 @@ for (const [label, saved] of Object.entries(cases)) {
 }
 const fromV2 = normalize(v2, 'x');
 check(fromV2.inherited.skin === 'umber' && fromV2.inherited.eyeColor === 'green' && fromV2.style.hairDye === 'teal' && fromV2.inherited.head === 'head_12_sculpted'
-  && !fromV2.style.glasses && fromV2.inherited.marks.join() === 'freckles', 'v2 save lost colors, dye, face shape or marks (its glasses go: they are being redrawn)');
+  && !fromV2.style.glasses && fromV2.inherited.marks.join() === 'freckles,dimples', 'v2 save lost colors, dye, face shape or marks (its glasses go: they are being redrawn)');
 // The old facial hair is gone: a beard in an old save is dropped, and no one is drawn with one. Beards come back only
 // as new artwork (assets/avatars/facial_hair/), chosen at the barbershop (style.beard).
 check(!('facialHair' in fromV2.style) && !('facialHair' in normalize({ v: 3, inherited: {}, style: { facialHair: 'facial_hair_04_bushy_full_beard' } }, 'y').style), 'an old save still has facial hair');

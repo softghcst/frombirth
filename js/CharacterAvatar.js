@@ -131,6 +131,9 @@ const CROWN = { seat: 176, height: 132, dip: 36, lift: 34, scale: { baby: 0.9, t
 export const MAKEUP_AGE = 16;
 const STAGE_HEAD = { baby: 'head_00_toddler', toddler: 'head_00_toddler', kid: 'head_00_kid' };
 
+/** A born-with mark (catalog.MARKS) as drawn for a baby's, toddler's or child's face: each has its own file for each. */
+const markFor = (file, stage) => file.replace(/^mark_adult_/, `mark_${stage}_`);
+
 /** Lines that come with age, from fifty on. */
 const AGING = [[55, 'aging_01_smile_lines'], [66, 'aging_02_crows_feet'], [78, 'aging_03_forehead_lines']];
 
@@ -149,7 +152,7 @@ export function dressFor(look, ctx = {}) {
   if (young) {
     // A baby has a baby's hair; from 3, a child's hairstyle (a grown-up's waits until 14, as for a kid).
     out.hair = stage === 'baby' ? look.babyHair ?? null : look.kidHairChosen || (out.hair && !kidsMayWear(out.hair)) ? look.kidHair ?? null : out.hair;
-    out.makeup = (look.marks ?? []).filter((m) => /freckle/.test(m));
+    out.makeup = (look.marks ?? []).map((m) => markFor(m, stage));
     out.jewelry = []; out.glasses = null; out.hat = null; out.beard = null;
     out.eyebrows = BABY_BROWS;
     // A baby (under 3): a binky in place of the mouth, blue for a boy and pink for a girl (--binkie-color).
@@ -166,7 +169,7 @@ export function dressFor(look, ctx = {}) {
     // Hair drawn for the kid head (curation.KID_HAIR), once there is some for this child's gender and hair: worn in place of
     // any other style, unless they are bald, already wear one of them, or a style was chosen for their childhood.
     if (out.hair && look.kidDrawnHair && !look.kidHairChosen && !/^hair_kid_/.test(out.hair)) out.hair = look.kidDrawnHair;
-    out.makeup = (look.marks ?? []).filter((m) => /freckle/.test(m));
+    out.makeup = (look.marks ?? []).map((m) => markFor(m, stage));
     out.jewelry = out.jewelry.filter((j) => /stud/.test(j));
     // Children's clothes until 14, when the kid head ends: never a grown-up's outfit (resolveLook's kidClothes).
     out.clothes = look.kidClothes ?? null;
@@ -399,6 +402,14 @@ function noseHighlight(skin) {
   return '#' + ch.map((v, i) => Math.min(Math.round(v * 1.16 + 10), Math.round(v + (cream[i] - v) * 0.45), 255).toString(16).padStart(2, '0')).join('');
 }
 
+/** How much darker a born-with mark is drawn on deeper skin: none from tan up, up to MARK_DEEP.most on the deepest. */
+export const MARK_DEEP = { from: 0.3, full: 0.05, most: 55 };
+export const markDeep = (skin) => {
+  if (!skin) return null;
+  const k = Math.max(0, Math.min(1, (MARK_DEEP.from - luminance(skin)) / (MARK_DEEP.from - MARK_DEEP.full)));
+  return k ? `${Math.round(k * MARK_DEEP.most)}%` : null;
+};
+
 function colorVars(look, ctx) {
   const c = look.colors ?? {};
   const age = ctx.age ?? 25;
@@ -417,7 +428,10 @@ function colorVars(look, ctx) {
     // Its highlight: the child's own skin, brighter in proportion (a deep warm glow on dark skin, a pale one on light).
     'nose-hi': c.skin ? noseHighlight(c.skin) : null,
     // A kid mouth's highlight: the child's own lip color, brightened the same way.
-    'lip-hi': c.lip ? noseHighlight(c.lip) : null };
+    'lip-hi': c.lip ? noseHighlight(c.lip) : null,
+    // Born-with marks (moles, birthmarks, freckles, dimples) are shades of the skin; on deeper skin they are taken this
+    // much further toward black, so they still show (MARK_DEEP).
+    'mark-deep': markDeep(c.skin) };
   if (c.outfit) vars['outfit-color'] = c.outfit;
   // Babies and toddlers: no lid crease line (on their big eyes it reads as a second pair of brows).
   if (['baby', 'toddler', 'kid'].includes(ageStage(age))) vars['crease-color'] = 'transparent';

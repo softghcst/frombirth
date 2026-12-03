@@ -36,13 +36,28 @@ export const EYE_COLORS = named(PAL.EYE_COLOR_IDS, PAL.EYE_COLORS, PAL.EYE_COLOR
 export const LIP_COLORS = named(PAL.LIP_COLOR_IDS, PAL.LIP_COLORS, PAL.LIP_COLOR_NAMES);
 export const OUTFIT_COLORS = named(PAL.OUTFIT_COLOR_IDS, PAL.OUTFIT_COLORS, PAL.OUTFIT_COLOR_NAMES);
 export const HAIR_TEXTURES = TEXTURES.map((id) => ({ id, name: id[0].toUpperCase() + id.slice(1) }));
-/** Born-with marks, drawn with the make-up artwork. */
+/**
+ * Born-with marks, kept for life. Those drawn on the kid face (assets/CHATGPT_MARKS_PROMPT.md) have a file for each
+ * face, mark_<stage>_<id> (scripts/marks/build.py): `file` names the grown-up's, and the portrait draws the one for the
+ * age (CharacterAvatar.markFor).
+ */
 export const MARKS = [
-  { id: 'freckles', name: 'Freckles', file: 'makeup_04_freckles' },
-  { id: 'dense_freckles', name: 'Lots of freckles', file: 'makeup_11_dense_freckles' },
-  { id: 'beauty_mark', name: 'Beauty mark', file: 'makeup_06_beauty_mark' },
+  // Vitiligo first: it is drawn under the other marks (resolveLook draws them in this order).
+  ...['One side', 'Around the eyes and mouth', 'Scattered', 'Down the middle', 'At the temples', 'Around the mouth']
+    .map((where, i) => ({ id: `vitiligo_${i + 1}`, name: `Vitiligo (${where.toLowerCase()})`, file: `mark_adult_vitiligo_${i + 1}` })),
+  { id: 'freckles', name: 'Freckles', file: 'mark_adult_freckles' },
+  { id: 'dense_freckles', name: 'Lots of freckles', file: 'mark_adult_dense_freckles' },
+  { id: 'mole_lip_left', name: 'Mole by the lip (left)', file: 'mark_adult_mole_lip_left' },
+  { id: 'mole_lip_right', name: 'Mole by the lip (right)', file: 'mark_adult_mole_lip_right' },
+  { id: 'mole_cheek', name: 'Mole on the cheek', file: 'mark_adult_mole_cheek' },
+  { id: 'mole_eye', name: 'Mole under the eye', file: 'mark_adult_mole_eye' },
+  { id: 'mole_chin', name: 'Mole on the chin', file: 'mark_adult_mole_chin' },
+  { id: 'birthmark_cheek', name: 'Birthmark on the cheek', file: 'mark_adult_birthmark_cheek' },
+  { id: 'birthmark_forehead', name: 'Birthmark on the forehead', file: 'mark_adult_birthmark_forehead' },
+  { id: 'dimples', name: 'Dimples', file: 'mark_adult_dimples' },
 ];
 const MARK_FILES = new Set(MARKS.map((m) => m.file));
+const MARK_ORDER = MARKS.map((m) => m.id);
 /**
  * The skin's own surface, as it looks: smooth, with pores that show, or with a natural, uneven texture. Appearance only:
  * it is never a condition, never a symptom, and has nothing to do with the health record (acne and rosacea are drawn
@@ -82,7 +97,7 @@ export const CATALOG = {
   eyeColor: EYE_COLORS, brows: parts('eyebrows', (p) => /^brows_(woman|man)_/.test(p.id)).map(shapeName), nose: parts('noses', (p) => /^nose_adult_/.test(p.id)).map(adultName), lips: parts('lips', (p) => /^lips_adult_/.test(p.id)).map(adultName),
   hairColor: HAIR_COLORS.filter((c) => c.natural), hairTexture: HAIR_TEXTURES, marks: MARKS, skinTexture: SKIN_TEXTURES,
   hair: [...HAIR_STYLES, ...FITTED_STYLES], hairDye: HAIR_COLORS, glasses: parts('glasses'),
-  makeup: parts('makeup', (p) => !MARK_FILES.has(p.id)), lipColor: LIP_COLORS, jewelry: parts('jewelry'),
+  makeup: parts('makeup', (p) => !MARK_FILES.has(p.id) && !/^mark_/.test(p.id)), lipColor: LIP_COLORS, jewelry: parts('jewelry'),
   outfit: parts('clothes', (p) => !AUTO_OUTFIT.test(p.id)), outfitColor: OUTFIT_COLORS, hat: [],
   // Shaped brows from the salon or barber, worn over the brows a person was born with (any of the brows).
   browStyle: parts('eyebrows', (p) => /^brows_(woman|man)_/.test(p.id)).map(shapeName),  // any of the brow shapes
@@ -274,7 +289,7 @@ export function normalize(a, seed = 'x') {
   // And the places their family comes from (country ids), likewise.
   const roots = Array.isArray(src.roots) ? src.roots.filter((r) => typeof r === 'string' && /^[a-z]{2}$/.test(r)).slice(0, 4) : [];
   if (roots.length) inherited.roots = roots;
-  inherited.marks = Array.isArray(src.marks) ? src.marks.filter((id) => has('marks', id))
+  inherited.marks = Array.isArray(src.marks) ? [...new Set(src.marks.map((id) => current('marks', id)))].filter((id) => has('marks', id))
     : hash(`${seed}:marks`) % 9 === 0 ? ['freckles'] : [];
   // The skin's surface: older saves have none, and are smooth, as they were drawn.
   inherited.skinTexture = has('skinTexture', src.skinTexture) ? src.skinTexture : 'smooth';
@@ -375,7 +390,7 @@ export function resolveLook(appearance, seed = 'x', gender, { child = false } = 
     // older styles that suits their hair and gender, picked from the seed so it stays the same through childhood.
     kidHairChosen: !!st.kidHair,
     kidHair: st.kidHair ? st.kidHair : st.hair && st.hair !== 'bald' && !kidsMayWear(st.hair) ? ((own) => seeded(own.length ? own : stylesFor(g.hairTexture).length ? stylesFor(g.hairTexture) : HAIR_STYLES, seed, 'kidhair').id)(stylesFor(g.hairTexture).filter((s) => hairSuitsGender(s, sex))) : null,
-    makeup: st.makeup ? [st.makeup] : [], marks: g.marks.map((m) => part('marks', m).file),
+    makeup: st.makeup ? [st.makeup] : [], marks: [...g.marks].sort((x, y) => MARK_ORDER.indexOf(x) - MARK_ORDER.indexOf(y)).map((m) => part('marks', m).file),
     jewelry: st.jewelry, glasses: st.glasses, clothes: st.outfit, hat: st.hat,
     babyClothes: st.babyOutfit ?? (OUTFITS.baby.length ? seeded(OUTFITS.baby, seed, 'babyclothes') : null),
     nobleKidClothes: ROYAL.outfits.nobleKid[sex]?.length ? seeded(ROYAL.outfits.nobleKid[sex], seed, 'noblekid') : null,
