@@ -97,8 +97,8 @@ export function defaultStyle(inherited, gender) {
 /** A complete appearance for someone with no known parents (of a heritage, when one is given). */
 export function randomAppearance(skinDepthHint, gender, heritage) {
   const inherited = randomInherited(skinDepthHint, heritage);
-  // A man is born with one of the men's mouths, so every one of them turns up (it is drawn to suit a daughter: lipsFor).
-  if (gender === 'male') inherited.lips = rng.pick(CATALOG.lips.filter((x) => RESTING.lipsMasc.includes(x.id))).id;
+  // Mouths are anyone's; the roll a man's mouth once took is still made, so the rest comes out the same.
+  if (gender === 'male') inherited.lips = rng.pick(CATALOG.lips.filter((x) => RESTING.lips.includes(x.id))).id;
   const style = defaultStyle(inherited, gender);
   // Glasses, while there are any (they are being redrawn): the roll is made either way, so the rest comes out the same.
   const frames = CATALOG.glasses.filter((g) => !/star|visor/.test(g.id));

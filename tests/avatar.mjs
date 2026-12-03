@@ -139,8 +139,9 @@ for (let i = 0; i < 200; i++) { const st = randomAppearance(0.5, 'male').style; 
 check(normalize({ ...v2 }, 'a').inherited.nose === normalize({ ...v2 }, 'b').inherited.nose, 'old shared nose no longer shared');
 // Old saves keep the faces they always had (taken from the code before shapes were withdrawn, then moved off withdrawn ones).
 // (Their eyes are the eye shape nearest the ones they had: curation.WITHDRAWN.eyes.)
-const PINNED = { 1: ['eyes_woman_05_hooded', 'nose_16', 'lips_9'], 7: ['eyes_woman_01_round', 'nose_7', 'lips_11'], 42: ['eyes_woman_03_upturned', 'nose_12', 'lips_9'],
-  99: ['eyes_woman_03_upturned', 'nose_10', 'lips_9'], 314: ['eyes_woman_07_doe', 'nose_23', 'lips_9'], 2718: ['eyes_woman_07_doe', 'nose_17', 'lips_4'] };
+const PINNED = { 1: ['eyes_woman_05_hooded', 'nose_adult_13_short_diamond', 'lips_adult_01_soft_smile'], 7: ['eyes_woman_01_round', 'nose_adult_02_button', 'lips_adult_07_heart'],
+  42: ['eyes_woman_03_upturned', 'nose_adult_08_low_flat_bridge', 'lips_adult_01_soft_smile'], 99: ['eyes_woman_03_upturned', 'nose_adult_12_tall_bridge', 'lips_adult_01_soft_smile'],
+  314: ['eyes_woman_07_doe', 'nose_adult_15_hooked', 'lips_adult_01_soft_smile'], 2718: ['eyes_woman_07_doe', 'nose_adult_09_gentle_curve', 'lips_adult_10_pout'] };
 for (const [i, want] of Object.entries(PINNED)) {
   const got = normalize({ v: 2, inherited: { face: 'oval', eyeShape: 'e' + i, nose: 'n' + i, lips: 'l' + i, brows: 'b' + i, skin: 0 } }, 's' + i).inherited;
   check(['eyes', 'nose', 'lips'].map((k) => got[k]).join() === want.join(), `old save ${i} now has a different face: ${['eyes', 'nose', 'lips'].map((k) => got[k])}`);
@@ -152,7 +153,7 @@ for (let i = 0; i < 400; i++) {
   const g = i % 2 ? 'female' : 'male';
   const a = randomAppearance(i % TONES.length, g);
   valid(normalize(a, `r${i}`), `random ${i}`);
-  check(CUR.RESTING.eyes.includes(a.inherited.eyes) && CUR.RESTING[g === 'male' ? 'lipsMasc' : 'lips'].includes(a.inherited.lips), `random ${i} was given an expression for a resting face, or a mouth for the other gender`);
+  check(CUR.RESTING.eyes.includes(a.inherited.eyes) && CUR.RESTING.lips.includes(a.inherited.lips) && CUR.RESTING.noses.includes(a.inherited.nose), `random ${i} was given a withdrawn eye, nose or mouth`);
   if (i % TONES.length >= SKIN_DEPTH.chestnut) { deep++; if (['coily', 'curly'].includes(a.inherited.hairTexture)) coily++; }
 }
 check(coily / deep > 0.7, `deep skin tones should mostly have curly or coily hair (${coily}/${deep})`);
@@ -352,8 +353,12 @@ for (const [key, folder] of [['eyes', 'eyes'], ['lips', 'lips'], ['nose', 'noses
   for (const id of CUR.RESTING[{ eyes: 'eyes', lips: 'lips', nose: 'noses' }[key]]) check(!CUR.WITHDRAWN[key][id] && !!PART_BY_ID[id], `${id} is given out at random but is not a kept shape`);
 }
 check(!AVATAR_MANIFEST.lips.some((l) => ['lips_1', 'lips_3', 'lips_12', 'lips_13', 'lips_15', 'lips_16', 'lips_19'].includes(l.id)), 'a mouth drawn as a single line is still offered');
-check(/data-teeth="1"/.test(readFileSync(new URL('assets/avatars/lips/lips_21.svg', root), 'utf8')) && /<g id="art"><path style="fill:#ffffff"/.test(readFileSync(new URL('assets/avatars/lips/lips_21.svg', root), 'utf8')), 'lips_21 has no white teeth behind its outline');
-check(CATALOG.lips.some((l) => l.id === 'lips_21') && PART_BY_ID[CUR.EXPRESSION.grin] && PART_BY_ID[CUR.EXPRESSION.laughing], 'an expression names a withdrawn mouth');
+// The kid noses and mouths, grown up, are everyone's: every old one lands on one of them, and each has its kid drawing.
+check(CATALOG.nose.length === 14 && CATALOG.nose.every((n) => /^nose_adult_/.test(n.id) && PART_BY_ID[n.id.replace('_adult_', '_kid_')]), 'the noses are not the grown-up kid noses');
+check(CATALOG.lips.length === 12 && CATALOG.lips.every((l) => /^lips_adult_/.test(l.id) && PART_BY_ID[l.id.replace('_adult_', '_kid_')]), 'the mouths are not the grown-up kid mouths');
+for (const key of ['nose', 'lips']) for (const [gone, kept] of Object.entries(CUR.WITHDRAWN[key])) check(!PART_BY_ID[gone] && (PART_BY_ID[kept] || PART_BY_ID[CUR.WITHDRAWN[key][kept]]), `${gone} is still drawn, or lands on nothing`);
+check(!AVATAR_MANIFEST.noses.concat(AVATAR_MANIFEST.lips).some((p) => /^(nose|lips)_(\d|masc_)/.test(p.id)), 'an old nose or mouth is still listed');
+check(!CUR.EXPRESSION.grin && !CUR.EXPRESSION.laughing, 'an expression names a withdrawn mouth');
 // Faces converted from the earlier avatar system land where they always did, moved off anything withdrawn.
 {
   const old = (shape) => normalize({ v: 2, inherited: { eyeShape: shape, nose: shape, lips: shape }, style: {} }, 'v2').inherited;
@@ -419,7 +424,7 @@ check(CATALOG.lips.some((l) => l.id === 'lips_21') && PART_BY_ID[CUR.EXPRESSION.
     const hr = (h.fit.chin - h.fit.top) / (T.face.chin - T.face.top), s = Math.sqrt((h.fit.w / T.face.w) * hr);
     const at = (ay) => h.fit.top + (ay - T.face.top) * hr;
     for (const e of AVATAR_MANIFEST.eyes) for (const n of AVATAR_MANIFEST.noses) {
-      const g = { s, eyeS: s, noseS: s * (CUR.PART_SCALE[n.id] ?? 1), eyeY: at(T.anchor.eyes), noseY: at(T.anchor.nose), apart: 3 };
+      const g = { s, eyeS: s, noseS: s, eyeY: at(T.anchor.eyes), noseY: at(T.anchor.nose), apart: 3 };
       const f = noseFit(e.id, n.id, g), before = noseGap(e.id, n.id, g), after = noseGap(e.id, n.id, g, f);
       faces++;
       const touched = f.k !== 1 || f.drop !== 0 || f.apart !== 0;
@@ -430,51 +435,43 @@ check(CATALOG.lips.some((l) => l.id === 'lips_21') && PART_BY_ID[CUR.EXPRESSION.
       check(f.k >= Math.min(...NOSE_FIT.shrink) && f.drop <= Math.max(...NOSE_FIT.drop) * s + 0.01 && f.apart <= Math.max(...NOSE_FIT.apart), `${n.id} with ${e.id} on ${h.id} is changed beyond the limits`);
     }
   }
-  check(faces === 7 * AVATAR_MANIFEST.eyes.length * AVATAR_MANIFEST.noses.length && changed > 0, 'the noses were not checked against every pair of eyes on every face');
+  check(faces === 7 * AVATAR_MANIFEST.eyes.length * AVATAR_MANIFEST.noses.length, 'the noses were not checked against every pair of eyes on every face');
   // The renderer applies it: a broad nose under low inner corners is drawn smaller, a clear pair as before.
   const plain = fitTransforms('head_17_dimple_oval', 'adult', {});
-  check(fitTransforms('head_17_dimple_oval', 'adult', {}, { eyes: 'eyes_woman_01_round', nose: 'nose_20' }).nose !== plain.nose, 'a crowded nose is not adjusted in the portrait');
-  check(fitTransforms('head_17_dimple_oval', 'adult', {}, { eyes: 'eyes_woman_02_almond', nose: 'nose_12' }).nose === plain.nose, 'a clear nose is adjusted in the portrait');
-  check(/scale\(1\.0[4-9]\)/.test(fitTransforms('head_17_dimple_oval', 'adult', {}, { eyes: 'eyes_woman_02_almond', nose: 'nose_10' }).nose), 'the slight nose is not drawn larger');
+  check(fitTransforms('head_17_dimple_oval', 'adult', {}, { eyes: 'eyes_woman_01_round', nose: 'nose_adult_16_wide_round' }).nose === plain.nose, 'a clear nose is adjusted in the portrait');
   for (const id of ['nose_15', 'nose_24', 'eyes_24']) check(!PART_BY_ID[id], `${id} has been withdrawn and is still listed`);
 }
 
-// 13. The men's mouths: a man is drawn with the men's match of the mouth he was born with, a woman with the
-// women's match, both ways round; what is saved and passed on is the mouth itself; every resting mouth has a
-// match; and the creator offers each person only the mouths that can be drawn for them.
+// 13. Mouths and noses are anyone's: one shape for life, drawn the same on a man and a woman, and as its kid drawing
+// on a child; what is saved and passed on is the grown-up shape.
 {
-  const { lipsFor } = await import('../js/avatar/catalog.js');
-  for (const id of CUR.RESTING.lips) {
-    check(CUR.RESTING.lipsMasc.includes(lipsFor(id, 'male')) && lipsFor(id, 'female') === id, `${id} has no men's match`);
-    check(lipsFor(lipsFor(id, 'male'), 'female') === id, `${id} does not come back to itself on a daughter`);
-  }
-  for (const id of CUR.RESTING.lipsMasc) check(CUR.RESTING.lips.includes(lipsFor(id, 'female')) && lipsFor(id, 'male') === id, `${id} has no women's match`);
-  check(lipsFor('lips_20', 'male') === 'lips_20' && lipsFor('lips_4') === 'lips_4', 'an expression, or a face with no gender, was given another mouth');
-  // The neutral mouths are shared: drawn as they are on men and women alike, and given to men at random; the feminine ones never are.
-  for (const id of ['lips_8', 'lips_9', 'lips_10']) check(lipsFor(id, 'male') === id && lipsFor(id, 'female') === id && CUR.RESTING.lipsMasc.includes(id), `${id} is not shared by men and women`);
-  for (const id of ['lips_4', 'lips_6', 'lips_7', 'lips_11', 'lips_14']) check(lipsFor(id, 'male') !== id && !CUR.RESTING.lipsMasc.includes(id), `the feminine ${id} is drawn on a man`);
-  const saved = { v: 3, inherited: { head: 'head_17_dimple_oval', lips: 'lips_7' } };
+  const { lipsFor, kidLipsFor, kidNoseFor } = await import('../js/avatar/catalog.js');
+  for (const id of CUR.RESTING.lips) check(lipsFor(id, 'male') === id && lipsFor(id, 'female') === id && kidLipsFor(id) === id.replace('_adult_', '_kid_'), `${id} is not drawn the same on everyone`);
+  for (const id of CUR.RESTING.noses) check(kidNoseFor(id) === id.replace('_adult_', '_kid_'), `${id} has no kid drawing`);
+  const saved = { v: 3, inherited: { head: 'head_17_dimple_oval', lips: 'lips_adult_07_heart', nose: 'nose_adult_03_snub' } };
   const him = avatarSvg({ appearance: saved, seed: 'm', age: 30, gender: 'male' }), her = avatarSvg({ appearance: saved, seed: 'm', age: 30, gender: 'female' });
-  check(him.includes(`lips/${lipsFor('lips_7', 'male')}.svg`) && her.includes('lips/lips_7.svg'), 'a mouth is not drawn to suit the gender');
-  check(saved.inherited.lips === 'lips_7', 'drawing a man changed the mouth he passes on');
-  for (const id of CUR.RESTING.lipsMasc.filter((x) => x.startsWith('lips_masc_'))) check(PART_BY_ID[id] && /^Masc \d+$/.test(PART_BY_ID[id].label), `${id} is missing or unnamed`);
+  const son = avatarSvg({ appearance: saved, seed: 'm', age: 9, gender: 'male' });
+  check(him.includes('lips/lips_adult_07_heart.svg') && her.includes('lips/lips_adult_07_heart.svg') && him.includes('noses/nose_adult_03_snub.svg'), 'a mouth or nose is drawn differently for a gender');
+  check(son.includes('lips/lips_kid_07_heart.svg') && son.includes('noses/nose_kid_03_snub.svg'), 'a child is not drawn with the kid drawing of their own nose and mouth');
+  check(saved.inherited.lips === 'lips_adult_07_heart', 'drawing a man changed the mouth he passes on');
+  for (const id of CUR.RESTING.lips.concat(CUR.RESTING.noses)) check(/^[A-Z][a-z ]+$/.test(PART_BY_ID[id]?.label ?? CATALOG.lips.concat(CATALOG.nose).find((p) => p.id === id)?.name ?? ''), `${id} is missing or unnamed`);
 }
 
 // The grown-ups' mouths (a child's, drawn on the kid head, are placed as drawn and not fitted to a nose).
-const ADULT_LIPS = AVATAR_MANIFEST.lips.filter((l) => !/^lips_kid_/.test(l.id));
+const ADULT_LIPS = AVATAR_MANIFEST.lips.filter((l) => /^lips_adult_/.test(l.id));
 // 14. Every mouth under every nose, as that nose is fitted to every pair of eyes, on every face shape: a resting
 // mouth is at least LIP_FIT.wide times as wide as the nose (unless it would have to grow too much), its upper lip is
 // closer to the same length than before, it is clear of the nose and the chin, and an expression is left as drawn.
 {
   const T = AVATAR_TEMPLATE, STEP = T.featureStep;
   const rows = (list, y0) => list.map((v, i) => (v == null ? null : [v, y0 + i * STEP + 0.5])).filter(Boolean);
-  const resting = (id) => CUR.RESTING.lips.includes(id) || CUR.RESTING.lipsMasc.includes(id);
+  const resting = (id) => CUR.RESTING.lips.includes(id);
   let faces = 0, spreadBefore = [Infinity, -Infinity], spreadAfter = [Infinity, -Infinity];
   for (const h of AVATAR_MANIFEST.heads.filter((x) => x.tags?.age === 'adult')) {
     const hr = (h.fit.chin - h.fit.top) / (T.face.chin - T.face.top), s = Math.sqrt((h.fit.w / T.face.w) * hr);
     const at = (ay) => h.fit.top + (ay - T.face.top) * hr;
     for (const e of CATALOG.eyes) for (const n of CATALOG.nose) {
-      const noseS = s * (CUR.PART_SCALE[n.id] ?? 1);
+      const noseS = s;
       const nf = noseFit(e.id, n.id, { s, eyeS: s, noseS, eyeY: at(T.anchor.eyes), noseY: at(T.anchor.nose), apart: 3 });
       const nr = rows(PART_BY_ID[n.id].shape.ink, PART_BY_ID[n.id].shape.y);
       const nS = noseS * nf.k, nY = at(T.anchor.nose) + nf.drop;
@@ -501,8 +498,7 @@ const ADULT_LIPS = AVATAR_MANIFEST.lips.filter((l) => !/^lips_kid_/.test(l.id));
   check(spreadAfter[1] - spreadAfter[0] < spreadBefore[1] - spreadBefore[0] - 3, `upper lips are not more even (${spreadBefore.map(Math.round)} to ${spreadAfter.map(Math.round)})`);
   // The renderer applies it: a small mouth under a broad nose is drawn larger; an open mouth is left as it is.
   const mouth = (lips, nose) => fitTransforms('head_17_dimple_oval', 'adult', {}, { eyes: 'eyes_woman_02_almond', nose, lips }).lips;
-  check(mouth('lips_4', 'nose_12') !== mouth('lips_4', 'nose_19') && /scale\(1\.0\d\)/.test(mouth('lips_4', 'nose_12')), 'a small mouth under a broad nose is not drawn wider');
-  check(mouth('lips_17', 'nose_12') === fitTransforms('head_17_dimple_oval', 'adult', {}, { eyes: 'eyes_woman_02_almond', nose: 'nose_12' }).lips, 'an expression is fitted to the nose');
+  check(/scale\(1\.0\d\)/.test(mouth('lips_adult_09_rosebud', 'nose_adult_01_classic')) && !/scale\(1\.0\d\)/.test(mouth('lips_adult_08_wide_soft', 'nose_adult_01_classic')), 'a small mouth under a broad nose is not drawn wider');
 }
 
 // 15. Lip colors: a man's natural lips are the pair for his skin tone in the shared palette: one color from porcelain to
@@ -523,7 +519,7 @@ const ADULT_LIPS = AVATAR_MANIFEST.lips.filter((l) => !/^lips_kid_/.test(l.id));
   check(PAL.NATURAL_LIP_UPPER.length === SKIN_TONES.length && PAL.NATURAL_LIP_LOWER.length === SKIN_TONES.length, 'a skin tone has no natural lip pair');
   let lastHue = Infinity;
   for (const tone of SKIN_TONES) {
-    const c = resolveLook({ v: 3, inherited: { skin: tone.id, lips: 'lips_9' } }, 'x', 'male').colors;
+    const c = resolveLook({ v: 3, inherited: { skin: tone.id, lips: 'lips_adult_01_soft_smile' } }, 'x', 'male').colors;
     const skin = lch(c.skin), up = lch(c.lipUpper), lo = lch(c.lip);
     check(c.lipUpper === PAL.NATURAL_LIP_UPPER[tone.depth] && c.lip === PAL.NATURAL_LIP_LOWER[tone.depth], `${tone.id}: a man's lips are not from the shared palette`);
     if (tone.depth <= DEPTH.bronze) check(c.lipUpper === c.lip && lo.L < skin.L - 3, `${tone.id}: a lighter skin's lips are not one nude shade deeper than the skin`);
@@ -535,12 +531,11 @@ const ADULT_LIPS = AVATAR_MANIFEST.lips.filter((l) => !/^lips_kid_/.test(l.id));
   }
   // Every resting mouth, thin, full or smiling, has an upper lip of its own color; a woman's natural lips and lipstick
   // set none, so both lips stay one color for them.
-  for (const id of [...CUR.RESTING.lips, ...CUR.RESTING.lipsMasc]) check(readFileSync(new URL(`../assets/avatars/lips/${id}.svg`, import.meta.url), 'utf8').includes('var(--lip-upper,'), `${id} has no separate upper-lip color`);
+  for (const id of CUR.RESTING.lips) check(readFileSync(new URL(`../assets/avatars/lips/${id}.svg`, import.meta.url), 'utf8').includes('var(--lip-upper,'), `${id} has no separate upper-lip color`);
   check(!resolveLook({ v: 3, inherited: { skin: 'ebony' } }, 'x', 'female').colors.lipUpper, 'a woman\'s natural lips are given two tones');
   check(!resolveLook({ v: 3, inherited: { skin: 'ebony' }, style: { lipColor: CATALOG.lipColor[0].id } }, 'x', 'male').colors.lipUpper, 'lipstick is given a second tone');
-  const shared = avatarSvg({ appearance: { v: 3, inherited: { skin: 'espresso', lips: 'lips_10' } }, seed: 'm', age: 30, gender: 'male' });
-  check(shared.includes(`--lip-upper:${PAL.NATURAL_LIP_UPPER[DEPTH.espresso]}`) && shared.includes('lips/lips_10.svg'), 'a shared mouth on a man is not drawn in two tones');
-  for (const id of ['lips_17', 'lips_18', 'lips_20', 'lips_21', 'lips_5']) check(!readFileSync(new URL(`../assets/avatars/lips/${id}.svg`, import.meta.url), 'utf8').includes('--lip-upper'), `the expression ${id} has been parted`);
+  const shared = avatarSvg({ appearance: { v: 3, inherited: { skin: 'espresso', lips: 'lips_adult_06_neutral_straight' } }, seed: 'm', age: 30, gender: 'male' });
+  check(shared.includes(`--lip-upper:${PAL.NATURAL_LIP_UPPER[DEPTH.espresso]}`) && shared.includes('lips/lips_adult_06_neutral_straight.svg'), 'a shared mouth on a man is not drawn in two tones');
   const red = resolveLook({ v: 3, inherited: { skin: 'sand' }, style: { lipColor: CATALOG.lipColor[0].id } }, 'x', 'male').colors.lip;
   const { lipShade } = await import('../js/avatar/catalog.js');
   check(red === lipShade(CATALOG.lipColor[0].id, 3), 'lipstick chosen by a man is not worn, in the shade for his skin');
@@ -552,9 +547,7 @@ const ADULT_LIPS = AVATAR_MANIFEST.lips.filter((l) => !/^lips_kid_/.test(l.id));
   const boy = avatarSvg({ appearance: { v: 3, inherited: { skin: 'umber', lips: 'lips_4' } }, seed: 'b', age: 8, gender: 'male' });
   check(/--lip-upper:#/.test(boy) && /lips_kid_/.test(boy), 'a boy is not drawn with a two-toned kid mouth');
   const man = avatarSvg({ appearance: { v: 3, inherited: { skin: 'umber', lips: 'lips_4' } }, seed: 'b', age: 30, gender: 'male' });
-  check(/--lip-upper:#/.test(man) && /lips_masc_/.test(man), 'a man is not drawn with a two-toned men\'s mouth');
-  const l4 = readFileSync(new URL('../assets/avatars/lips/lips_4.svg', import.meta.url), 'utf8');
-  check(/data-thinned="[\d.]+\/[\d.]+"/.test(l4) && l4.includes('stroke:var(--skin-color') && !l4.includes('#3b1004'), 'the heavy outline of lips_4 is back');
+  check(/--lip-upper:#/.test(man) && /lips_adult_10_pout/.test(man), 'a man is not drawn with a two-toned mouth');
 }
 
 // 16. Lid creases: drawn in a soft shade of the skin (not the eye's ink), so they never read as a second eyebrow; each

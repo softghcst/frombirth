@@ -37,7 +37,7 @@ import { HAIR_TOPS } from './data/hairTops.js';
 import { FITTED_HAIR, FITTED_BASE_HEAD, kidsMayWear } from './avatar/fittedHair.js';
 import { FITTED_CLOTHES } from './avatar/fittedClothes.js';
 import { noseFit, mouthFit } from './avatar/featureFit.js';
-import { babyEyes, PACIFIER, ROYAL, CROWN_SEATS, CAREER_DRESS, PRISON, EXPRESSION, ELDER_BROWS, ELDER_HAIR, ELDER_HAIR_AGE, HAIR_TYPE, BABY_BROWS, PART_SCALE, RESTING, LOW_MOOD } from './avatar/curation.js';
+import { babyEyes, PACIFIER, ROYAL, CROWN_SEATS, CAREER_DRESS, PRISON, EXPRESSION, ELDER_BROWS, ELDER_HAIR, ELDER_HAIR_AGE, HAIR_TYPE, BABY_BROWS, RESTING, LOW_MOOD } from './avatar/curation.js';
 
 /** Where the part files are, relative to the page (works from the site root on GitHub Pages). */
 export const AVATAR_BASE = './assets/'; // manifest paths are relative to assets/ (heads/, avatars/<part>/)
@@ -158,8 +158,8 @@ export function dressFor(look, ctx = {}) {
     out.eyes = babyEyes(out.eyes, gender);  // children keep the round toddler eyes (curation.BABY_EYES) until the grown-up head at 14
     if (look.kidDrawnEyes) out.eyes = look.kidDrawnEyes;  // or eyes drawn for the kid head (curation.KID_EYES), when there are some
     if (look.kidDrawnBrows) out.eyebrows = look.kidDrawnBrows;  // and brows drawn for it (curation.KID_BROWS)
-    if (look.kidDrawnNose) out.nose = look.kidDrawnNose;  // and a nose (curation.KID_NOSES)
-    if (look.kidDrawnLips) out.lips = look.kidDrawnLips;  // and a mouth (curation.KID_LIPS)
+    if (look.kidDrawnNose) out.nose = look.kidDrawnNose;  // and the kid drawings of their nose
+    if (look.kidDrawnLips) out.lips = look.kidDrawnLips;  // and mouth
     // A grown-up's hairstyle waits until 14 (the kid head lasts to 13): until then the child wears the one picked for them (resolveLook's kidHair).
     if (look.kidHairChosen || (out.hair && !kidsMayWear(out.hair))) out.hair = look.kidHair ?? null;  // or the one chosen for their childhood
     // Hair drawn for the kid head (curation.KID_HAIR), once there is some for this child's gender and hair: worn in place of
@@ -312,14 +312,14 @@ export function fitTransforms(headId, stage, tweaks = {}, parts = {}) {
   const step = (k) => Math.max(-2, Math.min(2, Number(tweaks[k]) || 0));
   const eyeS = base * (young.eye ?? young.k) * (1 + step('eyeSize') * TWEAK_STEP.size);
   const eyeUp = step('eyeY') * TWEAK_STEP.height * hr;
-  const noseS = base * (young.nose ?? young.k) * (1 + step('noseSize') * TWEAK_STEP.size) * (PART_SCALE[parts.nose] ?? 1);
+  const noseS = base * (young.nose ?? young.k) * (1 + step('noseSize') * TWEAK_STEP.size);
   // This nose with these eyes on this head: a little smaller, lower, or the eyes a touch wider, where they would crowd.
   const nf = parts.eyes && parts.nose ? noseFit(parts.eyes, parts.nose, { s, eyeS, noseS, eyeY: at(T.anchor.eyes) - eyeUp, noseY: at(T.anchor.nose), apart: EYE_APART + step('eyeGap') * TWEAK_STEP.gap })
     : { k: 1, drop: 0, apart: 0 };
   // The mouth, a little wider or moved where this nose (as fitted) would leave it looking pinched or far away.
   const mouthS = s * (young.mouth ?? 1) * (1 + step('lipSize') * TWEAK_STEP.size);
   const mf = parts.nose && parts.lips ? mouthFit(parts.lips, parts.nose, { s, mouthS, noseS: noseS * nf.k, noseY: at(T.anchor.nose) + nf.drop, mouthY: at(T.anchor.lips), chin: fit.chin },
-    RESTING.lips.includes(parts.lips) || RESTING.lipsMasc.includes(parts.lips)) : { k: 1, dy: 0 };
+    RESTING.lips.includes(parts.lips)) : { k: 1, dy: 0 };
   const apart = EYE_APART + (young.apart ?? 0) + step('eyeGap') * TWEAK_STEP.gap + nf.apart; // template units, each eye moves this far outwards
   const eyeAt = (ay, scale, side, lift = 0) => `${move(256, ay, fit.cx, at(ay) - eyeUp - lift, scale).slice(0, -1)} translate(${side * apart} 0)"`;
   const browLift = (young.browUp ?? 0) * hr;

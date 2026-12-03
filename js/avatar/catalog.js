@@ -17,7 +17,7 @@
 // nose still shares one, and nobody's face changes between loads.
 import { AVATAR_MANIFEST, PART_BY_ID } from '../avatarManifest.js';
 import * as PAL from '../avatarPalettes.js';
-import { BABY_HAIR_BY_TEXTURE, KID_HAIR, KID_NOSES, KID_LIPS, KID_OUTFITS, HAIR_TYPE, SUITS, FITTED_TEXTURE, TEXTURES, RESTING, OUTFITS, ROYAL, EXPRESSION, WITHDRAWN, LIP_MATCH, EYE_SHAPES, BROW_SHAPES } from './curation.js';
+import { BABY_HAIR_BY_TEXTURE, KID_HAIR, KID_OUTFITS, HAIR_TYPE, SUITS, FITTED_TEXTURE, TEXTURES, RESTING, OUTFITS, ROYAL, EXPRESSION, WITHDRAWN, EYE_SHAPES, BROW_SHAPES } from './curation.js';
 import { mixHex } from './color.js';
 import { FITTED_HAIR, FITTED_LOADED, kidsMayWear } from './fittedHair.js';
 import { cleanHeritage } from './heritage.js';
@@ -69,7 +69,7 @@ export const fittedFor = (texture) => FITTED_STYLES.filter((s) => s.type === 'an
 /** Every list of options, by the key it is saved under. */
 export const CATALOG = {
   head: HEADS, skin: SKIN_TONES, eyes: parts('eyes', (p) => /^eyes_(woman|man)_/.test(p.id)).map(shapeName), // the eye shapes, a woman's and a man's drawing of each (crying eyes appear only when something sad is happening)
-  eyeColor: EYE_COLORS, brows: parts('eyebrows', (p) => /^brows_(woman|man)_/.test(p.id)).map(shapeName), nose: parts('noses', (p) => !/^nose_kid_/.test(p.id)), lips: parts('lips', (p) => !/^lips_kid_/.test(p.id)),
+  eyeColor: EYE_COLORS, brows: parts('eyebrows', (p) => /^brows_(woman|man)_/.test(p.id)).map(shapeName), nose: parts('noses', (p) => /^nose_adult_/.test(p.id)).map(adultName), lips: parts('lips', (p) => /^lips_adult_/.test(p.id)).map(adultName),
   hairColor: HAIR_COLORS.filter((c) => c.natural), hairTexture: HAIR_TEXTURES, marks: MARKS,
   hair: [...HAIR_STYLES, ...FITTED_STYLES], hairDye: HAIR_COLORS, glasses: parts('glasses'),
   makeup: parts('makeup', (p) => !MARK_FILES.has(p.id)), lipColor: LIP_COLORS, jewelry: parts('jewelry'),
@@ -82,9 +82,8 @@ export const CATALOG = {
   babyHair: BABY_HAIR, babyOutfit: parts('clothes', (p) => OUTFITS.baby.includes(p.id)),
   kidHair: [...HAIR_STYLES, ...FITTED_STYLES].filter((h) => kidsMayWear(h.id)),
   kidOutfit: parts('clothes', (p) => [...KID_OUTFITS.any, ...KID_OUTFITS.female, ...KID_OUTFITS.male].includes(p.id)),
-  // A child's nose and mouth, drawn for the kid head (curation.KID_NOSES, KID_LIPS). Their eyes and brows are the kid
-  // drawings of the shapes they were born with (kidEyesFor, kidBrowsFor), so they are chosen with the grown-up's.
-  kidNose: parts('noses', (p) => /^nose_kid_/.test(p.id)), kidLips: parts('lips', (p) => /^lips_kid_/.test(p.id)),
+  // A child's eyes, brows, nose and mouth are the kid drawings of the ones they were born with (kidEyesFor, kidBrowsFor,
+  // kidNoseFor, kidLipsFor), so they are chosen with the grown-up's.
 };
 
 /**
@@ -103,7 +102,7 @@ export const cleanTweaks = (t) => Object.fromEntries(TWEAKS.map((k) => [k.id, Ma
 /** Born with: one id each, except marks, which is a list of ids. */
 export const INHERITED_KEYS = ['head', 'skin', 'eyes', 'eyeColor', 'brows', 'nose', 'lips', 'hairColor', 'hairTexture'];
 /** Styling: hair must have a value ('bald' for none); jewelry is a list; the others may be null (none). */
-export const STYLE_KEYS = ['hair', 'hairDye', 'glasses', 'makeup', 'lipColor', 'jewelry', 'outfit', 'outfitColor', 'hat', 'browStyle', 'beard', 'babyHair', 'babyOutfit', 'kidHair', 'kidOutfit', 'kidNose', 'kidLips'];
+export const STYLE_KEYS = ['hair', 'hairDye', 'glasses', 'makeup', 'lipColor', 'jewelry', 'outfit', 'outfitColor', 'hat', 'browStyle', 'beard', 'babyHair', 'babyOutfit', 'kidHair', 'kidOutfit'];
 /** The proportions of someone's face. */
 export const shownTweaks = (a) => ({ ...a.inherited.tweaks });
 
@@ -112,17 +111,10 @@ INDEX.anyHair = Object.fromEntries(HAIR_COLORS.map((x) => [x.id, x]));
 INDEX.hair.bald = { id: 'bald', name: 'Shaved', type: 'any' };
 
 /**
- * Mouths are inherited whatever a person's gender, and drawn to suit it: a man is drawn with the men's mouth
- * that matches the one he was born with, a woman with the women's mouth that matches hers (LIP_MATCH in
- * js/avatar/curation.js). So a son with his mother's full lips has full lips too, and the mouth he passes on
- * is still hers. Expressions, and mouths outside the two resting sets, are drawn as they are.
+ * Mouths are drawn the same on anyone (the kid mouths, and their grown-up drawings, are for boys and girls alike), so a
+ * son with his mother's full lips has hers. Kept so callers can ask for the mouth drawn for a gender.
  */
-export function lipsFor(id, gender) {
-  const match = gender === 'male' ? LIP_MATCH.male : gender === 'female' ? LIP_MATCH.female : null;
-  // A men's mouth is never drawn on a woman, nor offered to one: any not matched above is drawn as a neutral one.
-  if (gender === 'female' && /^lips_masc_/.test(id ?? '')) return match[id] ?? 'lips_8';
-  return match?.[id] ?? id;
-}
+export const lipsFor = (id) => id;
 
 /**
  * Eyes, drawn to suit a gender and an age. A person is born with an eye shape (curation.EYE_SHAPES), saved as one of its
@@ -154,6 +146,11 @@ export function browsFor(id, gender) {
   return b && gender ? b[gender === 'male' ? 1 : 0] : id;
 }
 export const kidBrowsFor = (id, sex) => browShape(id)?.[sex === 'female' ? 2 : 3] ?? null;
+// A grown-up nose or mouth is named as its kid drawing is ("Button", "Cupids bow").
+function adultName(p) {
+  const n = p.id.replace(/^(nose|lips)_adult_\d+_/, '').replace(/_/g, ' ');
+  return { ...p, name: n[0].toUpperCase() + n.slice(1) };
+}
 // An eye or brow shape is named for its shape alone ("Deep set", "Soft arch"), the same for a woman's and a man's drawing.
 function shapeName(p) {
   const n = p.id.replace(/^(eyes|brows)_(woman|man)_\d+_/, '').replace(/_/g, ' ');
@@ -170,14 +167,9 @@ export function hash(str) {
   return h >>> 0;
 }
 const seeded = (list, seed, salt) => list[hash(`${seed}:${salt}`) % list.length];
-/** The kid mouth that goes with a grown-up mouth (the same for everyone born with it). Null while there are none. */
-export function kidLipsFor(lips) {
-  if (!KID_LIPS.length) return null;
-  // The mouths people are born with, dealt out over the kid mouths in turn, so every kid mouth is someone's.
-  const born = [...new Set([...RESTING.lips, ...RESTING.lipsMasc])];
-  const i = born.indexOf(lips);
-  return KID_LIPS[(i >= 0 ? i : hash(`kidlips:${lips ?? ''}`)) % KID_LIPS.length];
-}
+/** A child's mouth and nose (7 to 13): the kid drawing of the one they were born with. */
+export const kidLipsFor = (lips) => (/^lips_adult_/.test(lips ?? '') ? lips.replace('lips_adult_', 'lips_kid_') : null);
+export const kidNoseFor = (nose) => (/^nose_adult_/.test(nose ?? '') ? nose.replace('nose_adult_', 'nose_kid_') : null);
 /** A child's eyes (7 to 13): the kid drawing, for their gender, of the eye shape they were born with (curation.KID_EYES). */
 export function kidEyesFor(eyes, sex) {
   const shape = eyeShape(eyes);
@@ -300,7 +292,7 @@ export function normalize(a, seed = 'x') {
   style.outfitColor = has('outfitColor', st.outfitColor) ? st.outfitColor : null;
   style.hat = has('hat', st.hat) ? st.hat : null;
   // What they wear as a baby and as a child, if chosen (otherwise picked for them in resolveLook).
-  for (const k of ['babyHair', 'babyOutfit', 'kidHair', 'kidOutfit', 'kidNose', 'kidLips']) style[k] = has(k, st[k]) ? st[k] : null;
+  for (const k of ['babyHair', 'babyOutfit', 'kidHair', 'kidOutfit']) style[k] = has(k, st[k]) ? st[k] : null;
   // A salon treatment that shows another texture for a time (js/engine/salon.js): kept while it is a real texture.
   const tr = st.treatment;
   style.treatment = tr && TEXTURES.includes(tr.texture) && tr.texture !== inherited.hairTexture ? { texture: tr.texture, kind: String(tr.kind ?? ''), years: Number(tr.years) || 2, ...(tr.from != null ? { from: Number(tr.from), until: Number(tr.until) } : {}) } : null;
@@ -362,10 +354,9 @@ export function resolveLook(appearance, seed = 'x', gender, { child = false } = 
     kidDrawnEyes: kidEyesFor(g.eyes, sex),
     // Brows drawn for the kid head (curation.KID_BROWS): the brow shape they were born with (or were given at the salon), as a child.
     kidDrawnBrows: kidBrowsFor(st.browStyle ?? g.brows, sex),
-    // A nose drawn for the kid head (curation.KID_NOSES), when there are some.
-    kidDrawnNose: st.kidNose ?? (KID_NOSES.length ? seeded(KID_NOSES, seed, 'kidnose') : null),
-    // A mouth drawn for the kid head: the one that goes with the mouth they were born with, so it is inherited.
-    kidDrawnLips: st.kidLips ?? kidLipsFor(g.lips),
+    // A nose and a mouth drawn for the kid head (curation.KID_NOSES, KID_LIPS): the ones they were born with, as a child.
+    kidDrawnNose: kidNoseFor(g.nose),
+    kidDrawnLips: kidLipsFor(g.lips),
     // Hair drawn for the kid head (curation.KID_HAIR), for this child's gender and texture, when there is some.
     kidDrawnHair: ((own) => (own.length ? seeded(own, seed, 'kiddrawnhair') : null))(KID_HAIR[sex]?.[g.hairTexture] ?? KID_HAIR[sex]?.straight ?? []),
     // What a child wears while their own style is a grown-up's (a fitted style not marked for children): one of the
