@@ -1,0 +1,306 @@
+/* ---------- The life journal: the in-game screen as a scrapbook (js/ui/shell.js, js/ui/memories.js) ----------
+   A deep plum stitched header and footer around a parchment journal held in binder rings; lilac age labels, olive
+   "You chose" ribbons, the airmail postcard for turning points, and a parchment Life Snapshot with a terracotta Age up.
+   Its own tokens, so the sections, dialogs and other screens keep the game's theme. The journal stays parchment in dark
+   mode too, a little dimmer, with the same dark ink. */
+.game {
+  --jr-plum: #4B2443;
+  --jr-plum-2: #5C2F52;
+  --jr-plum-deep: #3A1A33;
+  --jr-stitch: rgba(244, 214, 196, 0.42);
+  --jr-cream: #F8EADA;
+  --jr-cream-dim: #E2C9C2;
+  --jr-paper: #F5E7CD;
+  --jr-paper-2: #EEDCBD;
+  --jr-card: #FFF8EB;
+  --jr-ink: #3A2920;
+  --jr-ink-soft: #5E4536;
+  --jr-plum-ink: #4A2140;
+  --jr-lilac: #D8C3E9;
+  --jr-lilac-deep: #C7ADDF;
+  --jr-olive: #6B7A36;
+  --jr-olive-deep: #55622A;
+  --jr-terra: #A94B3A;
+  --jr-terra-deep: #8A3A2C;
+  --jr-amber: #D9A23D;
+  --jr-ring: #B88A4A;
+  --jr-shadow: 0 1px 2px rgba(60, 30, 20, 0.18), 0 10px 24px -12px rgba(40, 10, 30, 0.6);
+  --jr-hand: "Caveat", "Segoe Print", "Bradley Hand", cursive;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .game { --jr-paper: #E8D7B8; --jr-paper-2: #DCC8A6; --jr-card: #F3E6CE; --jr-plum: #3E1D37; --jr-plum-2: #4D2645; --jr-plum-deep: #2E1428; }
+}
+:root[data-theme="dark"] .game { --jr-paper: #E8D7B8; --jr-paper-2: #DCC8A6; --jr-card: #F3E6CE; --jr-plum: #3E1D37; --jr-plum-2: #4D2645; --jr-plum-deep: #2E1428; }
+
+/* The page around the game is plum too (beside #app on wide screens). */
+body:has(.game) { background: #3A1A33; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body:has(.game) { background: #2E1428; } }
+:root[data-theme="dark"] body:has(.game) { background: #2E1428; }
+.game { background: var(--jr-plum-deep); color: var(--jr-ink); }
+
+/* ---------- Header: a stitched plum band ---------- */
+.game .idcard {
+  position: relative; margin: 0; padding: 10px 14px 14px; gap: 12px; border: 0; border-radius: 0;
+  background:
+    radial-gradient(ellipse at 20% 0%, rgba(255, 255, 255, 0.06), transparent 60%),
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.018) 0 2px, transparent 2px 5px),
+    var(--jr-plum);
+  color: var(--jr-cream);
+  box-shadow: 0 6px 14px -8px rgba(0, 0, 0, 0.6);
+  z-index: 2;
+}
+.game .idcard::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: 6px; border-bottom: 1.5px dashed var(--jr-stitch); pointer-events: none; }
+.game .avatar-frame { position: relative; flex: none; padding: 4px; border-radius: 50%;
+  background: radial-gradient(circle, #F6DCD0 62%, transparent 63%), repeating-conic-gradient(#F6DCD0 0 7deg, #E9BFB2 7deg 14deg);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35); }
+.game .avatar-frame::after { /* a little ribbon bow under the portrait */
+  content: ""; position: absolute; left: 50%; bottom: -9px; width: 34px; height: 16px; transform: translateX(-50%);
+  background: no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 16'%3E%3Cpath d='M17 8C11 1 3 1 3 6s8 5 14 2zM17 8c6-7 14-7 14-2s-8 5-14 2z' fill='%23E9A9A6' stroke='%23A85C62' stroke-width='1.1'/%3E%3Cpath d='M15 9l-5 7M19 9l5 7' stroke='%23A85C62' stroke-width='1.6' stroke-linecap='round'/%3E%3Ccircle cx='17' cy='8' r='2.4' fill='%23D98C8E' stroke='%23A85C62' stroke-width='1'/%3E%3C/svg%3E"); }
+.game .idcard .avatar { width: 62px; height: 62px; box-shadow: inset 0 0 0 2px rgba(120, 60, 80, 0.25); background: radial-gradient(circle at 50% 40%, #E9D5F1, #C9AEDB); }
+.game .idcard .who h1 { font-family: var(--serif); font-weight: 600; font-size: clamp(1.05rem, 5vw, 1.6rem); color: var(--jr-cream); line-height: 1.15; }
+.game .idcard .who p { color: var(--jr-cream-dim); }
+.game .idcard .who-line { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; white-space: normal; overflow: hidden; line-height: 1.3;
+  font-family: var(--serif); font-size: clamp(0.78rem, 3.5vw, 0.92rem); }
+.game .idcard .who-line .age-pill { display: inline; margin-right: 4px; }
+.game .idcard .who-line .place { display: inline; white-space: normal; }
+.game .age-pill { background: none; color: var(--jr-cream); padding: 0; font-size: 0.92rem; font-weight: 700; font-family: var(--serif); }
+.game .age-pill::after { content: " ·"; font-weight: 400; color: var(--jr-cream-dim); }
+.game .idcard .who-job { margin-top: 5px; opacity: 1; overflow: visible; }
+.game .who-tag { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; vertical-align: top;
+  padding: 1px 14px 2px 10px; font-family: var(--serif); font-style: italic; font-weight: 600; font-size: 0.88rem; color: var(--jr-plum-ink);
+  background: linear-gradient(100deg, #F3DCC8, #EBCDB8); transform: rotate(-1.5deg);
+  clip-path: polygon(0 8%, 6% 0, 94% 4%, 100% 0, 96% 50%, 100% 100%, 4% 94%, 0 100%); }
+.game .who-tag:empty { display: none; }
+.game .idcard button.purse { display: flex; align-items: center; gap: 6px; max-width: 38%; padding: 4px 2px 4px 8px; text-align: left;
+  border: 0; border-left: 1.5px solid rgba(244, 214, 196, 0.22); border-radius: 0; background: transparent; color: var(--jr-cream); min-height: 48px; }
+.game .purse-ico { flex: none; width: 28px; height: 28px; }
+.game .purse-ico svg { width: 100%; height: 100%; display: block; }
+.game .purse-text { display: flex; flex-direction: column; min-width: 0; }
+.game .idcard .purse .amount { font-family: var(--serif); font-size: clamp(0.95rem, 4.4vw, 1.3rem); color: var(--jr-cream); font-weight: 600; }
+.game .idcard .purse .amount.neg { color: #FFB3A8; }
+.game .idcard .purse .label { font-family: var(--serif); text-transform: none; letter-spacing: 0; font-size: 0.82rem; font-weight: 500; color: var(--jr-cream-dim); }
+.game .idcard .purse .label::after { content: ""; }
+.game .idcard .menu-btn { color: var(--jr-cream); }
+.game .idcard .menu-btn:focus-visible, .game .idcard button.purse:focus-visible { outline-color: var(--jr-amber); }
+
+/* ---------- The journal: parchment held in binder rings ---------- */
+.game .sheet-area { background: var(--jr-plum-deep); padding: 10px 10px 0 18px; }
+.game .journal {
+  position: relative; padding: 4px 16px 26px 22px; border-radius: 4px 10px 0 0;
+  color: var(--jr-ink); font-family: var(--serif); font-size: 1rem;
+  background-color: var(--jr-paper);
+  background-image:
+    radial-gradient(ellipse at 0% 0%, rgba(150, 110, 60, 0.18), transparent 35%),
+    radial-gradient(ellipse at 100% 100%, rgba(150, 110, 60, 0.16), transparent 40%),
+    radial-gradient(ellipse at 70% 30%, rgba(255, 255, 255, 0.35), transparent 50%),
+    repeating-linear-gradient(0deg, rgba(110, 80, 40, 0.03) 0 1px, transparent 1px 4px);
+  background-attachment: local;
+  box-shadow: inset 0 0 0 1px rgba(130, 95, 55, 0.25), inset 10px 0 18px -14px rgba(90, 60, 30, 0.6), var(--jr-shadow);
+  scrollbar-color: rgba(120, 85, 50, 0.45) transparent;
+}
+.game .journal:focus-visible { box-shadow: inset 0 0 0 2px var(--jr-amber), var(--jr-shadow); }
+/* The rings, down the left edge; and a gingham corner on the right. Decoration only: never in the way of a tap. */
+.game .sheet-area::before {
+  content: ""; position: absolute; z-index: 1; left: 6px; top: 22px; bottom: 0; width: 26px; pointer-events: none;
+  background: repeat-y top center/26px 62px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 62'%3E%3Cellipse cx='19' cy='31' rx='3' ry='2.4' fill='%235A3A22' opacity='.55'/%3E%3Cpath d='M19 29.5C10 27 2 27 2 31s8 4 17 1.5' fill='none' stroke='%23C9A061' stroke-width='3.2' stroke-linecap='round'/%3E%3Cpath d='M19 29.5C10 27 2 27 2 31' fill='none' stroke='%23F2D79C' stroke-width='1.1' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+.game .sheet-area::after {
+  content: ""; position: absolute; z-index: 1; top: 10px; right: 10px; width: 46px; height: 46px; pointer-events: none;
+  clip-path: polygon(0 0, 100% 0, 100% 100%); border-top-right-radius: 10px;
+  background: repeating-linear-gradient(0deg, rgba(200, 70, 70, 0.55) 0 5px, transparent 5px 10px), repeating-linear-gradient(90deg, rgba(200, 70, 70, 0.55) 0 5px, #FBEFE4 5px 10px);
+  filter: drop-shadow(-2px 2px 2px rgba(0, 0, 0, 0.2));
+}
+.game.in-tab .sheet-area::before, .game.in-tab .sheet-area::after { display: none; }
+
+/* Age labels: a lilac painted tag, the date on a paper strip, and a sprig. */
+.game .age-head {
+  position: sticky; top: 0; z-index: 2; margin: 0 -16px 2px -22px; padding: 14px 14px 6px 22px; gap: 10px; flex-wrap: nowrap;
+  background: linear-gradient(var(--jr-paper) 86%, rgba(245, 231, 205, 0)); color: var(--jr-plum-ink);
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .game .age-head { background: linear-gradient(var(--jr-paper) 80%, rgba(232, 215, 184, 0)); } }
+:root[data-theme="dark"] .game .age-head { background: linear-gradient(var(--jr-paper) 80%, rgba(232, 215, 184, 0)); }
+.game .age-head::after {
+  content: ""; order: 3; flex: none; width: 34px; height: 20px; height: 20px; background: no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 20'%3E%3Cpath d='M2 17C10 13 20 8 32 3' fill='none' stroke='%237C8C48' stroke-width='1.4' stroke-linecap='round'/%3E%3Cg fill='%238FA25A'%3E%3Cpath d='M9 14c-1-3 1-5 3-5.5.7 2.5-.6 4.6-3 5.5zM10 14c3-1 5 .3 5.6 2.2-2.4.9-4.6-.1-5.6-2.2zM16 10.8c-.8-3 .8-5 3-5.6.6 2.6-.6 4.6-3 5.6zM17 11c3-.8 5 .6 5.6 2.4-2.6.6-4.6-.4-5.6-2.4zM23 7.4c-.4-2.8 1.2-4.4 3.2-4.8.4 2.6-1 4.2-3.2 4.8zM24 7.8c2.8-.4 4.6 1 5 2.8-2.6.4-4.4-.8-5-2.8z'/%3E%3C/g%3E%3C/svg%3E");
+}
+.game .age-tag { position: relative; z-index: 0; display: inline-block; padding: 0 16px 2px 12px; font-family: var(--serif); font-style: italic; font-weight: 700;
+  font-size: clamp(1.45rem, 6.6vw, 1.85rem); line-height: 1.2; color: var(--jr-plum-ink); }
+.game .age-tag::before { content: ""; position: absolute; inset: 4px -2px 0 -4px; z-index: -1; transform: rotate(-1.5deg);
+  background: linear-gradient(100deg, rgba(199, 173, 223, 0.25) 0%, var(--jr-lilac) 10%, var(--jr-lilac-deep) 80%, rgba(199, 173, 223, 0.3) 100%);
+  border-radius: 42% 18% 38% 14% / 60% 30% 70% 40%; }
+.game .age-tag::after { /* sun rays, doodled */ content: ""; position: absolute; left: -20px; top: 2px; width: 18px; height: 24px; background: no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 24' fill='none' stroke='%23D9A23D' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M3 4l5 4M2 12h6M3 20l5-4'/%3E%3C/svg%3E"); }
+.game .age-head small { order: 2; padding: 2px 12px; font-family: var(--serif); font-style: italic; font-weight: 500; font-size: 0.95rem; letter-spacing: 0;
+  color: var(--jr-ink-soft); background: rgba(228, 205, 168, 0.65); border-radius: 2px; transform: rotate(0.6deg);
+  clip-path: polygon(0 6%, 4% 0, 97% 3%, 100% 50%, 97% 100%, 3% 95%, 0 60%); }
+.game .season-head { color: var(--jr-ink-soft); font-family: var(--serif); letter-spacing: 0.04em; }
+.game .season-head small { color: var(--jr-ink-soft); }
+
+/* The story itself: readable book type; the moments a scene began get a lilac brushstroke. */
+.game .entry { margin: 0 0 4px; padding: 1px 0; font-family: var(--serif); font-size: 1rem; line-height: 1.55; color: var(--jr-ink); background: none; box-shadow: none; border-radius: 0; }
+.game .entry::before { display: none; }
+.game .entry.event { margin: 10px -6px 6px -8px; padding: 3px 10px 4px 8px; font-style: italic; font-weight: 600; font-size: 1.04rem; color: var(--jr-plum-ink);
+  background: linear-gradient(100deg, rgba(199, 173, 223, 0) 0%, rgba(205, 180, 226, 0.6) 3%, rgba(214, 190, 232, 0.55) 92%, rgba(199, 173, 223, 0) 100%);
+  border-radius: 30% 8% 24% 10% / 50% 20% 60% 30%; }
+.game .entry.choice { margin: 4px 0 6px; padding: 0; font-style: italic; font-weight: 500; font-size: 1.02rem; color: var(--jr-plum-ink); }
+.game .chose-tag { display: inline-block; margin: 0 8px 2px 0; padding: 2px 14px 2px 9px; vertical-align: 1px; font-family: var(--sans); font-style: normal; font-weight: 800;
+  font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; color: #FBF4E4; background: var(--jr-olive);
+  clip-path: polygon(0 0, 100% 0, 90% 50%, 100% 100%, 0 100%, 5% 50%); }
+.game .entry.outcome { color: var(--jr-ink); }
+.game .entry.bad { color: #7A2E28; }
+.game .entry.linked { text-decoration-color: rgba(94, 69, 54, 0.6); }
+.game .entry.lit { background: rgba(217, 162, 61, 0.25); border-radius: 6px; }
+.game .entry.aside .aside-go { background: var(--jr-lilac); color: var(--jr-plum-ink); }
+.game .entry.winter::after { content: ""; display: inline-block; width: 22px; height: 22px; margin-left: 8px; vertical-align: -5px;
+  background: no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236E8FB0' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5'/%3E%3C/svg%3E"); }
+
+/* The other keepsakes (school, love, awards...) sit on the parchment as cream cards. */
+.game .memory { background: var(--jr-card); border-color: rgba(160, 120, 80, 0.35); color: var(--jr-ink); box-shadow: 0 1px 2px rgba(60, 30, 20, 0.15), 0 6px 12px -8px rgba(60, 30, 20, 0.45); }
+.game .memory-text { color: var(--jr-ink); }
+.game .memory-label { color: var(--jr-terra-deep); }
+
+/* ---------- A TURNING POINT: the airmail postcard ---------- */
+.game .tp-card { position: relative; margin: 22px 2px 32px; padding: 6px 0 0 clamp(0px, 9vw, 96px); isolation: isolate; }
+.game .tp-sketch { position: absolute; left: -12px; top: 14px; width: clamp(70px, 22vw, 130px); height: auto; z-index: -1; opacity: 0.9; }
+.game .tp-posy { position: absolute; right: -14px; top: 44px; width: 54px; height: 54px; z-index: 2; transform: rotate(10deg); }
+.game .tp-post { position: relative; padding: 7px; border-radius: 4px; transform: rotate(-1.2deg);
+  background: repeating-linear-gradient(135deg, #C9707B 0 9px, #FFF4E6 9px 14px, #7D5546 14px 23px, #FFF4E6 23px 28px);
+  box-shadow: 0 1px 2px rgba(60, 30, 20, 0.3), 0 12px 22px -12px rgba(60, 20, 30, 0.7); }
+.game .tp-tape { position: absolute; z-index: 3; top: -12px; left: 42%; width: 74px; height: 22px; transform: rotate(-3deg);
+  background: linear-gradient(90deg, rgba(232, 204, 150, 0.9), rgba(240, 216, 168, 0.85)); box-shadow: 0 1px 1px rgba(0, 0, 0, 0.12);
+  clip-path: polygon(0 10%, 6% 0, 12% 10%, 20% 0, 30% 8%, 40% 0, 52% 10%, 64% 0, 76% 8%, 88% 0, 100% 10%, 96% 50%, 100% 92%, 88% 100%, 76% 92%, 62% 100%, 48% 92%, 34% 100%, 20% 92%, 8% 100%, 0 90%, 4% 50%); }
+.game .tp-inner { position: relative; min-height: 96px; padding: 14px clamp(50px, 14vw, 84px) 16px 12px; text-align: center; border-radius: 2px;
+  background:
+    radial-gradient(ellipse at 15% 20%, rgba(255, 255, 255, 0.5), transparent 55%),
+    repeating-linear-gradient(0deg, rgba(140, 90, 60, 0.035) 0 1px, transparent 1px 3px),
+    #F7DCC6; }
+.game .tp-kicker { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0 0 6px; padding-bottom: 5px;
+  border-bottom: 1.2px solid rgba(160, 69, 58, 0.45); font-family: var(--serif); font-weight: 700; font-size: clamp(0.66rem, 3vw, 0.86rem); letter-spacing: 0.16em; white-space: nowrap; text-transform: uppercase; color: #A0453A; }
+.game .tp-sprig { flex: none; width: 18px; height: 18px; }
+.game .tp-kicker .tp-sprig:last-child { transform: scaleX(-1); }
+.game .tp-text { margin: 0; font-family: var(--serif); font-style: italic; font-weight: 600; font-size: clamp(1.05rem, 4.7vw, 1.3rem); line-height: 1.3; color: #4A2A3E; overflow-wrap: anywhere; }
+.game .tp-flourish { display: block; width: min(150px, 70%); height: 12px; margin: 6px auto 0; }
+.game .tp-stamp { position: absolute; z-index: 2; top: -8px; right: 6px; width: clamp(42px, 12vw, 58px); transform: rotate(5deg);
+  padding: 4px; filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.35));
+  background: radial-gradient(circle at center, transparent 1.6px, #FFF8EC 2px) -3.5px -3.5px / 7px 7px; } /* the perforated edge shows round the picture */
+.game .tp-stamp svg { display: block; width: 100%; height: auto; }
+.game .tp-postmark { position: absolute; z-index: 1; top: 42px; right: clamp(34px, 10vw, 50px); width: 56px; height: 24px; transform: rotate(-8deg); }
+.game .tp-seal { position: absolute; z-index: 3; right: -16px; bottom: -30px; width: clamp(78px, 22vw, 100px); height: auto; filter: drop-shadow(0 2px 2px rgba(60, 10, 20, 0.4)); }
+@media (max-width: 360px) {
+  .game .tp-card { padding-left: 0; }
+  .game .tp-sketch { display: none; }
+  .game .tp-postmark { display: none; }
+}
+
+/* ---------- Life Snapshot and the bottom navigation ---------- */
+.game .dock {
+  position: relative; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto;
+  padding: 0 0 calc(4px + var(--safe-bottom)); border: 0; border-radius: 0; box-shadow: 0 -8px 16px -10px rgba(0, 0, 0, 0.6);
+  background: repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.018) 0 2px, transparent 2px 5px), var(--jr-plum);
+  color: var(--jr-ink);
+}
+.game .dock::before { /* the parchment of the snapshot, under its two rows */
+  content: ""; grid-row: 1 / 3; grid-column: 1; margin: 0 8px; z-index: 0; border-radius: 0 0 8px 8px;
+  background:
+    radial-gradient(ellipse at 10% 90%, rgba(150, 110, 60, 0.16), transparent 45%),
+    repeating-linear-gradient(0deg, rgba(110, 80, 40, 0.03) 0 1px, transparent 1px 4px), var(--jr-paper);
+  box-shadow: 0 6px 10px -6px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(130, 95, 55, 0.3);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 3px), 94% 100%, 82% calc(100% - 3px), 70% 100%, 56% calc(100% - 2px), 42% 100%, 28% calc(100% - 3px), 14% 100%, 4% calc(100% - 2px), 0 100%);
+}
+.game .dock > .dock-info, .game .dock > .dock-main { position: relative; z-index: 1; grid-column: 1; margin: 0 8px; }
+.game .dock-info { grid-row: 1; display: flex; align-items: center; gap: 8px; padding: 10px 12px 2px; border-top: 1.5px dashed rgba(150, 110, 70, 0.4); }
+.game .snap-title { display: inline-flex; align-items: center; gap: 6px; padding: 1px 12px 2px 8px; flex: none;
+  font-family: var(--jr-hand); font-size: 1.3rem; font-weight: 600; line-height: 1.1; color: var(--jr-plum-ink);
+  background: #F1D9A8; border: 1px dashed rgba(150, 100, 50, 0.6); border-radius: 6px; transform: rotate(-1.5deg); }
+.game .snap-cam { width: 20px; height: 20px; color: var(--jr-plum-ink); }
+.game .snap-cam svg { width: 100%; height: 100%; display: block; }
+.game .dock-age { flex: 1; min-width: 0; text-align: center; font-family: var(--serif); font-style: italic; font-size: 0.92rem; color: var(--jr-ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.game .undo-btn { flex: none; width: 40px; min-height: 40px; height: 40px; padding: 0; flex-direction: row; gap: 4px; border-radius: 50%; border: 1px solid rgba(150, 110, 70, 0.45);
+  background: rgba(255, 250, 238, 0.7); color: var(--jr-ink); }
+.game .undo-btn svg { width: 18px; height: 18px; }
+.game .undo-btn small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } /* said by its label */
+.game .undo-btn .undo-pill { display: grid; place-items: center; }
+.game .dock-main { grid-row: 2; display: grid; grid-template-columns: minmax(0, 1fr) clamp(88px, 25vw, 124px); gap: 8px; align-items: stretch; padding: 6px 10px 14px 12px; }
+.game .dock .meters { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px 10px; padding: 2px 0 0; align-content: center; }
+.game .dock .meters .meter:nth-child(odd) { padding-right: 8px; border-right: 1px solid rgba(150, 110, 70, 0.3); }
+.game .dock .meter { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; gap: 3px 4px; font-family: var(--serif); font-size: clamp(0.76rem, 3.5vw, 0.88rem); color: var(--jr-ink); }
+.game .dock .meter .name { grid-column: 1; min-width: 0; display: flex; align-items: center; gap: 4px; font-weight: 600; white-space: nowrap; overflow: hidden; }
+.game .dock .meter .val { min-width: 0; grid-column: 2; grid-row: 1; color: var(--jr-ink); font-family: var(--serif); font-weight: 600; }
+.game .dock .meter .track { grid-column: 1 / -1; grid-row: 2; height: 8px; background: rgba(150, 115, 80, 0.22); }
+.game .dock .meter .name::before { content: ""; flex: none; width: 15px; height: 15px; background: no-repeat center/contain; }
+.game .dock .meter[aria-label="Mood"] .name::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234A2140' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M8.5 14.5c1.8 2 5.2 2 7 0'/%3E%3Ccircle cx='9' cy='10' r='.6' fill='%234A2140'/%3E%3Ccircle cx='15' cy='10' r='.6' fill='%234A2140'/%3E%3C/svg%3E"); }
+.game .dock .meter[aria-label="Health"] .name::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234A2140' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z'/%3E%3Cpath d='M12 10v5M9.5 12.5h5'/%3E%3C/svg%3E"); }
+.game .dock .meter[aria-label="Intellect"] .name::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234A2140' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5v13'/%3E%3C/svg%3E"); }
+.game .dock .meter[aria-label="Charm"] .name::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234A2140' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M12 3c.6 4.6 2.4 7.4 9 9-6.6 1.6-8.4 4.4-9 9-.6-4.6-2.4-7.4-9-9 6.6-1.6 8.4-4.4 9-9z'/%3E%3C/svg%3E"); }
+.game .dock .fill.high { background: var(--jr-olive); }
+.game .dock .fill.mid { background: var(--jr-amber); }
+.game .dock .fill.low { background: var(--jr-terra); }
+
+/* Age up: a terracotta stitched-paper button with an arrow, the words, and what comes next. */
+.game .year-btn {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; width: 100%; min-height: 96px; padding: 6px 6px 8px;
+  border-radius: 16px; border: 0; color: #FFF6EA; font-family: var(--serif); font-style: italic; font-weight: 600; font-size: clamp(1.15rem, 5vw, 1.45rem);
+  background: radial-gradient(ellipse at 30% 20%, rgba(255, 255, 255, 0.18), transparent 55%), var(--jr-terra);
+  box-shadow: inset 0 0 0 4px var(--jr-terra), inset 0 0 0 5.5px rgba(255, 236, 220, 0.6), 0 3px 0 var(--jr-terra-deep), 0 10px 18px -10px rgba(80, 20, 10, 0.8);
+}
+.game .year-btn::before { /* stitching */ content: ""; position: absolute; inset: 7px; border: 1.5px dashed rgba(255, 236, 220, 0.55); border-radius: 11px; pointer-events: none; }
+@media (hover: hover) { .game .year-btn:hover:not(:disabled) { background: radial-gradient(ellipse at 30% 20%, rgba(255, 255, 255, 0.18), transparent 55%), var(--jr-terra-deep); } }
+.game .year-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: inset 0 0 0 4px var(--jr-terra), inset 0 0 0 5.5px rgba(255, 236, 220, 0.6), 0 1px 0 var(--jr-terra-deep); background: var(--jr-terra-deep); }
+.game .year-btn:focus-visible { outline: 3px solid var(--jr-amber); outline-offset: 2px; }
+.game .year-btn .yb-arrow { width: 24px; height: 24px; flex: none; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.game .year-btn .yb-label { max-width: 100%; line-height: 1.1; }
+.game .year-btn small { position: relative; margin-top: 3px; min-width: 30px; padding: 2px 10px; border-radius: 999px; font-family: var(--serif); font-style: normal; font-size: 1rem; font-weight: 700;
+  color: var(--jr-plum-ink); background: #FFF6EA; box-shadow: 0 1px 2px rgba(60, 10, 0, 0.35); }
+.game .year-btn small::before, .game .year-btn small::after { /* laurel sprigs either side of what comes next */
+  content: ""; position: absolute; top: 50%; width: 16px; height: 18px; margin-top: -9px; background: no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 18' fill='%23F2C77A'%3E%3Cpath d='M12 17C6 14 3 9 4 2' fill='none' stroke='%23F2C77A' stroke-width='1.2'/%3E%3Cpath d='M4.5 6C2 5.6 1 4 1.2 2.4 3.6 2.8 4.6 4.4 4.5 6zM5 10c-2.6.2-4-1.2-4.2-2.8 2.4-.2 3.8 1 4.2 2.8zM7 13.4c-2.4.8-4-.2-4.6-1.8 2.4-.6 4 .2 4.6 1.8z'/%3E%3C/svg%3E"); }
+.game .year-btn small::before { left: -18px; }
+.game .year-btn small::after { right: -18px; transform: scaleX(-1); }
+.game .year-btn:disabled { opacity: 0.65; }
+
+/* The five sections: plum fabric, stitched, warm linework. */
+.game .dock nav { grid-row: 3; position: relative; margin: 6px 6px 0; padding: 4px 2px 2px; gap: 0; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: 1.5px dashed var(--jr-stitch); }
+.game .tab-btn { color: var(--jr-cream); font-family: var(--serif); font-size: clamp(0.7rem, 3.3vw, 0.88rem); font-weight: 500; min-height: 56px; }
+.game .tab-btn + .tab-btn { background: linear-gradient(rgba(244, 214, 196, 0.2), rgba(244, 214, 196, 0.2)) left center / 1px 56% no-repeat; }
+.game .tab-btn svg { stroke: #F1D9B0; width: 24px; height: 24px; }
+.game .tab-btn::before { background: rgba(255, 236, 220, 0.14); }
+.game .tab-btn.active { color: #FFF6EA; }
+.game .tab-btn.active svg { stroke: var(--jr-amber); }
+@media (hover: hover) { .game .tab-btn:hover:not(.active) { color: #FFF6EA; } }
+.game .tab-btn:focus-visible { outline-color: var(--jr-amber); }
+.game .tab-btn.badge::after { box-shadow: 0 0 0 2px var(--jr-plum); }
+
+/* With a section open, the dock steps aside (as before); the header stays. */
+.game.in-tab .sheet-area { padding: 0; }
+
+/* Narrow and short phones. */
+@media (max-width: 400px) { .game .purse-ico { display: none; } }
+@media (max-width: 360px) {
+  .game .idcard { padding: 8px 10px 12px; gap: 9px; }
+  .game .idcard .avatar { width: 52px; height: 52px; }
+  .game .purse-ico { display: none; }
+  .game .sheet-area { padding-left: 14px; }
+  .game .journal { padding-left: 18px; padding-right: 12px; }
+  .game .dock .meters { gap: 6px 10px; }
+  .game .dock .meters .meter:nth-child(odd) { padding-right: 8px; }
+  .game .dock .meter { font-size: 0.8rem; }
+  .game .dock .meter .name::before { display: none; }
+  .game .snap-title { font-size: 1.12rem; }
+  .game .age-head::after { display: none; }
+  .game .age-head small { font-size: 0.85rem; padding: 2px 8px; }
+}
+@media (max-height: 700px) {
+  .game .year-btn { min-height: 80px; }
+  .game .dock-main { padding-bottom: 10px; }
+  .game .tab-btn { min-height: 48px; }
+  .game .idcard .avatar { width: 52px; height: 52px; }
+}
+@media (min-width: 700px) {
+  .game .idcard .avatar { width: 76px; height: 76px; }
+  .game .sheet-area { padding: 14px 18px 0 30px; }
+  .game .sheet-area::before { left: 14px; }
+  .game .journal { padding: 6px 28px 30px 34px; }
+  .game .age-head { margin-left: -34px; margin-right: -28px; padding-left: 34px; }
+  .game .dock .meters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .game .dock-main { grid-template-columns: minmax(0, 1fr) 150px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .game .year-btn, .game .tab-btn svg { transition: none; }
+}

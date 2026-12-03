@@ -85,3 +85,51 @@ export function milestoneHtml(m) {
 }
 
 export const memoryArt = (name) => ART[name] ?? '';
+
+// The turning-point keepsake: a vintage airmail postcard, for each milestone the life itself marks as a turning point
+// (kind 'life': a birth, a move abroad, coming out, a place of one's own...). Only its words come from the save; the
+// stamp, postmark, wax seal and sketch are decoration, the same for everyone, so nothing is claimed that did not happen.
+const SPRIG = '<svg class="tp-sprig" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20C9 15 13 10 19 5" fill="none" stroke="#7C8C48" stroke-width="1.5" stroke-linecap="round"/><path d="M9 15.5c-2.6.2-3.8-1.4-4-3.2 2.6-.2 3.8 1.4 4 3.2zM12.2 11.6c-.4-2.6 1-4 2.8-4.4.4 2.6-1 4-2.8 4.4zM11.6 12.6c2.6-.6 4.2.6 4.8 2.4-2.6.6-4.2-.6-4.8-2.4zM15.6 8.2c-.6-2.4.6-3.8 2.2-4.4.6 2.4-.6 3.8-2.2 4.4z" fill="#8FA25A"/></svg>';
+// A stamp: hills under a sun, a little house; a perforated edge from the CSS.
+const STAMP = `<svg viewBox="0 0 48 56" aria-hidden="true"><rect width="48" height="56" fill="#F7E7CF"/><rect x="4" y="4" width="40" height="48" fill="#BFD3E0"/>
+  <circle cx="33" cy="15" r="6" fill="#F3C25F"/><path d="M4 38c7-8 13-11 20-7s12 1 20-4v25H4z" fill="#8FA25A"/><path d="M4 45c9-6 17-6 24-2s11 2 16-1v10H4z" fill="#6E8240"/>
+  <path d="M13 34v-7l6-5 6 5v7z" fill="#E8D3B5" stroke="#7A4A3A" stroke-width="1"/><path d="M11.5 27.5 19 21l7.5 6.5" fill="none" stroke="#A0453A" stroke-width="1.6" stroke-linejoin="round"/><rect x="17.5" y="29" width="3" height="5" fill="#7A4A3A"/>
+  <text x="24" y="51" text-anchor="middle" font-family="Georgia, serif" font-size="5" fill="#5B3A44">POST</text></svg>`;
+// The postmark: a ring and wavy cancel lines.
+const POSTMARK = '<svg class="tp-postmark" viewBox="0 0 70 30" aria-hidden="true" fill="none" stroke="#8C6A72" stroke-width="1.3" stroke-linecap="round" opacity=".75"><circle cx="15" cy="15" r="11"/><circle cx="15" cy="15" r="7.5" stroke-dasharray="2 2"/><path d="M30 8c5-3 9 3 14 0s9 3 14 0 8 3 12 0M30 15c5-3 9 3 14 0s9 3 14 0 8 3 12 0M30 22c5-3 9 3 14 0s9 3 14 0 8 3 12 0"/></svg>';
+// A burgundy wax seal with a heart, tied with a twine bow.
+const SEAL = `<svg class="tp-seal" viewBox="0 0 96 70" aria-hidden="true">
+  <g fill="none" stroke="#B88A55" stroke-width="2" stroke-linecap="round"><path d="M10 30c10-10 22-10 34 2"/><path d="M52 34c12-12 24-12 36-2"/>
+  <path d="M42 36c-10 6-14 14-22 26"/><path d="M54 36c8 8 10 16 18 26"/><path d="M44 34c-14-12-24-14-28-6s10 10 28 6zM52 34c14-12 24-14 28-6s-10 10-28 6z"/></g>
+  <path d="M48 10c4 0 6 3 10 3s7 2 8 6 3 6 2 10 1 7-2 10-4 6-8 6-6 3-10 3-6-3-10-3-7-2-8-6-3-6-2-10-1-7 2-10 4-6 8-6 6-3 10-3z" fill="#8E2E3C"/>
+  <circle cx="48" cy="30" r="14" fill="#9E3545" stroke="#6E1F2B" stroke-width="1.2"/><circle cx="48" cy="30" r="10.5" fill="none" stroke="#C25A66" stroke-width="1" opacity=".7"/>
+  <path d="M48 37c-5-3.4-7.6-6-7.6-8.8a3.8 3.8 0 0 1 7.6-1.2 3.8 3.8 0 0 1 7.6 1.2c0 2.8-2.6 5.4-7.6 8.8z" fill="none" stroke="#E7A3A9" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M40 20c3-3 7-4 10-3.5" stroke="#D97D88" stroke-width="1.4" fill="none" stroke-linecap="round" opacity=".7"/></svg>`;
+// A sketch of rooftops and a steeple, in sepia ink: any town, not a particular one.
+const SKETCH = `<svg class="tp-sketch" viewBox="0 0 120 80" aria-hidden="true" fill="none" stroke="#8A6E58" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M4 66c20-4 44-5 66-3s34 1 46-2" stroke-width="1.4"/><path d="M60 64V30l6-12 6 12v34M66 18V8M63 11h6M60 30h12"/><path d="M64 40h4v6h-4zM64 52h4v8h-4z"/>
+  <path d="M22 64V46l10-9 10 9v18M22 46h20M28 52h3v4h-3zM34 52h3v4h-3z"/><path d="M42 64V50h18M44 54h4M50 54h4"/>
+  <path d="M72 64V44l9-8 9 8v20M76 50h3v4h-3zM84 50h3v4h-3zM90 64V52h14v12M94 56h3M99 56h3"/><path d="M10 64V54l6-5 6 5"/>
+  <path d="M8 70c10 1 20 2 30 1M50 72c14 1 30 1 44-1" stroke-dasharray="3 3" opacity=".7"/></svg>`;
+// A few small flowers, tucked behind the card.
+const POSY = `<svg class="tp-posy" viewBox="0 0 60 60" aria-hidden="true"><g stroke="#7C8C48" stroke-width="1.2" fill="none" stroke-linecap="round"><path d="M8 56c8-10 14-22 18-38M10 56c10-6 20-14 28-26M12 56c12-2 24-8 34-18"/></g>
+  <g fill="#FFF8EA" stroke="#D2B48A" stroke-width=".8"><circle cx="26" cy="16" r="3.4"/><circle cx="38" cy="28" r="3.4"/><circle cx="46" cy="37" r="3"/><circle cx="20" cy="26" r="2.6"/><circle cx="32" cy="10" r="2.6"/></g>
+  <g fill="#E9B949"><circle cx="26" cy="16" r="1.1"/><circle cx="38" cy="28" r="1.1"/><circle cx="46" cy="37" r="1"/><circle cx="20" cy="26" r=".9"/><circle cx="32" cy="10" r=".9"/></g></svg>`;
+
+/** A turning-point milestone, as its airmail postcard. The text is the milestone's own words, however long. */
+export function turningPointHtml(m) {
+  return `<aside class="tp-card" role="note" aria-label="A turning point">
+    ${SKETCH}${POSY}
+    <div class="tp-post">
+      <span class="tp-tape" aria-hidden="true"></span>
+      <div class="tp-inner">
+        <p class="tp-kicker">${SPRIG}<span>A Turning Point</span>${SPRIG}</p>
+        <p class="tp-text">${esc(m.text)}</p>
+        <svg class="tp-flourish" viewBox="0 0 120 12" aria-hidden="true"><path d="M2 6c18 4 34 4 48-1M70 5c14 5 30 5 48 1" fill="none" stroke="#9B6B7A" stroke-width="1.2" stroke-linecap="round"/><path d="M60 10c-3-2-5-3.6-5-5.4a2.4 2.4 0 0 1 5-.8 2.4 2.4 0 0 1 5 .8c0 1.8-2 3.4-5 5.4z" fill="none" stroke="#9B6B7A" stroke-width="1.2"/></svg>
+      </div>
+      <span class="tp-stamp" aria-hidden="true">${STAMP}</span>
+      ${POSTMARK}
+      ${SEAL}
+    </div>
+  </aside>`;
+}

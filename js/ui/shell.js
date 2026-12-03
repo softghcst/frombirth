@@ -34,8 +34,14 @@ import { openAnimalProfile } from './animals.js';
 import { openAthleticsAt } from './sports.js';
 import { icon } from './kit.js';
 import { sectionize, show as showSection, SEP } from './sections.js';
-import { lineMemory, lineMemoryHtml, milestonesAt, milestoneHtml } from './memories.js';
+import { lineMemory, lineMemoryHtml, milestonesAt, milestoneHtml, turningPointHtml } from './memories.js';
 import { openSettings } from './settings.js';
+
+/** Small line drawings for the header and the Life Snapshot. */
+const PURSE = '<svg viewBox="0 0 32 32"><rect x="4" y="10" width="24" height="17" rx="4" fill="#C9725A" stroke="#7A3528" stroke-width="1.4"/><path d="M12 10V8a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" fill="none" stroke="#7A3528" stroke-width="1.6"/><path d="M4 16h24" stroke="#7A3528" stroke-width="1.2"/><rect x="14" y="14" width="4" height="5" rx="1" fill="#F2C38B" stroke="#7A3528" stroke-width="1"/></svg>';
+const CAMERA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/><circle cx="18" cy="10.5" r=".5" fill="currentColor"/></svg>';
+/** A line that is about winter (the season, snow) gets a small snowflake doodle beside it, and nothing else. */
+const WINTER = /\b(winter|snow|snowed|snowy|snowfall|snowstorm|blizzard|frost)\b/i;
 
 function occupationLine(p) {
   if (p.legal.incarceration) return 'Incarcerated';
@@ -74,9 +80,9 @@ export function mountGame(app, hooks) {
     <div class="game">
       <main class="stage" aria-label="Your life">
       <div class="idcard">
-        <div class="avatar" data-avatar></div>
-        <div class="who"><h1 data-name></h1><p class="who-line" data-line1></p><p class="who-job" data-line2></p></div>
-        <button class="purse" data-purse aria-label="Open My Money"><div class="amount num" data-cash></div><div class="label">Money</div></button>
+        <div class="avatar-frame"><div class="avatar" data-avatar></div></div>
+        <div class="who"><h1 data-name></h1><p class="who-line" data-line1></p><p class="who-job"><span class="who-tag" data-line2></span></p></div>
+        <button class="purse" data-purse aria-label="Open My Money"><span class="purse-ico" aria-hidden="true">${PURSE}</span><span class="purse-text"><span class="amount num" data-cash></span><span class="label">Money</span></span></button>
         <button class="icon-btn menu-btn" data-menu aria-label="Menu" aria-haspopup="dialog">${icon('menu')}</button>
       </div>
       <div class="sheet-area">
@@ -91,6 +97,7 @@ export function mountGame(app, hooks) {
       </main>
       <footer class="dock">
         <div class="dock-info">
+          <span class="snap-title"><span class="snap-cam" aria-hidden="true">${CAMERA}</span>Life Snapshot</span>
           <span class="dock-age num" data-dock-age></span>
           <button class="undo-btn" data-undo aria-label="Age down: take back the last year"><span class="undo-pill">${icon('undo')}<small>Age down</small></span></button>
         </div>
@@ -196,7 +203,9 @@ export function mountGame(app, hooks) {
       if (age < 0) return;
       // The milestones of the year, as scrapbook cards, unless a line of the year already told it.
       for (const m of milestonesAt(p, age)) {
-        if (memories >= 2) break;
+        // A turning point the life recorded (a 'life' milestone): its postcard, every one of them.
+        if (m.kind === 'life') { html += turningPointHtml(m); continue; }
+        if (memories >= 2) continue;
         const card = milestoneHtml(m);
         const art = card.match(/data-memory="([a-z]+)"/)[1];
         if (usedArt.has(art)) continue;
@@ -213,7 +222,7 @@ export function mountGame(app, hooks) {
         month = 0;
         memories = 0;
         usedArt = new Set();
-        html += `<section class="age-block${i >= fresh ? ' fresh' : ''}"><h2 class="age-head">Age ${age} <small>${esc(dayOfLife(p, age, 0))}</small></h2>`;
+        html += `<section class="age-block${i >= fresh ? ' fresh' : ''}"><h2 class="age-head"><span class="age-tag">Age ${age}</span> <small>${esc(dayOfLife(p, age, 0))}</small></h2>`;
       }
       // Turns shorter than a year: each part of the year under its own heading.
       if ((entry.month ?? 0) !== month) {
@@ -236,7 +245,10 @@ export function mountGame(app, hooks) {
       // An everyday moment: tap to answer it while its year lasts; after that it is just part of the story.
       const asideOpen = entry.aside?.open && entry.age === p.age;
       if (asideOpen) { html += `<p class="entry aside linked${enter}" data-aside="${i}" role="button" tabindex="0">${esc(entry.text)} <span class="aside-go">Answer ›</span></p>`; return; }
-      html += `<p class="entry ${entry.kind} ${entry.tone}${link}${enter}">${esc(entry.text)}</p>`;
+      // What the player chose, under its small "You chose" tag; a bit of winter in the line gets a snowflake in the margin.
+      const tag = entry.kind === 'choice' ? '<span class="chose-tag">You chose:</span> ' : '';
+      const motif = entry.kind !== 'choice' && WINTER.test(entry.text) ? ' winter' : '';
+      html += `<p class="entry ${entry.kind} ${entry.tone}${motif}${link}${enter}">${tag}${esc(entry.text)}</p>`;
     });
     closeAge();
     journalEl.innerHTML = html;
