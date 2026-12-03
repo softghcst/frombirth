@@ -367,7 +367,8 @@ export function mountGame(app, hooks) {
     }
     if (previous && player().alive) await outcomeModal(previous);
     busy = false;
-    renderHeader();
+    // The whole screen: an everyday moment told as the last thing of the turn is a new line in the story too.
+    render();
     // The button was disabled while the year ran, which drops keyboard focus; give it back.
     if (keepFocus && !document.querySelector('#modal-root .scrim')) yearBtn.focus({ preventScroll: true });
     keepFocus = false;
