@@ -141,7 +141,7 @@ check(normalize({ ...v2 }, 'a').inherited.nose === normalize({ ...v2 }, 'b').inh
 // (Their eyes are the eye shape nearest the ones they had: curation.WITHDRAWN.eyes.)
 const PINNED = { 1: ['eyes_woman_05_hooded', 'nose_adult_13_short_diamond', 'lips_adult_01_soft_smile'], 7: ['eyes_woman_01_round', 'nose_adult_02_button', 'lips_adult_07_heart'],
   42: ['eyes_woman_03_upturned', 'nose_adult_08_low_flat_bridge', 'lips_adult_01_soft_smile'], 99: ['eyes_woman_03_upturned', 'nose_adult_12_tall_bridge', 'lips_adult_01_soft_smile'],
-  314: ['eyes_woman_07_doe', 'nose_adult_15_hooked', 'lips_adult_01_soft_smile'], 2718: ['eyes_woman_07_doe', 'nose_adult_09_gentle_curve', 'lips_adult_10_pout'] };
+  314: ['eyes_woman_01_round', 'nose_adult_15_hooked', 'lips_adult_01_soft_smile'], 2718: ['eyes_woman_01_round', 'nose_adult_09_gentle_curve', 'lips_adult_10_pout'] };
 for (const [i, want] of Object.entries(PINNED)) {
   const got = normalize({ v: 2, inherited: { face: 'oval', eyeShape: 'e' + i, nose: 'n' + i, lips: 'l' + i, brows: 'b' + i, skin: 0 } }, 's' + i).inherited;
   check(['eyes', 'nose', 'lips'].map((k) => got[k]).join() === want.join(), `old save ${i} now has a different face: ${['eyes', 'nose', 'lips'].map((k) => got[k])}`);
@@ -334,7 +334,7 @@ check(normalize({ v: 2, inherited: { face: 'oval' }, style: { hair: 'long_straig
 // 10. The faces on offer: the withdrawn eyes, mouths and noses are gone, saves that used them land on the nearest kept,
 // and the rest are offered and drawn at random exactly as before.
 // The eyes are the eye shapes (curation.EYE_SHAPES), each drawn for a woman, a man, a girl and a boy, and the crying eyes.
-const SHAPES = 'round,almond,upturned,downturned,hooded,monolid,doe,deep_set';
+const SHAPES = 'round,almond,upturned,downturned,hooded,monolid,deep_set';
 check(CUR.EYE_SHAPES.join() === SHAPES, 'the eye shapes have changed');
 const drawn = (who) => CUR.EYE_SHAPES.map((shape, i) => (who.startsWith('kid') ? `eyes_${who}_2${i + 1}_${shape}` : `eyes_${who}_0${i + 1}_${shape}`));
 const drawnEyes = (list) => list.map((e) => e.id ?? e).filter((id) => !/^eyes_kid_/.test(id));  // the kid drawings are checked with the kid head
@@ -375,12 +375,12 @@ check(!CUR.EXPRESSION.grin && !CUR.EXPRESSION.laughing, 'an expression names a w
 
 // 11. A saved face keeps its head, hair and eyes, and is drawn with those files.
 {
-  const saved = JSON.parse(JSON.stringify({ v: 3, inherited: { head: 'head_16_angular', skin: 'umber', eyes: 'eyes_woman_07_doe', eyeColor: 'hazel', brows: 'brows_14', nose: 'nose_17', lips: 'lips_12', hairColor: 'black', hairTexture: 'coily', marks: [], tweaks: { eyeGap: 1 } },
+  const saved = JSON.parse(JSON.stringify({ v: 3, inherited: { head: 'head_16_angular', skin: 'umber', eyes: 'eyes_woman_07_deep_set', eyeColor: 'hazel', brows: 'brows_14', nose: 'nose_17', lips: 'lips_12', hairColor: 'black', hairTexture: 'coily', marks: [], tweaks: { eyeGap: 1 } },
     style: { hair: 'hair_boy_updo_15_headband_puff', jewelry: [], outfit: 'outfit_55_zip_hoodie' } }));
   const a = normalize(saved, 'npc_saved');
-  check(a.inherited.head === 'head_16_angular' && a.style.hair === 'hair_boy_updo_15_headband_puff' && a.inherited.eyes === 'eyes_woman_07_doe' && a.inherited.tweaks.eyeGap === 1, 'a saved face lost its head, hair or eyes');
+  check(a.inherited.head === 'head_16_angular' && a.style.hair === 'hair_boy_updo_15_headband_puff' && a.inherited.eyes === 'eyes_woman_07_deep_set' && a.inherited.tweaks.eyeGap === 1, 'a saved face lost its head, hair or eyes');
   const svg = avatarSvg({ appearance: saved, seed: 'npc_saved', age: 40 });
-  for (const f of ['heads/angular.svg', 'hair/hair_boy_updo_15_headband_puff.svg', 'eyes/eyes_woman_07_doe.svg']) check(svg.includes(f), `a saved face is not drawn with ${f}`);
+  for (const f of ['heads/angular.svg', 'hair/hair_boy_updo_15_headband_puff.svg', 'eyes/eyes_woman_07_deep_set.svg']) check(svg.includes(f), `a saved face is not drawn with ${f}`);
   check(JSON.stringify(saved.inherited.tweaks) === '{"eyeGap":1}', 'drawing a face changed what was saved');
   // A face made today and one loaded from a save are fitted by the same rule.
   const fresh = randomAppearance(8, 'male');

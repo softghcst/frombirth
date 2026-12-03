@@ -35,7 +35,7 @@ NOSE_FIT = (1.3, (256.0, 346.0), (256.0, 327.0))
 LIP_FIT = (1.35, (256.0, 400.0), (256.0, 386.0))
 # A kid mouth's own size as worn on a child (KID_LIP.sizes in js/CharacterAvatar.js; 1 for any other).
 LIP_SIZES = {n: 1.15 for n in ('03_full_lips', '04_thin_smile', '05_cupids_bow', '06_neutral_straight', '07_heart', '08_wide_soft', '10_pout', '11_upturned', '12_soft_downturn')}
-SHAPES = ['round', 'almond', 'upturned', 'downturned', 'hooded', 'monolid', 'doe', 'deep_set']
+SHAPES = ['round', 'almond', 'upturned', 'downturned', 'hooded', 'monolid', 'deep_set']
 KID = {'left': 207.0, 'right': 305.0, 'y': 312.0}
 GROWN = {'left': 210.5, 'right': 301.5}
 FIT = {'round': (0.98, 304.0)}  # shape: (scale, eye centre y); every other shape:

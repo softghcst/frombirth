@@ -121,7 +121,7 @@ export const lipsFor = (id) => id;
  * drawings, and keeps it for life: a man is drawn with the men's drawing of it, a woman with the women's, and a child
  * of 7 to 13 with the kid drawing for their gender (kidEyesFor). So a son with his mother's eyes passes hers on.
  */
-/** The eye shape of an eye id ('eyes_woman_07_doe', 'eyes_kid_boy_27_doe' -> 'doe'), or '' for any other eyes. */
+/** The eye shape of an eye id ('eyes_woman_07_deep_set', 'eyes_kid_boy_27_deep_set' -> 'deep_set'), or '' for any other eyes. */
 export function eyeShape(id) {
   const m = /^eyes_(?:woman|man|kid_girl|kid_boy)_\d+_(.+)$/.exec(id ?? '');
   return m && EYE_SHAPES.includes(m[1]) ? m[1] : '';

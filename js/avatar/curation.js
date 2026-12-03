@@ -57,7 +57,6 @@ export const EYE_SHAPE_TAGS = {
   downturned: ['european', 'south_asian', 'african', 'latino', 'indigenous_australian'],
   hooded: ['european', 'east_asian', 'mena', 'indigenous_americas', 'central_asian'],
   monolid: ['east_asian', 'central_asian', 'southeast_asian', 'indigenous_americas'],
-  doe: ['south_asian', 'mena', 'latino', 'european', 'african'],
   deep_set: ['european', 'mena', 'indigenous_australian', 'central_asian'],
 };
 export const EYE_SHAPES = Object.keys(EYE_SHAPE_TAGS);
@@ -132,7 +131,9 @@ export const WITHDRAWN = {
   eyes: { eyes_6: 'eyes_woman_01_round', eyes_22: 'eyes_woman_01_round', eyes_11: 'eyes_woman_01_round', eyes_8: 'eyes_woman_02_almond',
     eyes_7: 'eyes_woman_02_almond', eyes_24: 'eyes_woman_02_almond', eyes_10: 'eyes_woman_03_upturned', eyes_19: 'eyes_woman_03_upturned',
     eyes_18: 'eyes_woman_04_downturned', eyes_9: 'eyes_woman_05_hooded', eyes_20: 'eyes_woman_06_monolid', eyes_26: 'eyes_woman_06_monolid',
-    eyes_12: 'eyes_woman_06_monolid', eyes_16: 'eyes_woman_07_doe', eyes_25: 'eyes_woman_08_deep_set' },
+    eyes_12: 'eyes_woman_06_monolid', eyes_16: 'eyes_woman_01_round', eyes_25: 'eyes_woman_07_deep_set',
+    // Doe eyes, taken out after the shapes came in, become round ones; deep set moved up into their number.
+    eyes_woman_07_doe: 'eyes_woman_01_round', eyes_woman_08_deep_set: 'eyes_woman_07_deep_set' },
   // The earlier mouths and noses, all taken out when the kid ones were drawn for grown-ups: each becomes the one nearest it.
   lips: { lips_4: 'lips_adult_10_pout', lips_5: 'lips_adult_02_small_round', lips_6: 'lips_adult_03_full_lips', lips_7: 'lips_adult_09_rosebud', lips_8:
     'lips_adult_06_neutral_straight', lips_9: 'lips_adult_01_soft_smile', lips_10: 'lips_adult_08_wide_soft', lips_11: 'lips_adult_07_heart', lips_14:
