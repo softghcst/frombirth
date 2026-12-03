@@ -41,6 +41,8 @@ import { openSettings } from './settings.js';
 const PURSE = '<svg viewBox="0 0 32 32"><rect x="4" y="10" width="24" height="17" rx="4" fill="#C9725A" stroke="#7A3528" stroke-width="1.4"/><path d="M12 10V8a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" fill="none" stroke="#7A3528" stroke-width="1.6"/><path d="M4 16h24" stroke="#7A3528" stroke-width="1.2"/><rect x="14" y="14" width="4" height="5" rx="1" fill="#F2C38B" stroke="#7A3528" stroke-width="1"/></svg>';
 const CAMERA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/><circle cx="18" cy="10.5" r=".5" fill="currentColor"/></svg>';
 /** A line that is about winter (the season, snow) gets a small snowflake doodle beside it, and nothing else. */
+/** Section headings on the tab screens, as paper strips in turn: peach, lavender, sage, gold (css/tabs.css). */
+const LABEL_TONES = ['peach', 'lavender', 'sage', 'gold'];
 const WINTER = /\b(winter|snow|snowed|snowy|snowfall|snowstorm|blizzard|frost)\b/i;
 
 function occupationLine(p) {
@@ -276,6 +278,9 @@ export function mountGame(app, hooks) {
     panelBody.onclick = null;
     tab.render(panelBody, tabApi);
     openSection = sectionize(panelBody, openSection);
+    // The scrapbook skin (css/tabs.css): which tab is open, and a paper color for each section heading in turn.
+    panelEl.dataset.tabPage = tab.id;
+    panelBody.querySelectorAll('.section-label').forEach((l, i) => { l.dataset.tone = LABEL_TONES[i % LABEL_TONES.length]; });
     titleSection(tab);
     // Keyboard focus moves into the section: the tab that opened it is out of sight now.
     if (!wasOpen && !panelEl.contains(document.activeElement)) $('[data-panel-close]').focus({ preventScroll: true });
@@ -300,6 +305,7 @@ export function mountGame(app, hooks) {
   function titleSection(tab) {
     const parts = openSection ? openSection.split(SEP) : [];
     $('[data-panel-title]').textContent = parts.at(-1) ?? tab.title;
+    panelEl.classList.toggle('tab-root', !parts.length); // the tab's own list (its doodle shows), not a section in it
     $('[data-panel-close]').setAttribute('aria-label', parts.length ? `Back to ${parts.at(-2) ?? tab.title}` : 'Back to your life');
   }
   // Back: out of a section to the one around it, then to the tab's list, then out of the tab.

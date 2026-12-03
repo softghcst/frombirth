@@ -498,6 +498,17 @@ function specialCareers(p, list) {
     <p class="muted" style="margin-bottom:10px">${now ? `You are ${esc(special.SPECIAL_BY_ID[now].noun)}. One special career at a time: to start another, leave this one from its page.` : 'Each is a whole career, with a screen of its own.'}</p>
     <div class="nav-group">${rows.join('')}${own.join('')}${useFame}</div></div>`;
 }
+/**
+ * A small note before Find Work when the player has no job: nothing to do, only where they stand, in words for their age.
+ * (Not shown with a job, a part-time job, a special career or a pension: those have their own cards.)
+ */
+function noCareer(p, enrolled) {
+  const [title, line] = p.age < 5 ? ['No Career Yet', "You're just beginning your story. Your career journey will come later!"]
+    : p.age < 15 ? ['No Career Yet', enrolled ? 'For now, school is your work.' : 'For now, your days are for growing up.']
+      : p.age < 18 ? ['No Job Yet', enrolled ? "You're at school and not working right now." : "You're not working right now."]
+        : ['Not Working Right Now', enrolled ? "You're studying and don't have a job at the moment." : "You don't have a job at the moment."];
+  return `<aside class="no-career" role="note" aria-label="${esc(title)}"><span class="nc-mark" aria-hidden="true"></span><div><h3 class="nc-title">${esc(title)}</h3><p>${esc(line)}</p></div></aside>`;
+}
 /** Opposite choices, shown side by side: Study harder | Slack off. */
 const PAIRED = new Set(['study', 'slack', 'skip', 'harder']);
 /** Leaving: restrained, set apart, and confirmed where the game already asks. */
@@ -580,7 +591,7 @@ export default {
     const you = `${employed ? jobCard : ''}${week}${enrolled ? schoolCard : ''}`;
     el.innerHTML = `
       ${you ? `<div class="section-label">You</div>${you}` : ''}
-      ${findWork(p, work)}
+      ${employed ? '' : noCareer(p, enrolled)}${findWork(p, work)}
       ${enrolled && (employed || !showJob) ? '' : `<div class="section-label">More</div>${enrolled ? '' : schoolCard}${!employed && showJob ? jobCard : ''}`}
       ${specialCareers(p, work)}`;
 

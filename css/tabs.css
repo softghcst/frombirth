@@ -1,0 +1,227 @@
+/* ---------- The five tabs as scrapbook pages: Work & School, Holdings, People, Pursuits, Self ----------
+   (js/ui/shell.js marks the open tab on the panel: data-tab-page, and .tab-root while its own list shows.)
+   A skin only: the same rows, headings, locks and buttons, in the same order. The page's tokens are swapped for warm
+   parchment and plum-brown ink, so every row, card and section inside a tab follows without its own rules; in dark mode,
+   a deep plum paper with cream ink instead. Section headings are torn paper strips, rows are divided by stitches, and
+   each tab's heading is a taped paper label with a small doodle. Dialogs (#modal-root) are outside the panel and keep
+   the game's theme. */
+.game .panel[data-tab-page] {
+  --paper: #FBF0DF;
+  --card: #F6E7CF;
+  --raised: #FFF8EC;
+  --ink: #36222D;
+  --muted: #6A4F45;          /* 6:1 on the page */
+  --line: #D6BC98;
+  --line-soft: #E4CFB0;
+  --track: #E6D2B4;
+  --accent: #6E3B62;
+  --accent-soft: #EED9E3;
+  --accent-text: #5A2850;    /* row names: 9:1 on the page */
+  --bad: #9E2B39;
+  --bad-soft: #F4D7D6;
+  --sb-stitch: #C9AC86;
+  --sb-tape: rgba(231, 214, 170, 0.78);
+  --sb-peach: #F6CDB4;
+  --sb-lavender: #DCCAE8;
+  --sb-sage: #CFDDB8;
+  --sb-gold: #F0D79A;
+  --sb-label-ink: #3F2531;
+  --sb-ribbon: #F3DDBE;
+  --sb-highlight: rgba(244, 205, 102, 0.55);
+  --sb-lock: #B9862E;
+  --sb-grain: rgba(120, 84, 40, 0.035);
+  color: var(--ink);
+  background:
+    radial-gradient(120% 60% at 0% 0%, rgba(255, 255, 255, 0.55), transparent 60%),
+    radial-gradient(90% 50% at 100% 100%, rgba(214, 178, 130, 0.22), transparent 70%),
+    repeating-linear-gradient(0deg, var(--sb-grain) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, var(--sb-grain) 0 1px, transparent 1px 4px),
+    var(--paper);
+  border-top: 0;
+}
+/* Dark: a deep plum page with cream ink (the system's choice unless the player chose light, or dark chosen). */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .game .panel[data-tab-page] {
+    --paper: #2A1D2A; --card: #352536; --raised: #423045; --ink: #F8ECDF; --muted: #D3BFB4;
+    --line: #67495F; --line-soft: #4E374B; --track: #574057; --accent: #D9AACB; --accent-soft: #563953; --accent-text: #F1D3E6;
+    --bad: #F5959C; --bad-soft: #4E2A3A;
+    --sb-stitch: #7A5872; --sb-tape: rgba(214, 190, 150, 0.32);
+    --sb-peach: #6B4038; --sb-lavender: #4F3A62; --sb-sage: #3F4C33; --sb-gold: #5E4A24; --sb-label-ink: #FBEEDF;
+    --sb-ribbon: #4A3346; --sb-highlight: rgba(217, 162, 61, 0.34); --sb-lock: #E0B465; --sb-grain: rgba(255, 230, 200, 0.025);
+    background: repeating-linear-gradient(0deg, var(--sb-grain) 0 1px, transparent 1px 3px), radial-gradient(90% 50% at 100% 100%, rgba(120, 70, 100, 0.25), transparent 70%), var(--paper);
+  }
+}
+:root[data-theme="dark"] .game .panel[data-tab-page] {
+  --paper: #2A1D2A; --card: #352536; --raised: #423045; --ink: #F8ECDF; --muted: #D3BFB4;
+  --line: #67495F; --line-soft: #4E374B; --track: #574057; --accent: #D9AACB; --accent-soft: #563953; --accent-text: #F1D3E6;
+  --bad: #F5959C; --bad-soft: #4E2A3A;
+  --sb-stitch: #7A5872; --sb-tape: rgba(214, 190, 150, 0.32);
+  --sb-peach: #6B4038; --sb-lavender: #4F3A62; --sb-sage: #3F4C33; --sb-gold: #5E4A24; --sb-label-ink: #FBEEDF;
+  --sb-ribbon: #4A3346; --sb-highlight: rgba(217, 162, 61, 0.34); --sb-lock: #E0B465; --sb-grain: rgba(255, 230, 200, 0.025);
+    background: repeating-linear-gradient(0deg, var(--sb-grain) 0 1px, transparent 1px 3px), radial-gradient(90% 50% at 100% 100%, rgba(120, 70, 100, 0.25), transparent 70%), var(--paper);
+}
+
+/* ---------- The page heading: the back button as a plum flag, the title on a taped paper ribbon ---------- */
+.panel[data-tab-page] .panel-head { position: relative; gap: 10px; padding: 12px 70px 10px 10px; min-height: 64px; }
+.panel[data-tab-page] .panel-head .back-btn {
+  flex: none; width: 44px; height: 44px; border-radius: 4px 0 0 4px; color: #FBEEDF;
+  background: linear-gradient(180deg, #6A3560, #4B2443);
+  clip-path: polygon(0 0, 78% 0, 100% 50%, 78% 100%, 0 100%);
+  box-shadow: none; padding-right: 6px;
+}
+.panel[data-tab-page] .panel-head .back-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; clip-path: none; border-radius: 6px; }
+.panel[data-tab-page] .panel-head h2 {
+  position: relative; min-width: 0; max-width: 100%; padding: 5px 18px 6px 14px;
+  font-family: var(--serif); font-weight: 600; font-size: clamp(1.2rem, 5.6vw, 1.5rem); line-height: 1.15; color: var(--ink);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.25), transparent), var(--sb-ribbon);
+  /* torn ends */
+  clip-path: polygon(0 6%, 3% 0, 97% 4%, 100% 22%, 98% 50%, 100% 78%, 97% 100%, 2% 96%, 0 70%, 1.5% 40%);
+  transform: rotate(-0.6deg);
+  overflow-wrap: anywhere;
+}
+/* A strip of tape over the ribbon's corner (drawn on the head, so the ribbon's torn edge does not cut it). */
+.panel[data-tab-page] .panel-head::before {
+  content: ""; position: absolute; left: 50px; top: 6px; width: 46px; height: 14px; transform: rotate(-8deg);
+  background: var(--sb-tape); box-shadow: 0 1px 1px rgba(80, 50, 20, 0.12); pointer-events: none;
+}
+/* The tab's doodle, on its own list only. */
+.panel[data-tab-page].tab-root .panel-head::after {
+  content: ""; position: absolute; right: 14px; top: 50%; width: 52px; height: 44px; transform: translateY(-50%) rotate(4deg);
+  background: no-repeat center/contain; pointer-events: none; opacity: 0.95;
+}
+.panel[data-tab-page="work"].tab-root .panel-head::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 44' fill='none' stroke='%235A3A35' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M7 30h36l2 6H9z' fill='%23D98B63'/%3E%3Cpath d='M9 36h36' /%3E%3Cpath d='M12 30v-7h30v7' fill='%23F7EBD5'/%3E%3Cpath d='M10 23l3-7h30l-1 7z' fill='%23627FA0'/%3E%3Cpath d='M15 19h24M14 33h26' stroke-width='1'/%3E%3Cpath d='M44 8l2-4M48 12l3-1M40 7l-1-4' stroke='%23C9962F'/%3E%3C/svg%3E"); }
+.panel[data-tab-page="holdings"].tab-root .panel-head::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 44' fill='none' stroke='%235A3A35' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M10 22L26 8l16 14' fill='%23C9573E'/%3E%3Cpath d='M13 20v18h26V20' fill='%23F3DDB4'/%3E%3Cpath d='M22 38v-9h8v9' fill='%23A86B45'/%3E%3Cpath d='M15 25h5v4h-5zM32 25h5v4h-5z' fill='%23BFD3E6'/%3E%3Cpath d='M34 12v-4h4v7' fill='%23A86B45'/%3E%3Cpath d='M42 38c2-5 6-6 7-3M6 38c-1-4 2-7 5-5' stroke='%236B7A36'/%3E%3Cpath d='M4 38h44'/%3E%3C/svg%3E"); }
+.panel[data-tab-page="people"].tab-root .panel-head::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 44' fill='none' stroke='%235A3A35' stroke-width='1.5' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M4 12l22-5 4 22-22 5z' fill='%23FFF8EC'/%3E%3Cpath d='M8 13l15-3 3 15-15 3z' fill='%23DCCAE8'/%3E%3Ccircle cx='16' cy='17' r='3' fill='%23F3C9A8'/%3E%3Cpath d='M11 26c1-4 9-6 11-2'/%3E%3Cpath d='M26 10l21 3-3 23-21-3z' fill='%23FFF8EC'/%3E%3Cpath d='M30 14l13 2-2 15-13-2z' fill='%23CFDDB8'/%3E%3Ccircle cx='36' cy='20' r='3' fill='%23E5B48E'/%3E%3Cpath d='M31 29c1-4 8-4 9 0'/%3E%3Cpath d='M20 5l8 2' stroke='%23D6BC98' stroke-width='4'/%3E%3C/svg%3E"); }
+.panel[data-tab-page="pursuits"].tab-root .panel-head::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 44' fill='none' stroke='%235A3A35' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M30 3l12 12-12 14-12-14z' fill='%23F0B37E'/%3E%3Cpath d='M30 3v26M18 15h24' stroke-width='1.1'/%3E%3Cpath d='M30 29c-3 4 2 6-1 9s-6 2-8 4'/%3E%3Cpath d='M27 34l-3-1 1 3zM22 40l-3-1 1 3z' fill='%23C9573E'/%3E%3Cpath d='M8 30c2-3 5-3 6 0M5 36c4-2 7-1 9 2' stroke='%236B7A36'/%3E%3Cpath d='M46 30l1.5 3 3 .5-2.2 2 .6 3-2.9-1.5-2.9 1.5.6-3-2.2-2 3-.5z' fill='%23F0D79A' stroke-width='1.1'/%3E%3C/svg%3E"); }
+.panel[data-tab-page="self"].tab-root .panel-head::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 44' fill='none' stroke='%235A3A35' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M8 8l26-2 3 32-26 2z' fill='%23FFF8EC'/%3E%3Cpath d='M14 15h15M14 20h16M15 25h12M15 30h14' stroke='%23B79A7A' stroke-width='1.1'/%3E%3Cpath d='M9 12h-3M9 18h-3M10 24h-3M10 30h-3M11 36h-3' stroke-width='1.2'/%3E%3Cpath d='M46 6l3 3-17 22-5 2 1-5z' fill='%23F0C35A'/%3E%3Cpath d='M43 10l3 3M28 28l3 3'/%3E%3C/svg%3E"); }
+
+/* ---------- Section headings: small torn paper strips, in turn peach, lavender, sage and gold ---------- */
+.panel[data-tab-page] .section-label {
+  display: block; width: fit-content; max-width: calc(100% - 28px); margin: 16px 0 6px 12px; padding: 4px 14px 4px 11px;
+  font-family: var(--sans); font-size: 0.72rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--sb-label-ink); background: var(--sb-peach);
+  clip-path: polygon(0 8%, 4% 0, 96% 6%, 100% 30%, 98% 64%, 100% 100%, 5% 94%, 0 100%, 2% 50%);
+  transform: rotate(-0.8deg);
+}
+.panel[data-tab-page] .section-label[data-tone="lavender"] { background: var(--sb-lavender); transform: rotate(0.6deg); }
+.panel[data-tab-page] .section-label[data-tone="sage"] { background: var(--sb-sage); }
+.panel[data-tab-page] .section-label[data-tone="gold"] { background: var(--sb-gold); transform: rotate(0.5deg); }
+.panel[data-tab-page] .card .section-label { margin-left: 0; }
+
+/* ---------- Lists: the same compact rows, divided by stitches ---------- */
+.panel[data-tab-page] .panel-body .nav-group,
+.panel[data-tab-page] .panel-body .card,
+.panel[data-tab-page] .panel-body .worth-hero,
+.panel[data-tab-page] .rel-grid { border-color: transparent; border-bottom: 1.5px dashed var(--sb-stitch); }
+.panel[data-tab-page] .panel-body .nav-group,
+.panel[data-tab-page] .panel-body .section-label + .nav-group,
+.panel[data-tab-page] .panel-body .section-label + .rel-grid { border-top: 1.5px dashed var(--sb-stitch); }
+.panel[data-tab-page] .nav-group .nav-row + .nav-row,
+.panel[data-tab-page] .rel-grid .row + .row,
+.panel[data-tab-page] .panel-body > .row + .row { border-top: 1px dashed var(--sb-stitch); }
+.panel[data-tab-page] .nav-group .nav-row,
+.panel[data-tab-page] .rel-grid .row { margin-inline: 8px; width: calc(100% - 16px); padding-inline: 8px; }
+@media (hover: hover) {
+  .panel[data-tab-page] .nav-row:hover:not(:disabled), .panel[data-tab-page] .row:hover:not(:disabled) { background: color-mix(in srgb, var(--sb-gold) 26%, transparent); }
+}
+.panel[data-tab-page] .nav-row:active:not(:disabled), .panel[data-tab-page] .row:active:not(:disabled) { background: color-mix(in srgb, var(--sb-gold) 42%, transparent); }
+.panel[data-tab-page] .nr-label, .panel[data-tab-page] .row .main strong { font-family: var(--serif); font-weight: 600; font-size: 1.02rem; letter-spacing: 0.005em; }
+.panel[data-tab-page] .nr-main small { color: var(--muted); }
+.panel[data-tab-page] .nr-chev { stroke: var(--ink); opacity: 0.75; }
+
+/* Not open yet: still readable, with its reason, and a small brass padlock. */
+.panel[data-tab-page] .nav-row.locked, .panel[data-tab-page] .nav-row:disabled { opacity: 1; }
+.panel[data-tab-page] .nav-row.locked .nr-label { color: var(--ink); opacity: 0.72; }
+.panel[data-tab-page] .nav-row.locked .nr-main small { color: var(--muted); }
+.panel[data-tab-page] .nav-row.locked .nr-icon { filter: saturate(0.55) sepia(0.25); opacity: 0.72; }
+.panel[data-tab-page] .nav-row.locked .nr-lock {
+  width: 18px; height: 20px; font-size: 0; opacity: 1; color: transparent;
+  background: no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 20'%3E%3Cpath d='M5 9V6a4 4 0 0 1 8 0v3' fill='none' stroke='%23B9862E' stroke-width='2'/%3E%3Crect x='2' y='8.5' width='14' height='10.5' rx='2' fill='%23E5B85B' stroke='%23946823' stroke-width='1.2'/%3E%3Ccircle cx='9' cy='13' r='1.6' fill='%23946823'/%3E%3Cpath d='M9 14v2.4' stroke='%23946823' stroke-width='1.4'/%3E%3C/svg%3E");
+}
+@media (forced-colors: active) { .panel[data-tab-page] .nav-row.locked .nr-lock { font-size: 0.85rem; background: none; color: CanvasText; } }
+
+/* Cards that open as sections inside a tab: paper, not lilac. */
+.panel[data-tab-page] .sec-body.shown .card, .panel[data-tab-page] .card .card { background: var(--card); border: 1px solid var(--line-soft); border-radius: 6px; }
+
+/* ---------- People: the real portraits, in a little photo mat ---------- */
+.panel[data-tab-page="people"] .rel-card .avatar {
+  box-shadow: 0 0 0 3px var(--raised), 0 0 0 4px var(--line), 0 2px 5px 2px rgba(60, 30, 20, 0.18);
+}
+.panel[data-tab-page="people"] .rel-card:nth-child(even) .avatar { transform: rotate(-3deg); }
+.panel[data-tab-page="people"] .rel-card:nth-child(odd) .avatar { transform: rotate(2deg); }
+.panel[data-tab-page="people"] .rel-card .main .rel-role { color: var(--accent-text); }
+.panel[data-tab-page="people"] .rel-card .side .pct { font-family: var(--serif); }
+
+/* ---------- Holdings: net worth and cash as a notebook page, highlighted ---------- */
+.panel[data-tab-page] .panel-body .worth-hero {
+  position: relative; margin: 6px 12px 10px; padding: 12px 14px 12px 22px; border: 1px solid var(--line-soft); border-radius: 4px;
+  background:
+    linear-gradient(90deg, transparent 12px, rgba(201, 87, 62, 0.35) 12px 13.5px, transparent 13.5px),
+    repeating-linear-gradient(180deg, transparent 0 21px, color-mix(in srgb, var(--line) 55%, transparent) 21px 22px),
+    var(--raised);
+  box-shadow: 0 1px 2px rgba(60, 30, 20, 0.12);
+}
+.panel[data-tab-page] .worth-hero::after { /* a strip of tape at the top */
+  content: ""; position: absolute; top: -7px; left: 50%; width: 54px; height: 14px; transform: translateX(-50%) rotate(-3deg);
+  background: var(--sb-tape); pointer-events: none;
+}
+.panel[data-tab-page] .worth-hero > div + div { border-left: 1.5px dashed var(--sb-stitch); padding-left: 12px; }
+.panel[data-tab-page] .worth-hero small { display: block; width: fit-content; padding: 2px 8px; margin-bottom: 4px; color: var(--sb-label-ink); background: var(--sb-gold); letter-spacing: 0.1em; transform: rotate(-1deg); }
+.panel[data-tab-page] .worth-hero strong, .panel[data-tab-page] .worth-hero span {
+  color: var(--ink); padding: 0 3px;
+  background: linear-gradient(180deg, transparent 52%, var(--sb-highlight) 52% 90%, transparent 90%);
+}
+.panel[data-tab-page] .worth-hero span.neg { color: var(--bad); }
+.panel[data-tab-page] .worth-hero > div:last-child small { margin-left: auto; }
+.panel[data-tab-page] .worth-hero > div:last-child span { display: inline-block; }
+
+/* ---------- Work: the small note when there is no job ---------- */
+.no-career {
+  position: relative; display: flex; align-items: center; gap: 12px; margin: 14px 16px 6px; padding: 12px 14px;
+  background: #F9E2D9; color: #3A2430; border: 1px solid #E8C5B6; border-radius: 4px;
+  clip-path: polygon(0 3%, 2% 0, 50% 2%, 98% 0, 100% 4%, 99% 50%, 100% 96%, 97% 100%, 50% 98%, 3% 100%, 0 97%, 1% 50%);
+  box-shadow: 0 1px 2px rgba(60, 30, 20, 0.12);
+}
+.no-career::before { /* tape */
+  content: ""; position: absolute; top: 0; left: 18px; width: 52px; height: 12px; transform: rotate(-5deg);
+  background: rgba(231, 214, 170, 0.85); pointer-events: none;
+}
+.no-career .nc-mark {
+  flex: none; width: 34px; height: 34px;
+  background: no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34' fill='none' stroke='%235A3A35' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17 30V17'/%3E%3Cpath d='M17 20c-6 0-9-4-9-8 5 0 9 3 9 8zM17 17c0-6 4-9 9-9 0 5-4 9-9 9z' fill='%23B8C98F'/%3E%3Cpath d='M9 30h16'/%3E%3Cpath d='M27 2l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.3-2.4 1.3.5-2.6-1.9-1.8 2.6-.4z' fill='%23F0D79A' stroke-width='1'/%3E%3C/svg%3E");
+}
+.no-career > div { min-width: 0; border-left: 1.5px dashed #C9A38F; padding-left: 12px; }
+.no-career .nc-title { font-family: var(--serif); font-weight: 600; font-size: 1.08rem; line-height: 1.2; margin: 0 0 2px; color: #36222D; }
+.no-career p { margin: 0; font-size: 0.88rem; line-height: 1.35; color: #4E3540; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .no-career { background: #4A3040; border-color: #6A4A5C; color: #F8ECDF; }
+  :root:not([data-theme="light"]) .no-career .nc-title { color: #FBEEDF; }
+  :root:not([data-theme="light"]) .no-career p { color: #E8D6CC; }
+  :root:not([data-theme="light"]) .no-career > div { border-left-color: #7A5872; }
+  :root:not([data-theme="light"]) .no-career::before { background: rgba(214, 190, 150, 0.4); }
+}
+:root[data-theme="dark"] .no-career { background: #4A3040; border-color: #6A4A5C; color: #F8ECDF; }
+:root[data-theme="dark"] .no-career .nc-title { color: #FBEEDF; }
+:root[data-theme="dark"] .no-career p { color: #E8D6CC; }
+:root[data-theme="dark"] .no-career > div { border-left-color: #7A5872; }
+:root[data-theme="dark"] .no-career::before { background: rgba(214, 190, 150, 0.4); }
+
+/* ---------- Self: End This Life, sober and clear ---------- */
+.panel[data-tab-page="self"] .panel-body > .btn.danger[data-end] {
+  margin: 20px 16px 8px; width: calc(100% - 32px); min-height: 48px; border: 2px solid var(--bad); border-radius: 8px;
+  background: transparent; color: var(--bad); font-family: var(--serif); font-weight: 700; font-size: 1.05rem;
+}
+@media (hover: hover) { .panel[data-tab-page="self"] .panel-body > .btn.danger[data-end]:hover { background: var(--bad-soft); } }
+
+/* In dark mode each doodle sits on a scrap of paper, so its ink still shows. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .panel[data-tab-page].tab-root .panel-head::after { background-color: #EAD9BC; background-size: 82%; border-radius: 3px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4); }
+}
+:root[data-theme="dark"] .panel[data-tab-page].tab-root .panel-head::after { background-color: #EAD9BC; background-size: 82%; border-radius: 3px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4); }
+
+/* Small phones: a little tighter, the doodle smaller. */
+@media (max-width: 360px) {
+  .panel[data-tab-page] .panel-head { padding-right: 52px; }
+  .panel[data-tab-page].tab-root .panel-head::after { width: 40px; height: 34px; right: 8px; }
+}
+@media (prefers-reduced-motion: reduce) { .panel[data-tab-page] .nr-chev { transition: none; } }
