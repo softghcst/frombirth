@@ -3,11 +3,11 @@
 // creator (every feature), the in-game salon (styling only) and the avatar
 // lab page. Each feature has its own row of options, the portrait updates on
 // every tap, and nothing is saved until the caller's confirm handler runs.
-import { CATALOG, normalize, part, stylesFor, fittedFor, TWEAKS, shownTweaks, lipsFor, eyesFor, hairSuitsGender, resolveLook, hairTextureOf } from './catalog.js';
+import { CATALOG, normalize, part, stylesFor, fittedFor, TWEAKS, shownTweaks, lipsFor, eyesFor, browsFor, hairSuitsGender, resolveLook, hairTextureOf } from './catalog.js';
 import { avatarSvg } from './render.js';
 import { randomAppearance, defaultStyle, cloneAppearance, fitHairToTexture } from './inherit.js';
 import { rng } from '../rng.js';
-import { ELDER_BROWS, ELDER_HAIR_AGE, BABY_HAIR_BY_TEXTURE, KID_BROWS, KID_NOSES, KID_LIPS } from './curation.js';
+import { ELDER_HAIR_AGE, BABY_HAIR_BY_TEXTURE, KID_NOSES, KID_LIPS } from './curation.js';
 import { elderHair, ageStage, outfitPhoto } from '../CharacterAvatar.js';
 import { kidsMayWear } from './fittedHair.js';
 import { MAKEUP_AGE } from '../CharacterAvatar.js';
@@ -19,7 +19,7 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '
 const ZOOM = { eyes: '146 214 220 160', brows: '146 196 220 140', nose: '196 290 120 110', lips: '186 336 140 100', glasses: '126 214 260 170',
   makeup: '126 206 260 230', marks: '126 206 260 230', jewelry: '70 220 372 330', outfit: '20 360 472 220', hat: '40 -10 432 380', browStyle: '146 196 220 140', beard: '136 316 240 190' };
 // The same on the kid head (the child's eyes, brows, nose and mouth are drawn on its template).
-const KID_ZOOM = { eyes: '164 222 184 184', kidBrows: '170 196 172 172', kidNose: '213 300 86 86', kidLips: '206 352 100 100' };
+const KID_ZOOM = { eyes: '164 222 184 184', brows: '170 196 172 172', kidNose: '213 300 86 86', kidLips: '206 352 100 100' };
 /** An option's name as shown: a child's ones without the "Kid" in front, in title case ("Kid dino tee" is "Dino Tee"). */
 const shownName = (name) => (/^Kid /.test(name ?? '') ? name.slice(4).replace(/\b\w/g, (ch) => ch.toUpperCase()) : name);
 
@@ -54,7 +54,6 @@ const CONTROLS = {
   babyOutfit: { label: 'Baby outfit', half: 'style', kind: 'thumb', young: true },
   kidHair: { label: 'Hairstyle as a child', half: 'style', kind: 'thumb', filter: true, young: true },
   kidOutfit: { label: 'Outfit as a child', half: 'style', kind: 'thumb', young: true },
-  kidBrows: { label: 'Eyebrows', half: 'style', kind: 'thumb', young: true },
   kidNose: { label: 'Nose', half: 'style', kind: 'thumb', young: true },
   kidLips: { label: 'Mouth', half: 'style', kind: 'thumb', young: true },
 };
@@ -68,7 +67,7 @@ const STAGES = {
   // Children's clothes are drawn in their own colors, so they take no outfit color. A child's eyes, brows and nose are
   // the ones drawn for the kid head (when there are some), and its nose is worn as drawn, so it has no size to set.
   baby: { swap: { hair: 'babyHair', outfit: 'babyOutfit' }, drop: ['head', 'eyes', 'brows', 'lips', 'lipColor', 'hairDye', 'glasses', 'jewelry', 'makeup', 'outfitColor'], tweaks: ['noseSize'] },
-  kid: { swap: { hair: 'kidHair', outfit: 'kidOutfit', brows: 'kidBrows', nose: 'kidNose', lips: 'kidLips' }, drop: ['head', 'lipColor', 'makeup', 'outfitColor'], tweaks: ['lipSize'] },
+  kid: { swap: { hair: 'kidHair', outfit: 'kidOutfit', nose: 'kidNose', lips: 'kidLips' }, drop: ['head', 'lipColor', 'makeup', 'outfitColor'], tweaks: ['lipSize'] },
 };
 const stageOf = (years) => { const s = ageStage(years); return s === 'baby' || s === 'toddler' ? 'baby' : s === 'kid' ? 'kid' : 'adult'; };
 
@@ -103,12 +102,12 @@ export function mountAppearanceEditor(el, o = {}) {
   const shownAge = () => (preview === 'now' ? age : preview);
   const outfitsFor = (key) => (CATALOG[key] ?? []).length;
   const kidSex = o.gender === 'female' ? 'female' : 'male';
-  const kidDrawn = (key) => (key === 'kidBrows' ? KID_BROWS[kidSex] ?? [] : key === 'kidLips' ? KID_LIPS : KID_NOSES).length;
+  const kidDrawn = (key) => (key === 'kidLips' ? KID_LIPS : KID_NOSES).length;
   const usable = (key, stage) => (scope === 'all' || CONTROLS[key].half === 'style') && (CONTROLS[key].young || age >= (CONTROLS[key].minAge ?? 0))
     && (stage === 'adult' || !STAGES[stage].drop.includes(key))
     && (!['outfit', 'babyOutfit', 'kidOutfit'].includes(key) || outfitsFor(key))  // no outfit row while there are none for that age
     && (key !== 'outfitColor' || outfitsFor(stage === 'adult' ? 'outfit' : STAGES[stage].swap.outfit))
-    && (!['kidBrows', 'kidNose', 'kidLips'].includes(key) || kidDrawn(key));  // a child's own row, once some are drawn
+    && (!['kidNose', 'kidLips'].includes(key) || kidDrawn(key));  // a child's own row, once some are drawn
   // scope 'tweaks' is the surgeon's: only proportions, and they are worn rather than born with.
   const tabsFor = (stage) => {
     if (scope === 'tweaks') return [{ id: 'shape', name: 'Proportions', keys: [], tweaks: TWEAKS.map((k) => k.id) }];
@@ -141,7 +140,6 @@ export function mountAppearanceEditor(el, o = {}) {
     if (key === 'kidHair') return optionsFor('hair').filter((h) => CATALOG.kidHair.some((k) => k.id === h.id));
     // A child's brows: the ones drawn for their gender; a nose: any of the kid noses. (Their eyes are the grown-up's shape.)
     const sex = o.gender === 'female' ? 'female' : 'male';
-    if (key === 'kidBrows') return (KID_BROWS[sex] ?? []).map((id) => part('kidBrows', id)).filter(Boolean);
     if (key === 'kidNose') return KID_NOSES.map((id) => part('kidNose', id)).filter(Boolean);
     if (key === 'kidLips') return KID_LIPS.map((id) => part('kidLips', id)).filter(Boolean);
     if (key === 'hair') {
@@ -157,8 +155,7 @@ export function mountAppearanceEditor(el, o = {}) {
     if (key === 'lips') list = list.filter((x) => lipsFor(x.id, o.gender) === x.id);
     if (key === 'eyes') list = list.filter((x) => eyesFor(x.id, o.gender) === x.id);  // each shape once, drawn for their gender
     // The bushy brows of old age are an old man's.
-    if (key === 'brows' && o.gender === 'female') list = list.filter((x) => x.id !== ELDER_BROWS);
-    if (key === 'browStyle') list = list.filter((x) => x.id !== ELDER_BROWS);  // nobody asks for an old man's brows
+    if (key === 'brows' || key === 'browStyle') list = list.filter((x) => browsFor(x.id, o.gender) === x.id);  // each brow shape once, drawn for their gender
     return list;
   };
 
@@ -167,9 +164,9 @@ export function mountAppearanceEditor(el, o = {}) {
     const current = a[c.half][key];
     const look = c.young ? resolveLook(a, seed, o.gender) : null;
     const shown = key === 'babyHair' ? look.babyHair : key === 'babyOutfit' ? look.babyClothes : key === 'kidOutfit' ? look.kidClothes
-      : key === 'kidBrows' ? look.kidDrawnBrows : key === 'kidNose' ? look.kidDrawnNose : key === 'kidLips' ? look.kidDrawnLips
+      : key === 'kidNose' ? look.kidDrawnNose : key === 'kidLips' ? look.kidDrawnLips
       : key === 'kidHair' ? (look.kidHairChosen || look.kidHair ? look.kidHair : a.style.hair)
-      : key === 'lips' ? lipsFor(current, o.gender) : key === 'eyes' ? eyesFor(current, o.gender) : key === 'hair' ? elderHair(current, { age, gender: o.gender, keepHair: a.style.keepHair, texture: a.inherited.hairTexture }) : current;
+      : key === 'lips' ? lipsFor(current, o.gender) : key === 'eyes' ? eyesFor(current, o.gender) : key === 'brows' || key === 'browStyle' ? browsFor(current, o.gender) : key === 'hair' ? elderHair(current, { age, gender: o.gender, keepHair: a.style.keepHair, texture: a.inherited.hairTexture }) : current;
     const isOn = (id) => (c.multi ? current.includes(id) : shown === id);
     // Thumbnails show the person at the age being looked at; a baby's or child's face is drawn whole.
     const thumbBox = (k) => (stageOf(shownAge()) === 'adult' ? ZOOM[k] : stageOf(shownAge()) === 'kid' ? KID_ZOOM[k] : undefined);

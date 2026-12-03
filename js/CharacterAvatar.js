@@ -546,8 +546,9 @@ export function characterAvatarSvg(look, ctx = {}, opts = {}) {
     kidShade && KID_SHADE.hair && d.hair ? `<g clip-path="url(#pw-face-${n})" style="mix-blend-mode:multiply"><g transform="translate(-2 5)" filter="url(#pw-sil-${n})">${hairLayer(`pw-front-${n}`)}</g></g>` : '',
     // Eyes drawn on the kid template are placed as drawn; any others are fitted to this face.
     /^eyes_kid_/.test(d.eyes ?? '') ? pair(d.eyes, kid.eyeL, kid.eyeR, weigh(READABLE.line)) : pair(d.eyes, f.eyesL, f.eyesR, weigh(READABLE.line)),
-    // A baby's, toddler's or child's brows: one soft pair, lifted, set as wide as their eyes.
-    /^brows_kid_/.test(d.eyebrows ?? '') ? pair(d.eyebrows, kid.browL, kid.browR) : youngFace ? pair(d.eyebrows, f.browsL, f.browsR) : use(d.eyebrows, f.eyebrows),
+    // Brows, as a pair over the eyes: a child's drawn on the kid head as drawn; anyone else's set as wide as their eyes,
+    // and as high (a baby's and toddler's lifted clear of their big eyes).
+    /^brows_kid_/.test(d.eyebrows ?? '') ? pair(d.eyebrows, kid.browL, kid.browR) : pair(d.eyebrows, f.browsL, f.browsR),
     use(d.nose, `${/^nose_kid_/.test(d.nose ?? '') ? kid.nose : f.nose ?? ''}${deep ? ` style="--line-ink:${READABLE.noseInk};--line-width:${n1(READABLE.nose * deep)}"` : ''}`),
     // A beard sits under the mouth, so a full one does not swallow it.
     d.beard && (ctx.age ?? 25) >= 16 ? use(d.beard, f.beard) : '',

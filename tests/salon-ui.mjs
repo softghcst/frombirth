@@ -112,9 +112,10 @@ check(shops.barberReplies.includes('Beard grooming') && shops.barberReplies.incl
 check(shops.salonReplies.includes('Makeup') && shops.salonReplies.includes('Eyebrows') && !shops.salonReplies.includes('Beard grooming'), `the salon offers makeup and eyebrows (${shops.salonReplies})`);
 // Shaped brows are worn over the ones born with, paid for, and kept.
 const brows = await page.evaluate(async () => {
-  const { store } = await import('/js/state.js'); const { normalize, resolveLook, CATALOG } = await import('/js/avatar/catalog.js'); const salon = await import('/js/engine/salon.js');
+  const { store } = await import('/js/state.js'); const { normalize, resolveLook, CATALOG, browsFor } = await import('/js/avatar/catalog.js'); const salon = await import('/js/engine/salon.js');
   const p = store.state.player; p.appearance = normalize(p.appearance, p.id);
-  const born = p.appearance.inherited.brows; const shape = CATALOG.browStyle.find((b) => b.id !== born).id;
+  // (a brow shape is drawn for the person's gender: one of theirs, not the one they were born with)
+  const born = p.appearance.inherited.brows; const shape = CATALOG.browStyle.find((b) => browsFor(b.id, p.gender) === b.id && b.id !== browsFor(born, p.gender)).id;
   const next = JSON.parse(JSON.stringify(p.appearance)); next.style.browStyle = shape;
   const q = salon.salonQuote(next); const r = salon.applySalon(next);
   return { line: q.lines.map((l) => l.label).join(), ok: r.ok, born: p.appearance.inherited.brows === born, worn: resolveLook(p.appearance, p.id, p.gender).eyebrows === shape, shape };

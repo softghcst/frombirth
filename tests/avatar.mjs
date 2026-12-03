@@ -585,7 +585,8 @@ const ADULT_LIPS = AVATAR_MANIFEST.lips.filter((l) => !/^lips_kid_/.test(l.id));
 // 17. Brows: the withdrawn ones are gone and saves that had them get the nearest kept; the sad brows are only ever an
 // expression, worn while mood is low; and the bushy brows of old age come to old men.
 {
-  const gone = ['brows_02', 'brows_03', 'brows_7', 'brows_13', 'brows_17_puppy', 'brows_18_unibrow', 'brows_19_glam_arch', 'brows_22_skeptical'];
+  const gone = Object.keys(CUR.WITHDRAWN.brows).filter((id) => id !== CUR.EXPRESSION.sadBrows);
+  check(gone.length === 21, `the withdrawn brows have changed (${gone.length})`);
   for (const id of gone) {
     check(!PART_BY_ID[id] && !CATALOG.brows.some((b) => b.id === id), `${id} is still offered`);
     const kept = normalize({ v: 3, inherited: { brows: id } }, 'b').inherited.brows;
@@ -594,11 +595,26 @@ const ADULT_LIPS = AVATAR_MANIFEST.lips.filter((l) => !/^lips_kid_/.test(l.id));
   const sad = CUR.EXPRESSION.sadBrows;
   check(PART_BY_ID[sad] && !CATALOG.brows.some((b) => b.id === sad) && !CUR.RESTING.eyebrows.includes(sad), 'the sad brows are offered as a resting face');
   check(normalize({ v: 3, inherited: { brows: sad } }, 'b').inherited.brows === CUR.WITHDRAWN.brows[sad], 'a save with the sad brows keeps them for good');
-  const browsAt = (mood, age = 30, gender = 'female') => dressFor(resolveLook({ v: 3, inherited: { brows: 'brows_10' } }, 'x', gender), { age, gender, mood }).eyebrows;
-  check(browsAt(CUR.LOW_MOOD.sad) === sad && browsAt(5) === sad && browsAt(CUR.LOW_MOOD.sad + 1) === 'brows_10' && browsAt(60) === 'brows_10', 'sad brows do not follow low mood');
+  const browsAt = (mood, age = 30, gender = 'female') => dressFor(resolveLook({ v: 3, inherited: { brows: 'brows_woman_02_straight_soft' } }, 'x', gender), { age, gender, mood }).eyebrows;
+  check(browsAt(CUR.LOW_MOOD.sad) === sad && browsAt(5) === sad && browsAt(CUR.LOW_MOOD.sad + 1) === 'brows_woman_02_straight_soft' && browsAt(60) === 'brows_woman_02_straight_soft', 'sad brows do not follow low mood');
   check(browsAt(5, 8) === sad && browsAt(5, 1) === CUR.BABY_BROWS, 'a sad child, or a baby, has the wrong brows');
-  check(dressFor(resolveLook({ v: 3, inherited: { brows: 'brows_10' } }, 'x', 'female'), { age: 30, gender: 'female', mood: 5 }).eyes === CUR.EXPRESSION.crying, 'a very unhappy face does not cry');
-  check(browsAt(60, 90, 'male') === CUR.ELDER_BROWS && browsAt(60, 90, 'female') === 'brows_10' && browsAt(60, 70, 'male') === 'brows_10', 'the bushy brows of old age are not an old man\'s alone');
+  check(dressFor(resolveLook({ v: 3, inherited: { brows: 'brows_woman_02_straight_soft' } }, 'x', 'female'), { age: 30, gender: 'female', mood: 5 }).eyes === CUR.EXPRESSION.crying, 'a very unhappy face does not cry');
+  check(browsAt(60, 90, 'male') === CUR.ELDER_BROWS && browsAt(60, 90, 'female') === 'brows_woman_02_straight_soft' && browsAt(60, 70, 'male') === 'brows_man_02_soft_straight', 'the bushy brows of old age are not an old man\'s alone');
+  // One brow shape for life, as with the eyes: a woman is drawn with the women's drawing of it, a man with the men's, a
+  // child of 7 to 13 with the kid drawing for their gender (or of the shape they were given at the salon).
+  const brow = (brows, gender, age = 40, browStyle = null) => avatarSvg({ appearance: { v: 3, inherited: { head: 'head_13_athletic', skin: 'tan', brows }, style: { hair: 'bald', browStyle } }, seed: 'brows', age, gender, mood: 70 });
+  check(CUR.BROW_SHAPES.length === 6 && CATALOG.brows.map((b) => b.id).sort().join() === CUR.BROW_SHAPES.flatMap((b) => b.slice(0, 2)).sort().join(), 'the brows on offer are not the brow shapes');
+  check(CUR.RESTING.eyebrows.join() === CUR.BROW_SHAPES.map((b) => b[0]).join() && CUR.KID_BROWS.female.join() === CUR.BROW_SHAPES.map((b) => b[2]).join(), 'the brows given out are not the brow shapes');
+  for (const [w, m, g, b] of CUR.BROW_SHAPES) {
+    for (const saved of [w, m]) {
+      check(brow(saved, 'female').includes(`eyebrows/${w}.svg`) && brow(saved, 'male').includes(`eyebrows/${m}.svg`), `${saved} is not drawn as its shape for each gender`);
+      check(brow(saved, 'female', 10).includes(`eyebrows/${g}.svg`) && brow(saved, 'male', 10).includes(`eyebrows/${b}.svg`), `a child with ${saved} does not have the kid drawing of it`);
+    }
+  }
+  const [salon] = CUR.BROW_SHAPES[4];
+  check(brow(CUR.RESTING.eyebrows[0], 'male', 30, salon).includes(`eyebrows/${CUR.BROW_SHAPES[4][1]}.svg`) && brow(CUR.RESTING.eyebrows[0], 'female', 12, salon).includes(`eyebrows/${CUR.BROW_SHAPES[4][2]}.svg`), 'brows shaped at the salon are not drawn for the gender and age');
+  check(normalize({ v: 3, inherited: {}, style: { browStyle: 'brows_14' } }, 'b').style.browStyle === CUR.WITHDRAWN.brows.brows_14, 'brows shaped at the salon in an older save are lost');
+  check(CUR.BABY_BROWS === 'brows_baby_8' && PART_BY_ID[CUR.BABY_BROWS] && CUR.ELDER_BROWS === 'brows_man_04_bushy', 'a baby\'s or an old man\'s brows have changed');
 }
 
 // Babies (under 3) have a binky in place of a mouth: blue for a boy, pink for a girl. From 3, a mouth again.
