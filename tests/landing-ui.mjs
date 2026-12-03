@@ -280,6 +280,14 @@ for (const [width, landing] of [[320, null], [360, null], [375, null], [390, nul
   const r = await page.evaluate(() => { const b = document.querySelector('.title-screen').getBoundingClientRect(); return { w: b.width, l: b.left, r: window.innerWidth - b.right }; });
   check(r.w <= 600 && Math.abs(r.l - r.r) < 2, `desktop: the album is page-sized and centered (${JSON.stringify(r)})`);
   await page.close();
+  // Offline before the fonts are kept, or on a slow connection: the stand-in fonts are wider, and still nothing spills out.
+  for (const scheme of ['light', 'dark']) {
+    const bare = await browser.newPage({ viewport: { width: 320, height: 640 }, colorScheme: scheme });
+    await bare.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
+    await bare.goto(`http://localhost:${port}/index.html`); await bare.evaluate(() => localStorage.clear()); await bare.reload(); await toTitle(bare);
+    check(await bare.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1 && [...document.querySelectorAll('.lp-btn, .lp-util, .sb-ribbon > span')].every((e) => e.getBoundingClientRect().right <= innerWidth + 1)), `320px ${scheme}, without the web fonts: nothing scrolls sideways`);
+    await bare.close();
+  }
   // Reduced motion: nothing twinkles.
   const still = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
   await still.goto(`http://localhost:${port}/index.html`); await still.evaluate(() => localStorage.clear()); await still.reload(); await toTitle(still);

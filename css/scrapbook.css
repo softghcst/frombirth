@@ -105,7 +105,7 @@ body:has(.title-screen[data-landing="scrapbook"]) { background: #E7D7C1; backgro
 
 /* The tagline, on a torn strip of paper. */
 .title-screen[data-landing="scrapbook"] .sb-ribbon { position: relative; z-index: 3; display: flex; justify-content: center; margin: -4px -4px 0; }
-.sb-ribbon > span { position: relative; display: inline-block; padding: 6px 30px 7px; background: var(--sb-grain), var(--sb-ribbon); color: var(--sb-ink);
+.sb-ribbon > span { position: relative; display: inline-block; max-width: 100%; box-sizing: border-box; padding: 6px 30px 7px; background: var(--sb-grain), var(--sb-ribbon); color: var(--sb-ink);
   font-family: "Caveat", "Nunito", cursive; font-weight: 600; font-size: clamp(1.28rem, 5.6vw, 1.6rem); line-height: 1.1; letter-spacing: .01em; text-align: center;
   transform: rotate(-1.2deg); filter: drop-shadow(0 2px 2px var(--sb-shadow));
   clip-path: polygon(0 12%, 3% 0, 9% 8%, 16% 1%, 25% 7%, 34% 0, 44% 6%, 53% 1%, 63% 7%, 72% 0, 81% 6%, 90% 1%, 97% 8%, 100% 2%, 98% 50%, 100% 92%, 94% 100%, 86% 93%, 77% 100%, 67% 94%, 57% 100%, 47% 93%, 37% 100%, 27% 94%, 17% 100%, 8% 93%, 2% 100%, 1% 50%); }
@@ -146,7 +146,7 @@ body:has(.title-screen[data-landing="scrapbook"]) { background: #E7D7C1; backgro
 .sb-sage { --sb-edge: var(--sb-sage-edge); background: var(--sb-grain), var(--sb-sage); }
 .sb-chip-art { width: 30px; height: 30px; flex: none; display: grid; }
 .sb-chip-art svg { width: 100%; height: 100%; }
-@media (max-width: 359px) { .sb-btn { font-size: 1.1rem; } .sb-chip { font-size: .98rem; gap: 6px; padding: 6px 8px; } .sb-chip-art { width: 26px; height: 26px; } .sb-spark-r { display: none; } .sb-ribbon > span { font-size: 1.12rem; padding: 5px 24px 6px; white-space: nowrap; } .sb-spark-l { right: -10px; top: -12px; width: 18px; height: 18px; } .sb-btn { gap: 6px; } .title-screen[data-landing="scrapbook"] .lp-btn .lp-label { padding-right: 4px; } }
+@media (max-width: 359px) { .sb-btn { font-size: 1.1rem; } .sb-chip { font-size: .98rem; gap: 6px; padding: 6px 8px; } .sb-chip-art { width: 26px; height: 26px; } .sb-spark-r { display: none; } .sb-ribbon > span { font-size: 1.12rem; padding: 5px 24px 6px; } .sb-spark-l { right: -10px; top: -12px; width: 18px; height: 18px; } .sb-btn { gap: 6px; } .title-screen[data-landing="scrapbook"] .lp-btn .lp-label { padding-right: 4px; } }
 
 /* The sync status, on a slim torn note: what the account really says (js/ui/settings.js cloudLine). */
 .title-screen[data-landing="scrapbook"] .sb-sync { display: flex; justify-content: center; margin: 18px auto 0; max-width: 470px; }
