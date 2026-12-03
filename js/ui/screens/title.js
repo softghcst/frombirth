@@ -83,7 +83,7 @@ export function renderTitle(app, hooks) {
   else app.innerHTML = `
     <main class="title-screen" data-landing="${look}">
       <div class="lp-hero">
-        <h1 class="lp-logo-h"><img class="lp-logo" src="./assets/branding/from_birth_logo-640.png" width="1123" height="1401" alt="From Birth" decoding="async" fetchpriority="high"></h1>
+        <h1 class="lp-logo-h"><img class="lp-logo" src="./assets/branding/from_birth_logo-640.png?v=hourglass" width="1261" height="1247" alt="From Birth" decoding="async" fetchpriority="high"></h1>
         <p class="lp-tagline">Your life. Your choices. Your story.</p>
       </div>
       <div class="lp-actions">
@@ -156,7 +156,7 @@ export function renderTitle(app, hooks) {
 
 // ---------- The Scrapbook look (the default): a family album page ----------
 
-const LOGO = '<h1 class="lp-logo-h"><img class="lp-logo" src="./assets/branding/from_birth_logo-640.png" width="1123" height="1401" alt="From Birth" decoding="async" fetchpriority="high"></h1>';
+const LOGO = '<h1 class="lp-logo-h"><img class="lp-logo" src="./assets/branding/from_birth_logo-640.png?v=hourglass" width="1261" height="1247" alt="From Birth" decoding="async" fetchpriority="high"></h1>';
 
 /**
  * The landing page as a page of a family album: keepsakes around the logo, stitched paper buttons, the sync status as

@@ -14,6 +14,15 @@ const toneAt = (depth) => SKIN_TONES.find((t) => t.depth === clampDepth(depth)).
 const weighted = (table) => rng.weighted(Object.keys(table), (k) => table[k]);
 const FOLDER = { eyes: 'eyes', brows: 'eyebrows', nose: 'noses', lips: 'lips' };
 /** The options a random face is drawn from: resting faces only, never expressions. */
+/** Vitiligo: how often anyone has it, how often a child of a parent who has it does, and how many patterns there are. */
+const VITILIGO = { anyone: 0.01, family: 0.07, patterns: 6 };
+/** How often someone with skin deeper than golden is born with freckles (on lighter skin it is 0.14). */
+const DEEP_FRECKLES = 0.02;
+/** The marks other than freckles, with how often someone is born with each. */
+const OTHER_MARKS = [['mole_lip_left', 0.02], ['mole_lip_right', 0.02], ['mole_cheek', 0.025], ['mole_eye', 0.015], ['mole_chin', 0.015],
+  ['birthmark_cheek', 0.012], ['birthmark_forehead', 0.012], ['dimples', 0.1]];
+/** A roll in [0, 1) for one mark, from one random draw shared by all of them. */
+const rollFrom = (u, id) => hash(`${u}:${id}`) / 4294967296;
 const pool = (key) => (FOLDER[key] ? CATALOG[key].filter((x) => RESTING[FOLDER[key]].includes(x.id)) : CATALOG[key]);
 
 /**
@@ -41,7 +50,14 @@ export function randomInherited(skinDepthHint, heritage) {
   g.tweaks = Object.fromEntries(TWEAKS.map((k) => [k.id, rng.chance(0.3) ? rng.pick([-1, 1]) : 0]));
   g.marks = [];
   if (depth <= DEPTH.golden && rng.chance(0.14)) g.marks.push(rng.chance(0.3) ? 'dense_freckles' : 'freckles');
-  if (rng.chance(0.06)) g.marks.push('beauty_mark');
+  // A mole, a birthmark or dimples, now and then: each from the one draw the beauty mark once took (rollFrom), so the
+  // rest of the game's random draws come out as they always did.
+  const u = rng.next();
+  for (const [id, p] of OTHER_MARKS) if (rollFrom(u, id) < p) g.marks.push(id);
+  // Vitiligo, now and then (VITILIGO), in one of its patterns.
+  if (rollFrom(u, 'vitiligo') < VITILIGO.anyone) g.marks.push(`vitiligo_${1 + Math.floor(rollFrom(u, 'pattern') * VITILIGO.patterns)}`);
+  // Freckles on deeper skin, rarely (DEEP_FRECKLES), from the same draw.
+  if (depth > DEPTH.golden && rollFrom(u, 'freckles') < DEEP_FRECKLES) g.marks.unshift(rollFrom(u, 'dense') < 0.3 ? 'dense_freckles' : 'freckles');
   // The skin's surface, picked from the face already drawn rather than the game's dice (so no other roll moves).
   const t = textureHash(`${g.head}|${g.eyes}|${g.nose}|${g.lips}|${g.skin}`) % 20;
   g.skinTexture = t < 12 ? 'smooth' : t < 17 ? 'pores' : 'textured';
@@ -70,8 +86,12 @@ function heritageInherited(skinDepthHint, her) {
   const eyeW = Object.fromEntries(shapes.map(([shape, tags], i) => [RESTING.eyes[i], 1 + 3 * tags.reduce((t, h) => t + (her[h] ?? 0), 0)]));
   g.eyes = dice.weighted(RESTING.eyes, (id) => eyeW[id]);
   g.heritage = her;
-  // Freckles were rolled for the skin first drawn: they stay only on skin light enough to show them.
-  if (part('skin', g.skin).depth > DEPTH.golden) g.marks = g.marks.filter((m) => !/freckles/.test(m));
+  // Freckles were rolled for the skin first drawn: on deeper skin they are rare (DEEP_FRECKLES), so they are rolled again.
+  if (part('skin', g.skin).depth > DEPTH.golden) {
+    g.marks = g.marks.filter((m) => !/freckles/.test(m));
+    const roll = (k) => hash(`${g.skin}:${g.eyes}:${g.nose}:${g.lips}:${k}`) / 4294967296;
+    if (roll('freckles') < DEEP_FRECKLES) g.marks.unshift(roll('dense') < 0.3 ? 'dense_freckles' : 'freckles');
+  }
   return g;
 }
 
@@ -149,10 +169,14 @@ export function inheritAppearance(a, b) {
   g.tweaks = Object.fromEntries(TWEAKS.map((k) => [k.id, rng.pick([pa.tweaks?.[k.id] ?? 0, pb.tweaks?.[k.id] ?? 0])]));
   // The skin's surface, like one parent's or the other's (picked from the child's own face, not the game's dice).
   g.skinTexture = [pa.skinTexture ?? 'smooth', pb.skinTexture ?? 'smooth'][textureHash(`${g.head}|${g.nose}|${g.skin}`) % 2];
-  g.marks = CATALOG.marks.map((m) => m.id).filter((id) => {
-    const n = (pa.marks?.includes(id) ? 1 : 0) + (pb.marks?.includes(id) ? 1 : 0);
-    return rng.chance(n === 2 ? 0.8 : n === 1 ? 0.5 : 0.03);
-  });
+  // Freckles have a draw each; the other marks share one (rollFrom), so there are as many draws as there always were.
+  const odds = (id) => { const n = (pa.marks?.includes(id) ? 1 : 0) + (pb.marks?.includes(id) ? 1 : 0); return n === 2 ? 0.8 : n === 1 ? 0.5 : 0.03; };
+  g.marks = ['freckles', 'dense_freckles'].filter((id) => rng.chance(odds(id)));
+  const u = rng.next();
+  for (const { id } of CATALOG.marks) if (!/freckles|vitiligo/.test(id) && rollFrom(u, id) < odds(id)) g.marks.push(id);
+  // Vitiligo runs in families, but not as a pattern: more often with a parent who has it, and in a pattern of its own.
+  const vit = [pa, pb].some((p) => p.marks?.some((m) => /^vitiligo_/.test(m)));
+  if (rollFrom(u, 'vitiligo') < (vit ? VITILIGO.family : VITILIGO.anyone)) g.marks.push(`vitiligo_${1 + Math.floor(rollFrom(u, 'pattern') * VITILIGO.patterns)}`);
   // Half of each parent's heritage (none is recorded where neither parent's is known).
   const her = blendHeritage(pa.heritage, pb.heritage);
   if (her) g.heritage = her;

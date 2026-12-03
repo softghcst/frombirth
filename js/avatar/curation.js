@@ -127,6 +127,8 @@ export const LOW_MOOD = { sad: 30, crying: 15 };
  * so faces converted from older saves land where they always did.
  */
 export const WITHDRAWN = {
+  // The beauty mark from the make-up artwork became the redrawn mole by the lip on the same side.
+  marks: { beauty_mark: 'mole_lip_right' },
   // The earlier eyes, all taken out when the eye shapes (EYE_SHAPES) came in: each becomes the shape nearest it.
   eyes: { eyes_6: 'eyes_woman_01_round', eyes_22: 'eyes_woman_01_round', eyes_11: 'eyes_woman_01_round', eyes_8: 'eyes_woman_02_almond',
     eyes_7: 'eyes_woman_02_almond', eyes_24: 'eyes_woman_02_almond', eyes_10: 'eyes_woman_03_upturned', eyes_19: 'eyes_woman_03_upturned',

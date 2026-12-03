@@ -71,8 +71,8 @@ body:has(.title-screen[data-landing="scrapbook"]) { background: #E7D7C1; backgro
 :root[data-theme="dark"] .sb-scene .sb-day { display: none; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .sb-scene .sb-night { display: block; } :root:not([data-theme="light"]) .sb-scene .sb-day { display: none; } }
 .title-screen[data-landing="scrapbook"] .lp-logo-h { position: relative; z-index: 2; }
-.title-screen[data-landing="scrapbook"] .lp-logo { width: clamp(132px, 40vw, 172px); filter: drop-shadow(0 6px 10px rgba(70, 30, 60, .28)); }
-@media (max-height: 640px) { .title-screen[data-landing="scrapbook"] .lp-logo { width: 124px; } }
+.title-screen[data-landing="scrapbook"] .lp-logo { width: clamp(148px, 44vw, 182px); filter: drop-shadow(0 6px 10px rgba(70, 30, 60, .28)); }
+@media (max-height: 640px) { .title-screen[data-landing="scrapbook"] .lp-logo { width: 140px; } }
 
 .sb-keepsakes { position: absolute; inset: 0; z-index: 1; pointer-events: none; filter: var(--sb-keepsake-filter); }
 .sb-keepsakes > span { position: absolute; display: block; }
@@ -104,7 +104,7 @@ body:has(.title-screen[data-landing="scrapbook"]) { background: #E7D7C1; backgro
 }
 
 /* The tagline, on a torn strip of paper. */
-.title-screen[data-landing="scrapbook"] .sb-ribbon { position: relative; z-index: 3; display: flex; justify-content: center; margin: -4px -4px 0; }
+.title-screen[data-landing="scrapbook"] .sb-ribbon { position: relative; z-index: 3; display: flex; justify-content: center; margin: 6px -4px 0; }
 .sb-ribbon > span { position: relative; display: inline-block; max-width: 100%; box-sizing: border-box; padding: 6px 30px 7px; background: var(--sb-grain), var(--sb-ribbon); color: var(--sb-ink);
   font-family: "Caveat", "Nunito", cursive; font-weight: 600; font-size: clamp(1.28rem, 5.6vw, 1.6rem); line-height: 1.1; letter-spacing: .01em; text-align: center;
   transform: rotate(-1.2deg); filter: drop-shadow(0 2px 2px var(--sb-shadow));
