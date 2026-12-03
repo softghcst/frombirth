@@ -42,6 +42,9 @@ export const HAIR_TEXTURES = TEXTURES.map((id) => ({ id, name: id[0].toUpperCase
  * age (CharacterAvatar.markFor).
  */
 export const MARKS = [
+  // Vitiligo first: it is drawn under the other marks (resolveLook draws them in this order).
+  ...['One side', 'Around the eyes and mouth', 'Scattered', 'Down the middle', 'At the temples', 'Around the mouth']
+    .map((where, i) => ({ id: `vitiligo_${i + 1}`, name: `Vitiligo (${where.toLowerCase()})`, file: `mark_adult_vitiligo_${i + 1}` })),
   { id: 'freckles', name: 'Freckles', file: 'mark_adult_freckles' },
   { id: 'dense_freckles', name: 'Lots of freckles', file: 'mark_adult_dense_freckles' },
   { id: 'mole_lip_left', name: 'Mole by the lip (left)', file: 'mark_adult_mole_lip_left' },
@@ -54,6 +57,7 @@ export const MARKS = [
   { id: 'dimples', name: 'Dimples', file: 'mark_adult_dimples' },
 ];
 const MARK_FILES = new Set(MARKS.map((m) => m.file));
+const MARK_ORDER = MARKS.map((m) => m.id);
 
 const AUTO_OUTFIT = /prison|police|swat|military|firefighter|doctor|grad|^outfit_baby|^outfit_kid_|heir|babybib|royal|prince|princess|queen|duchess|duke|emperor|imperial|noble|admiral|armor|ermine|jabot|capelet|doublet/;
 export const HEADS = parts('heads', (p) => p.tags?.age === 'adult');
@@ -374,7 +378,7 @@ export function resolveLook(appearance, seed = 'x', gender, { child = false } = 
     // older styles that suits their hair and gender, picked from the seed so it stays the same through childhood.
     kidHairChosen: !!st.kidHair,
     kidHair: st.kidHair ? st.kidHair : st.hair && st.hair !== 'bald' && !kidsMayWear(st.hair) ? ((own) => seeded(own.length ? own : stylesFor(g.hairTexture).length ? stylesFor(g.hairTexture) : HAIR_STYLES, seed, 'kidhair').id)(stylesFor(g.hairTexture).filter((s) => hairSuitsGender(s, sex))) : null,
-    makeup: st.makeup ? [st.makeup] : [], marks: g.marks.map((m) => part('marks', m).file),
+    makeup: st.makeup ? [st.makeup] : [], marks: [...g.marks].sort((x, y) => MARK_ORDER.indexOf(x) - MARK_ORDER.indexOf(y)).map((m) => part('marks', m).file),
     jewelry: st.jewelry, glasses: st.glasses, clothes: st.outfit, hat: st.hat,
     babyClothes: st.babyOutfit ?? (OUTFITS.baby.length ? seeded(OUTFITS.baby, seed, 'babyclothes') : null),
     nobleKidClothes: ROYAL.outfits.nobleKid[sex]?.length ? seeded(ROYAL.outfits.nobleKid[sex], seed, 'noblekid') : null,

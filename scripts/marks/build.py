@@ -19,11 +19,13 @@ TONES = {
     'dimples': [((0x7a, 0x41, 0x28), mix(42, '#3a1206'))],
     # freckles: each spot its own shade, as dark as it was drawn (shade below)
     'freckles': 'shade',
+    # vitiligo: skin that has lost its color, a pale pink-beige whatever the skin (so it barely shows on the fairest)
+    'vitiligo': [((0xf6, 0xe2, 0xd3), f'fill:color-mix(in srgb,{SKIN} 18%,#f8e6da)')],
 }
 SOFT = {'dense_freckles', 'freckles'}
 MARKS = {'mole_lip_left': 'mole', 'mole_lip_right': 'mole', 'mole_cheek': 'mole', 'mole_eye': 'mole', 'mole_chin': 'mole',
          'birthmark_cheek': 'birthmark', 'birthmark_forehead': 'birthmark', 'dimples': 'dimples',
-         'freckles': 'freckles', 'dense_freckles': 'freckles'}
+         'freckles': 'freckles', 'dense_freckles': 'freckles', **{f'vitiligo_{i}': 'vitiligo' for i in range(1, 7)}}
 
 def frame(vb, px=1254):
     x, y, w, h = map(float, vb.split()); return lambda p: (x + p[0] * w / px, y + p[1] * h / px), w / px

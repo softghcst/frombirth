@@ -14,6 +14,8 @@ const toneAt = (depth) => SKIN_TONES.find((t) => t.depth === clampDepth(depth)).
 const weighted = (table) => rng.weighted(Object.keys(table), (k) => table[k]);
 const FOLDER = { eyes: 'eyes', brows: 'eyebrows', nose: 'noses', lips: 'lips' };
 /** The options a random face is drawn from: resting faces only, never expressions. */
+/** Vitiligo: how often anyone has it, how often a child of a parent who has it does, and how many patterns there are. */
+const VITILIGO = { anyone: 0.01, family: 0.07, patterns: 6 };
 /** How often someone with skin deeper than golden is born with freckles (on lighter skin it is 0.14). */
 const DEEP_FRECKLES = 0.02;
 /** The marks other than freckles, with how often someone is born with each. */
@@ -52,6 +54,8 @@ export function randomInherited(skinDepthHint, heritage) {
   // rest of the game's random draws come out as they always did.
   const u = rng.next();
   for (const [id, p] of OTHER_MARKS) if (rollFrom(u, id) < p) g.marks.push(id);
+  // Vitiligo, now and then (VITILIGO), in one of its patterns.
+  if (rollFrom(u, 'vitiligo') < VITILIGO.anyone) g.marks.push(`vitiligo_${1 + Math.floor(rollFrom(u, 'pattern') * VITILIGO.patterns)}`);
   // Freckles on deeper skin, rarely (DEEP_FRECKLES), from the same draw.
   if (depth > DEPTH.golden && rollFrom(u, 'freckles') < DEEP_FRECKLES) g.marks.unshift(rollFrom(u, 'dense') < 0.3 ? 'dense_freckles' : 'freckles');
   return g;
@@ -157,7 +161,10 @@ export function inheritAppearance(a, b) {
   const odds = (id) => { const n = (pa.marks?.includes(id) ? 1 : 0) + (pb.marks?.includes(id) ? 1 : 0); return n === 2 ? 0.8 : n === 1 ? 0.5 : 0.03; };
   g.marks = ['freckles', 'dense_freckles'].filter((id) => rng.chance(odds(id)));
   const u = rng.next();
-  for (const { id } of CATALOG.marks) if (!/freckles/.test(id) && rollFrom(u, id) < odds(id)) g.marks.push(id);
+  for (const { id } of CATALOG.marks) if (!/freckles|vitiligo/.test(id) && rollFrom(u, id) < odds(id)) g.marks.push(id);
+  // Vitiligo runs in families, but not as a pattern: more often with a parent who has it, and in a pattern of its own.
+  const vit = [pa, pb].some((p) => p.marks?.some((m) => /^vitiligo_/.test(m)));
+  if (rollFrom(u, 'vitiligo') < (vit ? VITILIGO.family : VITILIGO.anyone)) g.marks.push(`vitiligo_${1 + Math.floor(rollFrom(u, 'pattern') * VITILIGO.patterns)}`);
   // Half of each parent's heritage (none is recorded where neither parent's is known).
   const her = blendHeritage(pa.heritage, pb.heritage);
   if (her) g.heritage = her;
