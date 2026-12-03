@@ -3,7 +3,7 @@
 # further out and 10 px up, a right lip mole that is the left one mirrored, both freckles 45 px up (across the bridge of
 # the nose), and on the lots of freckles, the spots on the nose 20 px higher again and those on the chin 45 px. Usage: prep.py <upload dir>
 import sys, os
-from PIL import Image, ImageOps
+from PIL import Image, ImageOps, ImageFilter
 up = sys.argv[1]
 OUT = os.path.join(os.path.dirname(__file__), '..', '..', 'assets', 'marks_src')
 SRC = {'mole_lip_left': 'fcb60af4', 'mole_cheek': '58d88809', 'mole_eye': '9a6f5963', 'mole_chin': '32e4c69a',
@@ -43,6 +43,25 @@ def spots(im, move):
     return o
 NOSE = lambda x, y: 565 <= x <= 690 and 835 <= y <= 905  # the spots on the nose, as drawn
 ims['dense_freckles'] = spots(ims['dense_freckles'], lambda x, y: (0, -45 - (20 if NOSE(x, y) else 45 if y > 1050 else 0)))
+def patch(im, box, k, to):
+    """The patch inside box made k times its size and centred on to (the rest left where it is)."""
+    x0, y0, x1, y1 = box; part = im.crop((x0, y0, x1 + 1, y1 + 1)); rest = im.copy()
+    rest.paste((0, 0, 0, 0), (x0, y0, x1 + 1, y1 + 1))
+    part = part.resize((max(1, round(part.width * k)), max(1, round(part.height * k))), Image.LANCZOS)
+    rest.alpha_composite(part, (round(to[0] - part.width / 2), round(to[1] - part.height / 2))); return rest
+# vitiligo, as agreed: 1 the big patch half the size and onto the right cheek; 4 30 px up; 5 the patches at the sides
+# smaller and onto the face; 6 45 px up
+ims['vitiligo_1'] = patch(ims['vitiligo_1'], (774, 659, 1000, 1127), 0.5, (795, 915))
+ims['vitiligo_4'] = shift(ims['vitiligo_4'], 0, -30)
+for box, to in (((342, 551, 450, 766), (440, 625)), ((820, 584, 942, 818), (814, 640)), ((318, 774, 387, 892), (428, 850)),
+                ((845, 806, 907, 910), (826, 850)), ((393, 933, 467, 1005), (452, 960))):
+    ims['vitiligo_5'] = patch(ims['vitiligo_5'], box, 0.7, to)
+ims['vitiligo_6'] = shift(ims['vitiligo_6'], 0, -45)
+for i in range(1, 7):
+    # each patch has lost its colour fully in the middle, partly at its edges (the outer 8 px, and all of a small patch)
+    k = f'vitiligo_{i}'; a = ims[k].split()[3].point(lambda v: 255 if v >= 128 else 0)
+    core = a.filter(ImageFilter.MinFilter(17)); o = Image.new('RGBA', a.size, (0, 0, 0, 0))
+    o.paste((0xf6, 0xe2, 0xd3, 255), mask=a); o.paste((0xff, 0xff, 0xff, 255), mask=core); ims[k] = o
 ims['mole_lip_right'] = shift(ImageOps.mirror(ims['mole_lip_left']), 1, 0)  # mirrored about x 627 (the face's middle)
 for k, im in ims.items(): im.save(os.path.join(OUT, f'{k}.png'), optimize=True)
 print(sorted(ims))

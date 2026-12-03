@@ -19,8 +19,10 @@ TONES = {
     'dimples': [((0x7a, 0x41, 0x28), mix(42, '#3a1206'))],
     # freckles: each spot its own shade, as dark as it was drawn (shade below)
     'freckles': 'shade',
-    # vitiligo: skin that has lost its color, a pale pink-beige whatever the skin (so it barely shows on the fairest)
-    'vitiligo': [((0xf6, 0xe2, 0xd3), f'fill:color-mix(in srgb,{SKIN} 18%,#f8e6da)')],
+    # vitiligo: skin that has lost its color (--vit-color, CharacterAvatar.vitiligoColor: pinkish white on fair skin,
+    # milky white on deep), fully in the middle of a patch and partly at its edges
+    'vitiligo': [((0xf6, 0xe2, 0xd3), f'fill:color-mix(in srgb,{SKIN} 50%,var(--vit-color,#f8e6da))'),
+                 ((0xff, 0xff, 0xff), f'fill:color-mix(in srgb,{SKIN} 12%,var(--vit-color,#f8e6da))')],
 }
 SOFT = {'dense_freckles', 'freckles'}
 MARKS = {'mole_lip_left': 'mole', 'mole_lip_right': 'mole', 'mole_cheek': 'mole', 'mole_eye': 'mole', 'mole_chin': 'mole',

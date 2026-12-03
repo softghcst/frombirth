@@ -409,6 +409,16 @@ export const markDeep = (skin) => {
   return k ? `${Math.round(k * MARK_DEEP.most)}%` : null;
 };
 
+/** The color of skin vitiligo has taken the pigment from: pinkish white on fair skin (the blood shows through), milky,
+ * chalky white on deep skin; in between, a blend. */
+export const VITILIGO_COLOR = { fair: [0xf8, 0xdc, 0xd6], deep: [0xf3, 0xee, 0xea], fairFrom: 0.45, deepFrom: 0.1 };
+export const vitiligoColor = (skin) => {
+  if (!skin) return null;
+  const { fair, deep, fairFrom, deepFrom } = VITILIGO_COLOR;
+  const t = Math.max(0, Math.min(1, (fairFrom - luminance(skin)) / (fairFrom - deepFrom)));
+  return '#' + fair.map((v, i) => Math.round(v + (deep[i] - v) * t).toString(16).padStart(2, '0')).join('');
+};
+
 function colorVars(look, ctx) {
   const c = look.colors ?? {};
   const age = ctx.age ?? 25;
@@ -430,7 +440,7 @@ function colorVars(look, ctx) {
     'lip-hi': c.lip ? noseHighlight(c.lip) : null,
     // Born-with marks (moles, birthmarks, freckles, dimples) are shades of the skin; on deeper skin they are taken this
     // much further toward black, so they still show (MARK_DEEP).
-    'mark-deep': markDeep(c.skin) };
+    'mark-deep': markDeep(c.skin), 'vit-color': vitiligoColor(c.skin) };
   if (c.outfit) vars['outfit-color'] = c.outfit;
   // Babies and toddlers: no lid crease line (on their big eyes it reads as a second pair of brows).
   if (['baby', 'toddler', 'kid'].includes(ageStage(age))) vars['crease-color'] = 'transparent';
