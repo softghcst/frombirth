@@ -14,6 +14,8 @@ const toneAt = (depth) => SKIN_TONES.find((t) => t.depth === clampDepth(depth)).
 const weighted = (table) => rng.weighted(Object.keys(table), (k) => table[k]);
 const FOLDER = { eyes: 'eyes', brows: 'eyebrows', nose: 'noses', lips: 'lips' };
 /** The options a random face is drawn from: resting faces only, never expressions. */
+/** How often someone with skin deeper than golden is born with freckles (on lighter skin it is 0.14). */
+const DEEP_FRECKLES = 0.02;
 /** The marks other than freckles, with how often someone is born with each. */
 const OTHER_MARKS = [['mole_lip_left', 0.02], ['mole_lip_right', 0.02], ['mole_cheek', 0.025], ['mole_eye', 0.015], ['mole_chin', 0.015],
   ['birthmark_cheek', 0.012], ['birthmark_forehead', 0.012], ['dimples', 0.1]];
@@ -50,6 +52,8 @@ export function randomInherited(skinDepthHint, heritage) {
   // rest of the game's random draws come out as they always did.
   const u = rng.next();
   for (const [id, p] of OTHER_MARKS) if (rollFrom(u, id) < p) g.marks.push(id);
+  // Freckles on deeper skin, rarely (DEEP_FRECKLES), from the same draw.
+  if (depth > DEPTH.golden && rollFrom(u, 'freckles') < DEEP_FRECKLES) g.marks.unshift(rollFrom(u, 'dense') < 0.3 ? 'dense_freckles' : 'freckles');
   return g;
 }
 
@@ -75,8 +79,12 @@ function heritageInherited(skinDepthHint, her) {
   const eyeW = Object.fromEntries(shapes.map(([shape, tags], i) => [RESTING.eyes[i], 1 + 3 * tags.reduce((t, h) => t + (her[h] ?? 0), 0)]));
   g.eyes = dice.weighted(RESTING.eyes, (id) => eyeW[id]);
   g.heritage = her;
-  // Freckles were rolled for the skin first drawn: they stay only on skin light enough to show them.
-  if (part('skin', g.skin).depth > DEPTH.golden) g.marks = g.marks.filter((m) => !/freckles/.test(m));
+  // Freckles were rolled for the skin first drawn: on deeper skin they are rare (DEEP_FRECKLES), so they are rolled again.
+  if (part('skin', g.skin).depth > DEPTH.golden) {
+    g.marks = g.marks.filter((m) => !/freckles/.test(m));
+    const roll = (k) => hash(`${g.skin}:${g.eyes}:${g.nose}:${g.lips}:${k}`) / 4294967296;
+    if (roll('freckles') < DEEP_FRECKLES) g.marks.unshift(roll('dense') < 0.3 ? 'dense_freckles' : 'freckles');
+  }
   return g;
 }
 
