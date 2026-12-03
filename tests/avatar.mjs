@@ -325,7 +325,7 @@ check(deepness(tone('ebony')) === 1 && deepness(tone('espresso')) > 0.9 && deepn
 // gets the nearest kept style, the same every time.
 for (const [gone, kept] of Object.entries(CUR.WITHDRAWN.hair)) {
   check(!PART_BY_ID[gone] && !existsSync(new URL(`assets/avatars/hair/${gone}.svg`, root)) && !CATALOG.hair.some((h) => h.id === gone) && !CUR.HAIR_TYPE[gone], `${gone} is still in the game`);
-  check(!!PART_BY_ID[kept] && !CUR.WITHDRAWN.hair[kept], `${gone} is replaced by ${kept}, which is not a kept style`);
+  check(CATALOG.hair.some((h) => h.id === kept) && !CUR.WITHDRAWN.hair[kept], `${gone} is replaced by ${kept}, which is not a kept style`);  // an older drawing or a picture-drawn style
   const a = normalize({ v: 3, inherited: { head: 'head_12_sculpted' }, style: { hair: gone } }, `saved-${gone}`);
   check(a.style.hair === kept && normalize(a, 'again').style.hair === kept, `a save with ${gone} does not land on ${kept}`);
 }
@@ -406,12 +406,12 @@ check(!CUR.EXPRESSION.grin && !CUR.EXPRESSION.laughing, 'an expression names a w
 
 // 12. Layers: lines of age kept on the face, front hair cut at the chin; an old beard is not drawn.
 {
-  const look = resolveLook({ v: 3, inherited: { head: 'head_13_athletic', skin: 'golden' }, style: { hair: 'hair_girl_long_06', keepHair: true, facialHair: 'facial_hair_04_bushy_full_beard' } }, 'layers', 'male');  // keepHair: his own hair at 70, not an elder style
+  const look = resolveLook({ v: 3, inherited: { head: 'head_13_athletic', skin: 'golden' }, style: { hair: 'hair_boy_short_06', keepHair: true, facialHair: 'facial_hair_04_bushy_full_beard' } }, 'layers', 'male');  // keepHair: his own hair at 70, not an elder style
   const svg = characterAvatarSvg(look, { age: 70, gender: 'male' });
   check(!/facial_hair/.test(svg), 'a beard from an old save is drawn');
   check(/<g clip-path="url\(#pw-face-\d+\)"><use href="[^"]*aging/.test(svg), 'lines of age are not kept to the face');
   const cut = Number(svg.match(/<clipPath id="pw-front-\d+"><rect x="-400" y="-2000" width="1312" height="(\d+)"/)[1]) - 2000;
-  const f = hairFit('hair_girl_long_06', 'head_13_athletic');
+  const f = hairFit('hair_boy_short_06', 'head_13_athletic');
   check(Math.abs(f.ty + f.sy * (cut - T.face.top) - (PART_BY_ID.head_13_athletic.fit.chin - 2)) <= 1.5, 'hair in front of the face does not end at the chin');
 }
 

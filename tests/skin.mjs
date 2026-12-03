@@ -325,7 +325,7 @@ function giveAcne(level, p = store.state.player) {
   }
   check(fits.size > 2, 'the overlay is fitted to each face shape');
   // Thumbnails: the markup is the same at any size (vector art, no raster blur).
-  check(!/filter=|feGaussianBlur|<image/.test(svg({ size: 32 })), 'no blur or raster images, at thumbnail size or any other');
+  check(!/feGaussianBlur|<image/.test(svg({ size: 32 })), 'no blur or raster images, at thumbnail size or any other');  // a flat-color filter (the hair's shadow) is vector
   // Health, not appearance: changing the look leaves the condition; no skin record, no overlay.
   p.appearance = JSON.parse(JSON.stringify(p.appearance)); p.appearance.inherited.skin = 'umber';
   check(/pw-skin/.test(svg()) && K.acneOf(p) === rec, 'changing appearance does not remove the condition');

@@ -19,7 +19,9 @@ const root = new URL('../', import.meta.url);
 const LAYERS = ['hair_back', 'hair_base', 'hair_bangs', 'hair_lines'];
 // The pipeline's own styles; older styles it anchors to the adult heads (legacy) are checked in section 4.
 const styles = Object.keys(FITTED_HAIR).filter((id) => !FITTED_HAIR[id].legacy);
-const legacy = Object.keys(FITTED_HAIR).filter((id) => FITTED_HAIR[id].legacy);
+const legacy = Object.keys(FITTED_HAIR).filter((id) => FITTED_HAIR[id].legacy && !FITTED_HAIR[id].redrawn);
+// Older styles redrawn as a picture under their own id (assets/hair_raw/, with an older drawing still for children).
+const redrawn = Object.keys(FITTED_HAIR).filter((id) => FITTED_HAIR[id].redrawn);
 const landmarks = JSON.parse(readFileSync(new URL('assets/landmarks.json', root), 'utf8'));
 
 check(FITTED_LOADED, 'assets/hair_manifest.json did not load');
@@ -28,7 +30,7 @@ check(landmarks.base_head === FITTED_BASE_HEAD, `the hair manifest was made from
 
 // 1. The files.
 const raw = readdirSync(new URL('assets/hair_raw/', root)).filter((f) => f.endsWith('.svg')).map((f) => f.slice(0, -4).toLowerCase().replace(/[^a-z0-9]+/g, '_'));
-check(raw.sort().join() === [...styles].sort().join(), `assets/hair_raw/ (${raw}) and assets/hair_manifest.json (${styles}) differ: run npm run fit-hair`);
+check(raw.sort().join() === [...styles, ...redrawn].sort().join(), `assets/hair_raw/ (${raw}) and assets/hair_manifest.json (${styles}) differ: run npm run fit-hair`);
 for (const f of readdirSync(new URL('assets/hair_raw/', root)).filter((x) => x.endsWith('.svg'))) {
   const head = readFileSync(new URL(`assets/hair_raw/${f}`, root), 'utf8').match(/<svg\b[^>]*>/)?.[0] ?? '';
   check(/viewBox="0 0 512 512"/.test(head), `assets/hair_raw/${f} is not on the 512x512 head canvas: run npm run soften-hair`);
@@ -59,8 +61,9 @@ for (const id of styles) {
     check(fittedHairFile(id, h.id) === want, `${id} on ${h.id} uses ${fittedHairFile(id, h.id)}, not ${want}`);
     const svg = characterAvatarSvg(dressFor({ head: h.id, hair: id, eyes: 'eyes_woman_02_almond', eyebrows: 'brows_woman_02_straight_soft', nose: 'nose_adult_12_tall_bridge', lips: 'lips_adult_03_full_lips', clothes: 'outfit_57_polo_shirt', makeup: [], jewelry: [], colors: { skin: '#c68642', hair: '#2b1b14' } }, { age: 30 }), { age: 30 });
     const at = (s) => svg.indexOf(s);
+    const last = (s) => svg.lastIndexOf(s);  // the front hair is also drawn, flat, as its shadow on the forehead
     check(at(`${want}#hair_back`) > 0 && at(`${want}#hair_back`) < at(`${h.file}#art`), `${id} on ${h.id}: hair_back is not drawn behind the head`);
-    for (const layer of LAYERS.slice(1)) check(at(`${want}#${layer}`) > at('outfit_57_polo_shirt'), `${id} on ${h.id}: ${layer} is not drawn in front`);
+    for (const layer of LAYERS.slice(1)) check(last(`${want}#${layer}`) > at('outfit_57_polo_shirt'), `${id} on ${h.id}: ${layer} is not drawn in front`);
     check(!svg.includes(`${id}.svg`) && !/scale\(/.test(svg.slice(at(`${want}#hair_back`) - 120, at(`${want}#hair_back`))), `${id} on ${h.id} is moved again at run time`);
   }
   // A style marked clipToHead is drawn inside the head's skin, back and front; one that is not, is not clipped to it.
@@ -183,8 +186,8 @@ for (const id of legacy) {
     const file = `hair_fitted/${id}_${name}.svg`;
     check(fittedHairFile(id, h.id) === file && existsSync(new URL(`assets/${file}`, root)), `${id} on ${h.id} is not drawn from ${file}`);
     const svg = characterAvatarSvg(dressFor({ head: h.id, hair: id, makeup: [], jewelry: [], colors: { skin: '#c68642', hair: '#2b1b14' } }, { age: 30 }), { age: 30 });
-    const uses = svg.split(`${file}#hair_base`).length - 1;
-    check(uses === 2 && svg.indexOf(`${file}#hair_base`) < svg.indexOf(`${h.file}#art`), `${id} on ${h.id}: not drawn behind the head and again in front`);
+    const uses = svg.split(`${file}#hair_base`).length - 1;  // behind the head, in front, and as its shadow on the forehead
+    check(uses === 3 && svg.indexOf(`${file}#hair_base`) < svg.indexOf(`${h.file}#art`), `${id} on ${h.id}: not drawn behind the head and again in front`);
   }
   // A young child (3 to 6) wears the older file itself; from 7 to 13 a child wears the hair drawn for the kid head
   // (curation.KID_HAIR) when there is one for them, and never the grown-up fitted file.
