@@ -57,7 +57,7 @@ check(await page.locator('[data-mirror]').innerHTML() !== mirrorBefore, 'trying 
 await page.click('.sv-reply:has-text("Love it")');
 check(/Anything else|What else/.test(await page.locator('.sv-bubble').innerText()), 'and the stylist asks if there is anything else');
 // A treatment, then the bill.
-await page.click('.sv-reply:has-text("Hair treatment")');
+await page.click('.sv-reply:has-text("Hair Treatment")');
 await page.locator('[data-treat]:not(.on)').first().click(); await page.waitForTimeout(150);
 await page.click('.sv-reply:has-text("Love it")');
 await page.click('.sv-reply:has-text("That\'s everything")');
@@ -108,8 +108,8 @@ check(/Barbershop/.test(doors.him) && /nav-row/.test(doors.him) && /sv-pole-row/
 check(/Beauty Salon/.test(doors.her) && /sv-scissors/.test(doors.her) && !/sv-pole/.test(doors.her), 'and a Beauty Salon row, with scissors, for a woman');
 check(shops.transWoman === 'salon' && shops.transMan === 'barber', `the shop follows the gender lived as (${JSON.stringify(shops)})`);
 check(shops.sub === 'Barbershop' && shops.barberClass && !shops.bulbs && /Grab a chair/.test(shops.hello), 'a man\'s visit is to the barbershop');
-check(shops.barberReplies.includes('Beard grooming') && shops.barberReplies.includes('Eyebrows') && !shops.barberReplies.includes('Makeup'), `the barber offers beard grooming and eyebrows, not makeup (${shops.barberReplies})`);
-check(shops.salonReplies.includes('Makeup') && shops.salonReplies.includes('Eyebrows') && !shops.salonReplies.includes('Beard grooming'), `the salon offers makeup and eyebrows (${shops.salonReplies})`);
+check(shops.barberReplies.includes('Beard Grooming') && shops.barberReplies.includes('Eyebrows') && !shops.barberReplies.includes('Makeup'), `the barber offers beard grooming and eyebrows, not makeup (${shops.barberReplies})`);
+check(shops.salonReplies.includes('Makeup') && shops.salonReplies.includes('Eyebrows') && !shops.salonReplies.includes('Beard Grooming'), `the salon offers makeup and eyebrows (${shops.salonReplies})`);
 // Shaped brows are worn over the ones born with, paid for, and kept.
 const brows = await page.evaluate(async () => {
   const { store } = await import('/js/state.js'); const { normalize, resolveLook, CATALOG, browsFor } = await import('/js/avatar/catalog.js'); const salon = await import('/js/engine/salon.js');

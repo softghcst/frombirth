@@ -3,6 +3,7 @@
 // creator (every feature), the in-game salon (styling only) and the avatar
 // lab page. Each feature has its own row of options, the portrait updates on
 // every tap, and nothing is saved until the caller's confirm handler runs.
+import { titleCase } from './names.js';
 import { CATALOG, normalize, part, stylesFor, fittedFor, TWEAKS, shownTweaks, eyesFor, browsFor, hairSuitsGender, resolveLook, hairTextureOf } from './catalog.js';
 import { avatarSvg } from './render.js';
 import { randomAppearance, defaultStyle, cloneAppearance, fitHairToTexture } from './inherit.js';
@@ -50,7 +51,7 @@ const CONTROLS = {
   makeup: { label: 'Make-up', half: 'style', kind: 'thumb', none: 'None', minAge: MAKEUP_AGE },
   // At the salon or barber's: brows shaped (worn over the ones born with), and a beard.
   browStyle: { label: 'Eyebrow shape', half: 'style', kind: 'thumb', none: 'Natural', minAge: 12 },
-  beard: { label: 'Beard', half: 'style', kind: 'thumb', none: 'Clean shaven', minAge: 16 },
+  beard: { label: 'Beard', half: 'style', kind: 'thumb', none: 'Clean-shaven', minAge: 16 },
   // Seen in the Baby and Child views: what they wear then (resolveLook picks one from the seed until it is chosen).
   babyHair: { label: 'Baby hair', half: 'style', kind: 'thumb', young: true },
   babyOutfit: { label: 'Baby outfit', half: 'style', kind: 'thumb', young: true },
@@ -177,14 +178,14 @@ export function mountAppearanceEditor(el, o = {}) {
       const on = current == null || current === c.noneId ? 'on' : '';
       const id = c.noneId ?? '';
       options.unshift(c.kind === 'thumb'
-        ? `<button type="button" class="av-opt av-thumb ${on}" data-key="${key}" data-id="${id}" aria-pressed="${!!on}">${draw(withValue(key, c.noneId ?? null), { viewBox: thumbBox(key), age: shownAge() })}<span>${esc(c.none)}</span></button>`
-        : `<button type="button" class="av-opt av-chip ${on}" data-key="${key}" data-id="${id}" aria-pressed="${!!on}">${esc(c.none)}</button>`);
+        ? `<button type="button" class="av-opt av-thumb ${on}" data-key="${key}" data-id="${id}" aria-pressed="${!!on}">${draw(withValue(key, c.noneId ?? null), { viewBox: thumbBox(key), age: shownAge() })}<span>${esc(titleCase(c.none))}</span></button>`
+        : `<button type="button" class="av-opt av-chip ${on}" data-key="${key}" data-id="${id}" aria-pressed="${!!on}">${esc(titleCase(c.none))}</button>`);
     }
-    const chosen = shownName(c.multi ? current.map((id) => part(key, id)?.name).filter(Boolean).join(', ') : part(key, shown)?.name ?? part('hair', shown)?.name ?? c.none ?? '');
+    const chosen = shownName(c.multi ? current.map((id) => part(key, id)?.name).filter(Boolean).join(', ') : part(key, shown)?.name ?? part('hair', shown)?.name ?? (c.none ? titleCase(c.none) : ''));
     // A row whose designs are being redrawn (glasses, make-up): only None for now, and it says so.
     const soon = !c.swatch && c.kind === 'thumb' && c.none && options.length <= 1 ? '<p class="muted av-soon">New designs are on the way.</p>' : '';
-    const filters = c.filter ? `<div class="av-filters">${HAIR_FILTERS.map(([id, label]) => `<button type="button" class="av-chip av-filter ${hairFilter === id ? 'on' : ''}" data-filter="${id}">${esc(label)}</button>`).join('')}</div>` : '';
-    return `<div class="av-control"><div class="av-label"><strong>${esc(c.label)}</strong><span>${esc(chosen)}</span></div>${filters}
+    const filters = c.filter ? `<div class="av-filters">${HAIR_FILTERS.map(([id, label]) => `<button type="button" class="av-chip av-filter ${hairFilter === id ? 'on' : ''}" data-filter="${id}">${esc(titleCase(label))}</button>`).join('')}</div>` : '';
+    return `<div class="av-control"><div class="av-label"><strong>${esc(titleCase(c.label))}</strong><span>${esc(chosen)}</span></div>${filters}
       <div class="av-options ${c.kind}">${options.join('')}</div>${soon}</div>`;
   }
 
@@ -200,7 +201,7 @@ export function mountAppearanceEditor(el, o = {}) {
     const chips = ['straight', 'wavy', 'curly', 'coily'].map((t) => {
       const on = (tr?.texture ?? natural) === t;
       const label = t === natural ? `${name(t)} (natural)` : `${name(t)}: ${treatments.treatmentFor(natural, t).short}`;
-      return `<button type="button" class="av-chip av-filter ${on ? 'on' : ''}" data-treat="${t}" aria-pressed="${on}">${esc(label)}</button>`;
+      return `<button type="button" class="av-chip av-filter ${on ? 'on' : ''}" data-treat="${t}" aria-pressed="${on}">${esc(titleCase(label))}</button>`;
     }).join('');
     const years = tr ? `<div class="av-label" style="margin-top:8px"><strong>How long it holds</strong><span>${tr.years} years</span></div>
       <div class="av-filters">${treatments.years.map((y) => `<button type="button" class="av-chip av-filter ${tr.years === y ? 'on' : ''}" data-treat-years="${y}" aria-pressed="${tr.years === y}">${y} years</button>`).join('')}</div>
@@ -247,7 +248,7 @@ export function mountAppearanceEditor(el, o = {}) {
       <div class="av-editor">
         <div class="av-stage">
           <div class="av-portrait" data-portrait>${draw(a, { age: shownAge(), label: 'Your portrait' })}</div>
-          <div class="av-previews" role="group" aria-label="See the face at another age">${PREVIEWS.map(([v, label]) => `<button type="button" class="av-chip av-preview ${preview === v ? 'on' : ''}" data-preview="${v}">${esc(label)}</button>`).join('')}</div>
+          <div class="av-previews" role="group" aria-label="See the face at another age">${PREVIEWS.map(([v, label]) => `<button type="button" class="av-chip av-preview ${preview === v ? 'on' : ''}" data-preview="${v}">${esc(titleCase(label))}</button>`).join('')}</div>
           <button type="button" class="btn small av-random" data-random>${icon('sparkle')}Randomize</button>
         </div>
         <div class="av-tabs" role="tablist">${tabs.map((x) => `<button type="button" role="tab" aria-selected="${x.id === tab}" class="av-tab ${x.id === tab ? 'on' : ''}" data-tab="${x.id}">${esc(x.name)}</button>`).join('')}</div>

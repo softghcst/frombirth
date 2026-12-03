@@ -168,13 +168,13 @@ export function openSalonVisit(api, { intro = true } = {}) {
 
   const SECTIONS = [
     { id: 'cut', label: 'Haircut', keys: ['hair'], line: say.cut },
-    { id: 'texture', label: 'Hair treatment', keys: ['treatment', 'hair'], line: `Your natural hair is ${natural}. Want it to wear a different texture for a while?`, when: () => p.age >= salon.TREATMENT_MIN_AGE },
-    { id: 'color', label: 'Hair color', keys: ['hairDye'], line: say.color },
+    { id: 'texture', label: 'Hair Treatment', keys: ['treatment', 'hair'], line: `Your natural hair is ${natural}. Want it to wear a different texture for a while?`, when: () => p.age >= salon.TREATMENT_MIN_AGE },
+    { id: 'color', label: 'Hair Color', keys: ['hairDye'], line: say.color },
     { id: 'brows', label: 'Eyebrows', keys: ['browStyle'], line: say.brows, when: () => p.age >= 12 },
     // Make-up at the salon; at the barber's, beard grooming in its place.
-    barber ? { id: 'beard', label: 'Beard grooming', keys: ['beard'], line: CATALOG.beard.length ? say.beard : 'Smooth and sharp. A clean shave it is.', when: () => p.age >= 16 }
+    barber ? { id: 'beard', label: 'Beard Grooming', keys: ['beard'], line: CATALOG.beard.length ? say.beard : 'Smooth and sharp. A clean shave it is.', when: () => p.age >= 16 }
       : { id: 'face', label: 'Makeup', keys: ['makeup', 'lipColor'], line: say.face, when: () => p.age >= MAKEUP_AGE },
-    { id: 'extras', label: 'Glasses & jewelry', keys: ['glasses', 'jewelry'], line: say.extras },
+    { id: 'extras', label: 'Glasses & Jewelry', keys: ['glasses', 'jewelry'], line: say.extras },
     { id: 'clothes', label: 'Clothes', keys: ['outfit', 'outfitColor'], line: say.clothes, when: () => CATALOG.outfit.length > 0 },
   ].filter((s) => !s.when || s.when());
 

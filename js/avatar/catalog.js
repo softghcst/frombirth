@@ -15,6 +15,7 @@
 // (four numbers) are converted on load. The conversion is deterministic: an
 // old part id always becomes the same new part, so a family that shared a
 // nose still shares one, and nobody's face changes between loads.
+import { displayName } from './names.js';
 import { AVATAR_MANIFEST, PART_BY_ID } from '../avatarManifest.js';
 import * as PAL from '../avatarPalettes.js';
 import { BABY_HAIR_BY_TEXTURE, KID_HAIR, KID_OUTFITS, HAIR_TYPE, SUITS, FITTED_TEXTURE, TEXTURES, RESTING, OUTFITS, ROYAL, EXPRESSION, WITHDRAWN, EYE_SHAPES, BROW_SHAPES } from './curation.js';
@@ -110,6 +111,10 @@ export const CATALOG = {
   // A child's eyes, brows, nose and mouth are the kid drawings of the ones they were born with (kidEyesFor, kidBrowsFor,
   // kidNoseFor, kidLipsFor), so they are chosen with the grown-up's.
 };
+
+// Every part's name as shown: a real name, in Title Case (js/avatar/names.js). The objects are shared between lists
+// (hair and kidHair, brows and browStyle), so each is named once.
+for (const list of Object.values(CATALOG)) for (const x of list) if (x && x.id) x.name = displayName(x.id, x.name);
 
 /**
  * A person's own proportions, part of what they are born with: each is a

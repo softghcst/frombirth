@@ -341,7 +341,7 @@ const drawnEyes = (list) => list.map((e) => e.id ?? e).filter((id) => !/^eyes_ki
 check(drawnEyes(AVATAR_MANIFEST.eyes).join() === ['eyes_14', ...drawn('man'), ...drawn('woman')].join(), 'the eyes in the manifest have changed');
 check(AVATAR_MANIFEST.eyes.filter((e) => /^eyes_kid_/.test(e.id)).map((e) => e.id).join() === [...drawn('kid_boy'), ...drawn('kid_girl')].join(), 'the kid eyes in the manifest have changed');
 check(CATALOG.eyes.map((e) => e.id).join() === [...drawn('man'), ...drawn('woman')].join(), 'the eyes on offer have changed');
-check(CATALOG.eyes.every((e) => e.name === { deep_set: 'Deep set' }[eyeShape(e.id)] || e.name.toLowerCase() === eyeShape(e.id)), 'an eye shape is not named for its shape');
+check(CATALOG.eyes.every((e) => e.name === { deep_set: 'Deep-Set' }[eyeShape(e.id)] || e.name.toLowerCase() === eyeShape(e.id)), 'an eye shape is not named for its shape');
 check(CUR.RESTING.eyes.join() === drawn('woman').join(), 'the eyes given out at random have changed');
 for (const [key, folder] of [['eyes', 'eyes'], ['lips', 'lips'], ['nose', 'noses']]) {
   for (const [gone, kept] of Object.entries(CUR.WITHDRAWN[key])) {
