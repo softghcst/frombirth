@@ -58,6 +58,16 @@ export const MARKS = [
 ];
 const MARK_FILES = new Set(MARKS.map((m) => m.file));
 const MARK_ORDER = MARKS.map((m) => m.id);
+/**
+ * The skin's own surface, as it looks: smooth, with pores that show, or with a natural, uneven texture. Appearance only:
+ * it is never a condition, never a symptom, and has nothing to do with the health record (acne and rosacea are drawn
+ * from that, js/avatar/skinOverlay.js). Shown from the teenage years on.
+ */
+export const SKIN_TEXTURES = [
+  { id: 'smooth', name: 'Smooth' },
+  { id: 'pores', name: 'Visible pores' },
+  { id: 'textured', name: 'Natural texture' },
+];
 
 const AUTO_OUTFIT = /prison|police|swat|military|firefighter|doctor|grad|^outfit_baby|^outfit_kid_|heir|babybib|royal|prince|princess|queen|duchess|duke|emperor|imperial|noble|admiral|armor|ermine|jabot|capelet|doublet/;
 export const HEADS = parts('heads', (p) => p.tags?.age === 'adult');
@@ -85,7 +95,7 @@ export const fittedFor = (texture) => FITTED_STYLES.filter((s) => s.type === 'an
 export const CATALOG = {
   head: HEADS, skin: SKIN_TONES, eyes: parts('eyes', (p) => /^eyes_(woman|man)_/.test(p.id)).map(shapeName), // the eye shapes, a woman's and a man's drawing of each (crying eyes appear only when something sad is happening)
   eyeColor: EYE_COLORS, brows: parts('eyebrows', (p) => /^brows_(woman|man)_/.test(p.id)).map(shapeName), nose: parts('noses', (p) => /^nose_adult_/.test(p.id)).map(adultName), lips: parts('lips', (p) => /^lips_adult_/.test(p.id)).map(adultName),
-  hairColor: HAIR_COLORS.filter((c) => c.natural), hairTexture: HAIR_TEXTURES, marks: MARKS,
+  hairColor: HAIR_COLORS.filter((c) => c.natural), hairTexture: HAIR_TEXTURES, marks: MARKS, skinTexture: SKIN_TEXTURES,
   hair: [...HAIR_STYLES, ...FITTED_STYLES], hairDye: HAIR_COLORS, glasses: parts('glasses'),
   makeup: parts('makeup', (p) => !MARK_FILES.has(p.id) && !/^mark_/.test(p.id)), lipColor: LIP_COLORS, jewelry: parts('jewelry'),
   outfit: parts('clothes', (p) => !AUTO_OUTFIT.test(p.id)), outfitColor: OUTFIT_COLORS, hat: [],
@@ -281,6 +291,8 @@ export function normalize(a, seed = 'x') {
   if (roots.length) inherited.roots = roots;
   inherited.marks = Array.isArray(src.marks) ? [...new Set(src.marks.map((id) => current('marks', id)))].filter((id) => has('marks', id))
     : hash(`${seed}:marks`) % 9 === 0 ? ['freckles'] : [];
+  // The skin's surface: older saves have none, and are smooth, as they were drawn.
+  inherited.skinTexture = has('skinTexture', src.skinTexture) ? src.skinTexture : 'smooth';
 
   let st = a?.style ?? {};
   const style = {};
@@ -364,7 +376,7 @@ export function resolveLook(appearance, seed = 'x', gender, { child = false } = 
   return {
     tweaks: g.tweaks, head: g.head, eyes: eyesFor(g.eyes, gender), eyebrows: browsFor(st.browStyle ?? g.brows, gender), nose: g.nose, lips, beard: st.beard ?? null,
     hair: st.hair === 'bald' ? null : st.hair, babyHair: st.babyHair ?? (babyHair.length ? seeded(babyHair, seed, 'babyhair') : null),
-    keepHair: !!st.keepHair, hairTexture: g.hairTexture,
+    keepHair: !!st.keepHair, hairTexture: g.hairTexture, skinTexture: g.skinTexture ?? 'smooth',
     // Eyes drawn for the kid head (curation.KID_EYES): the eye shape they were born with, as a child.
     kidDrawnEyes: kidEyesFor(g.eyes, sex),
     // Brows drawn for the kid head (curation.KID_BROWS): the brow shape they were born with (or were given at the salon), as a child.

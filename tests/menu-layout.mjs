@@ -42,7 +42,15 @@ const settle = async () => {
     await page.waitForTimeout(quiet ? 120 : 60);
   }
 };
-const tab = async (t) => { await settle(); await page.evaluate((t) => document.querySelector(`.tab-btn[data-tab="${t}"]`).click(), t); await page.waitForTimeout(250); };
+// On a slow machine the screen can still be redrawing when the pop-ups settle: wait for the tab bar (settling again
+// meanwhile) rather than clicking a button that is not there yet. A tab bar that never comes back still fails.
+const tab = async (t) => {
+  const sel = `.tab-btn[data-tab="${t}"]`;
+  for (let i = 0; i < 10 && !(await page.locator(sel).count()); i++) { await settle(); await page.waitForTimeout(300); }
+  await settle();
+  await page.evaluate((s) => document.querySelector(s).click(), sel);
+  await page.waitForTimeout(250);
+};
 /** The rows of the open tab's list: label, line, locked, has a picture. */
 const rows = () => page.evaluate(() => [...document.querySelectorAll('[data-panel-body] > .nav-group > .nav-row, [data-panel-body] > .nav-group > .sec-row')].filter((r) => r.offsetParent)
   .map((r) => ({ label: r.querySelector('.nr-label')?.textContent.trim(), line: r.querySelector('.nr-main small')?.textContent.trim() ?? '', shown: !!r.querySelector('.nr-main small')?.offsetParent, locked: r.disabled, pic: !!r.querySelector('.nr-icon') })));

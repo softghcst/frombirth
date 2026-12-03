@@ -31,6 +31,7 @@ import * as hosp from '../../engine/health/hospital.js';
 import * as sys from '../../engine/systems.js';
 import { ailmentsOf } from '../../engine/health/ailments.js';
 import { reproSection, bcPage, bcFlows } from './contraception.js';
+import { skinSection, skinFlows } from './skin.js';
 
 const SKILLS_NAMES = new Set(Object.values(SKILLS));
 /**
@@ -39,7 +40,7 @@ const SKILLS_NAMES = new Set(Object.values(SKILLS));
  */
 const PAGES = [
   ['overview', 'Overview', ['overview', 'goals']],
-  ['body', 'Body & Mind', ['physical', 'mental', 'conditions', 'repro']],
+  ['body', 'Body & Mind', ['physical', 'mental', 'conditions', 'skin', 'repro']],
   ['care', 'Care', ['appointments', 'therapy', 'medications', 'supports']],
   ['cover', 'Cover & Bills', ['cover']],
   ['history', 'History', ['history']],
@@ -47,7 +48,7 @@ const PAGES = [
 const pageOf = (sec) => PAGES.find(([id, , members]) => id === sec || members.includes(sec)) ?? PAGES[0];
 const SECTIONS = [
   ['overview', 'Overview'], ['physical', 'Physical'], ['mental', 'Mental health'], ['conditions', 'My conditions'], ['appointments', 'Appointments'],
-  ['therapy', 'Therapy'], ['medications', 'Medications'], ['repro', 'Reproductive health'], ['supports', 'Accessibility'], ['cover', 'Cover & hospital'], ['history', 'History'], ['goals', 'Goals'],
+  ['therapy', 'Therapy'], ['medications', 'Medications'], ['skin', 'Skin & Dermatology'], ['repro', 'Reproductive health'], ['supports', 'Accessibility'], ['cover', 'Cover & hospital'], ['history', 'History'], ['goals', 'Goals'],
 ];
 /**
  * Under this age a child's health is in their parents' hands: My Health is one simple page, with how they are,
@@ -483,7 +484,7 @@ export function openHealth(api, to = {}) {
     const at = page[2].includes(nav.section) && page[2][0] !== nav.section ? nav.section : null;
     nav.section = page[0];
     m.el.querySelectorAll('[data-tab]').forEach((b) => { const on = !nav.page && b.dataset.tab === nav.section; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
-    const pages = { overview, physical, mental, conditions, appointments, therapy, medications, repro: reproSection, supports, cover, history, goals };
+    const pages = { overview, physical, mental, conditions, appointments, therapy, medications, skin: skinSection, repro: reproSection, supports, cover, history, goals };
     const label = (id) => SECTIONS.find(([x]) => x === id)?.[1] ?? id;
     const whole = page[2].length === 1 ? pages[page[2][0]](p, h)
       : page[2].map((id) => `<h3 class="hl-group" id="hl-sec-${id}">${esc(label(id))}</h3>${pages[id](p, h)}`).join('');
@@ -568,6 +569,7 @@ export function openHealth(api, to = {}) {
     appeal: (arg) => after(ins.appeal(arg)),
     physio: () => after(hosp.requestRehab('back')),
     ...bcFlows({ p, after: (r) => after(r), draw, nav, api }),
+    ...skinFlows({ p, after: (r) => after(r), draw }),
     goals: async () => { const list = Object.entries(care.GOALS); const id = await pickModal({ title: 'Choose a goal', options: list.map(([k, g]) => ({ value: k, label: g.text })) }); if (id) care.setGoals([id]); api.changed(); return draw(true); },
   };
 

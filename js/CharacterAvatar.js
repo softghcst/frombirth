@@ -32,6 +32,7 @@ import { CHILD_CLOTHES_FIT, CHILD_NECKLINE } from './avatar/childClothesFit.js';
 import { CLOTHES_SNAP } from './avatar/clothesSnap.js';
 import { PART_BY_ID, AVATAR_TEMPLATE as T } from './avatarManifest.js';
 import { mixHex } from './avatar/color.js';
+import { skinOverlayMarkup, textureMarkup } from './avatar/skinOverlay.js';
 import { hairFit, frameFor } from './avatar/hairFit.js';
 import { HAIR_TOPS } from './data/hairTops.js';
 import { FITTED_HAIR, FITTED_BASE_HEAD, kidsMayWear } from './avatar/fittedHair.js';
@@ -552,6 +553,12 @@ export function characterAvatarSvg(look, ctx = {}, opts = {}) {
   const layers = [
     d.hair ? hairLayer(`pw-back-${n}`) : '',
     use(d.head),
+    // Skin health (breakouts, marks, scars, rosacea): what the Health Engine says, on this face's skin, under make-up
+    // and freckles and every feature (js/avatar/skinOverlay.js). Not part of the look: it comes with ctx.skin.
+    // The skin's surface (pores, texture): appearance, from the editor, from the teenage years on. Under any
+    // skin-health layer, and never part of it.
+    (ctx.age ?? 25) >= 13 ? textureLayer(look.skinTexture, look.colors?.skin, f.makeup, n) : '',
+    skinLayer(ctx.skin, look.colors?.skin, f.makeup, n, eyesReachLower(look.tweaks)),
     d.makeup.length ? `<g clip-path="url(#pw-face-${n})">${d.makeup.map((m) => use(m, f.makeup)).join('')}</g>` : '',
     // Lines of age stay on the face: on a narrow head they would otherwise run out over the hair.
     d.aging.length ? `<g clip-path="url(#pw-face-${n})">${d.aging.map((a) => use(a, `${f.aging ?? ''} opacity=".38"`)).join('')}</g>` : '',
@@ -584,6 +591,23 @@ export function characterAvatarSvg(look, ctx = {}, opts = {}) {
   const box = opts.viewBox ?? `${fr.x} ${fr.y} ${fr.size} ${fr.size}`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}"${size} class="character-avatar${opts.className ? ` ${esc(opts.className)}` : ''}" `
     + `role="img" aria-label="${esc(ctx.label ?? 'Portrait')}" style="${colorVars(look, ctx)}">${label}<defs>${defs.join('')}</defs>${layers.join('')}</svg>`;
+}
+
+/** The skin's surface (an appearance choice), fitted like make-up and clipped to the skin. */
+function textureLayer(kind, color, at, n) {
+  const markup = textureMarkup(kind, color);
+  return markup ? `<g class="pw-texture" clip-path="url(#pw-face-${n})"><g${at ?? ''}>${markup}</g></g>` : '';
+}
+
+/** The skin-health overlay, fitted to the head like make-up and clipped to its skin. */
+/** How much lower than drawn a person's eyes reach (lower-set or larger eyes), so skin spots keep clear of them. */
+function eyesReachLower(tweaks) {
+  const st = (k) => Math.max(-2, Math.min(2, Number(tweaks?.[k]) || 0));
+  return Math.max(0, -st('eyeY')) * TWEAK_STEP.height + Math.max(0, st('eyeSize')) * TWEAK_STEP.size * 30;
+}
+function skinLayer(skin, color, at, n, low = 0) {
+  const markup = skinOverlayMarkup(skin, color, n, low);
+  return markup ? `<g class="pw-skin" clip-path="url(#pw-face-${n})"><g${at ?? ''}>${markup}</g></g>` : '';
 }
 
 /** The portrait as an element, ready to insert. */
