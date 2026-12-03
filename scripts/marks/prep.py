@@ -3,7 +3,7 @@
 # further out and 10 px up, a right lip mole that is the left one mirrored, both freckles 45 px up (across the bridge of
 # the nose), and on the lots of freckles, the spots on the nose 20 px higher again and those on the chin 45 px. Usage: prep.py <upload dir>
 import sys, os
-from PIL import Image, ImageOps, ImageFilter
+from PIL import Image, ImageOps
 up = sys.argv[1]
 OUT = os.path.join(os.path.dirname(__file__), '..', '..', 'assets', 'marks_src')
 SRC = {'mole_lip_left': 'fcb60af4', 'mole_cheek': '58d88809', 'mole_eye': '9a6f5963', 'mole_chin': '32e4c69a',
@@ -57,11 +57,6 @@ for box, to in (((342, 551, 450, 766), (440, 625)), ((820, 584, 942, 818), (814,
                 ((845, 806, 907, 910), (826, 850)), ((393, 933, 467, 1005), (452, 960))):
     ims['vitiligo_5'] = patch(ims['vitiligo_5'], box, 0.7, to)
 ims['vitiligo_6'] = shift(ims['vitiligo_6'], 0, -45)
-for i in range(1, 7):
-    # each patch has lost its colour fully in the middle, partly at its edges (the outer 8 px, and all of a small patch)
-    k = f'vitiligo_{i}'; a = ims[k].split()[3].point(lambda v: 255 if v >= 128 else 0)
-    core = a.filter(ImageFilter.MinFilter(17)); o = Image.new('RGBA', a.size, (0, 0, 0, 0))
-    o.paste((0xf6, 0xe2, 0xd3, 255), mask=a); o.paste((0xff, 0xff, 0xff, 255), mask=core); ims[k] = o
 ims['mole_lip_right'] = shift(ImageOps.mirror(ims['mole_lip_left']), 1, 0)  # mirrored about x 627 (the face's middle)
 for k, im in ims.items(): im.save(os.path.join(OUT, f'{k}.png'), optimize=True)
 print(sorted(ims))
