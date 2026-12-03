@@ -22,12 +22,23 @@ function prng(seed) {
  */
 export const ZONES = {
   forehead: [[208, 192, 304, 232]],
-  cheeks: [[170, 318, 212, 360], [300, 318, 342, 360]],
+  cheeks: [[170, 328, 212, 366], [300, 328, 342, 366]],
   chin: [[238, 404, 274, 418]],
   jaw: [[182, 366, 210, 394], [302, 366, 330, 394]],
   // Rosacea is central: the cheeks beside the nose, between the brows, the chin.
   centralCheeks: [[196, 312, 232, 352], [280, 312, 316, 352]],
 };
+/**
+ * The band of the eyes and brows (y 236–320 across the face), which nothing of the skin overlay may reach into: a
+ * spot whose outermost ring (halo included) would touch it is moved just above or below it, whichever is nearer.
+ */
+const EYE_BAND = [236, 320];
+export function clearOfEyes(y, reach, low = 0) {
+  const top = EYE_BAND[0];
+  const bottom = EYE_BAND[1] + low;
+  if (y + reach <= top || y - reach >= bottom) return y;
+  return y < (top + bottom) / 2 ? top - reach : bottom + reach;
+}
 const inZone = (list, rnd) => { const z = list[Math.floor(rnd() * list.length)]; return [z[0] + rnd() * (z[2] - z[0]), z[1] + rnd() * (z[3] - z[1])]; };
 
 /** How bright a color is, 0–1. */
@@ -75,7 +86,7 @@ const dot = (x, y, r, fill, extra = '') => `<circle cx="${f1(x)}" cy="${f1(y)}" 
 /** Breakouts: how many of each kind, by severity (1 mild, 2 moderate, 3 severe). */
 const ACNE_MIX = { 1: { comedo: 5, papule: 4, pustule: 0, large: 0 }, 2: { comedo: 6, papule: 8, pustule: 3, large: 1 }, 3: { comedo: 6, papule: 11, pustule: 5, large: 4 } };
 
-function acneMarkup(a, pal) {
+function acneMarkup(a, pal, low = 0) {
   const out = [];
   const rnd = prng(a.seed);
   // On deep skin spots are drawn a touch larger, each with a dark halo, so they read at portrait size.
@@ -88,25 +99,28 @@ function acneMarkup(a, pal) {
   const mrk = prng(a.seed ^ 0x5bd1e995);
   for (const [kind, n] of [['pie', a.pie], ['pih', a.pih]]) {
     for (let i = 0; i < Math.round(n * 3); i++) {
-      const [x, y] = inZone([ZONES.cheeks, ZONES.chin, ZONES.forehead, ZONES.jaw][Math.floor(mrk() * 4)], mrk);
-      out.push(`<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${f1((3.4 + mrk() * 1.8) * k)}" ry="${f1((2.8 + mrk() * 1.4) * k)}" fill="${pal[kind]}" opacity=".75" data-skin="${kind}"/>`);
+      const [x, y0] = inZone([ZONES.cheeks, ZONES.chin, ZONES.forehead, ZONES.jaw][Math.floor(mrk() * 4)], mrk);
+      const rx = (3.4 + mrk() * 1.8) * k, ry = (2.8 + mrk() * 1.4) * k;
+      const y = clearOfEyes(y0, ry, low);
+      out.push(`<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${f1(rx)}" ry="${f1(ry)}" fill="${pal[kind]}" opacity=".75" data-skin="${kind}"/>`);
     }
   }
   if (a.scars) {
     const sc = prng(a.scarSeed);
     for (let i = 0; i < a.scars * 4; i++) {
-      const [x, y] = inZone(ZONES.cheeks, sc);
+      const [x, y0] = inZone(ZONES.cheeks, sc);
       const r = (2.2 + sc() * 1.4) * k;
+      const y = clearOfEyes(y0, r + 1, low);
       const rim = pal.deep > 0.2 ? `<path d="M${f1(x - r)} ${f1(y)}a${f1(r)} ${f1(r * 0.8)} 0 0 1 ${f1(2 * r)} 0" fill="none" stroke="${pal.shine}" stroke-width=".7" opacity=".6"/>` : '';
       out.push(`<g data-skin="scar" opacity="${a.softened ? 0.55 : 0.85}">${dot(x, y, r, pal.scar)}<path d="M${f1(x - r)} ${f1(y)}a${f1(r)} ${f1(r * 0.8)} 0 0 0 ${f1(2 * r)} 0" fill="none" stroke="${pal.scarEdge}" stroke-width=".9" stroke-linecap="round"/>${rim}</g>`);
     }
   }
   const mix = ACNE_MIX[a.sev];
   if (mix) {
-    for (let i = 0; i < mix.comedo; i++) { const [x, y] = where(); out.push(dot(x, y, (1.6 + rnd() * 0.5) * k, pal.comedo, ' data-skin="comedo"')); }
-    for (let i = 0; i < mix.papule; i++) { const [x, y] = where(); const r = (3 + rnd() * 1.2) * k; out.push(`<g data-skin="papule">${halo(x, y, r)}${dot(x, y, r, pal.papule)}${dot(x - r * 0.35, y - r * 0.35, r * 0.32, pal.shine)}</g>`); }
-    for (let i = 0; i < mix.pustule; i++) { const [x, y] = where(); const r = (3.6 + rnd() * 1) * k; out.push(`<g data-skin="pustule">${halo(x, y, r)}${dot(x, y, r, pal.papule)}${dot(x - 0.3, y - 0.4, r * 0.45, pal.head)}</g>`); }
-    for (let i = 0; i < mix.large; i++) { const [x, y] = inZone(a.adult ? ZONES.jaw : ZONES.cheeks, rnd); const r = (5.2 + rnd() * 1.6) * k; out.push(`<g data-skin="large">${halo(x, y, r)}${dot(x, y, r + 1.8, pal.papuleEdge, ' opacity=".55"')}${dot(x, y, r, pal.papule)}${dot(x - r * 0.35, y - r * 0.35, r * 0.28, pal.shine)}</g>`); }
+    for (let i = 0; i < mix.comedo; i++) { const [x, y0] = where(); const r = (1.6 + rnd() * 0.5) * k; const y = clearOfEyes(y0, r, low); out.push(dot(x, y, r, pal.comedo, ' data-skin="comedo"')); }
+    for (let i = 0; i < mix.papule; i++) { const [x, y0] = where(); const r = (3 + rnd() * 1.2) * k; const y = clearOfEyes(y0, r * 1.55, low); out.push(`<g data-skin="papule">${halo(x, y, r)}${dot(x, y, r, pal.papule)}${dot(x - r * 0.35, y - r * 0.35, r * 0.32, pal.shine)}</g>`); }
+    for (let i = 0; i < mix.pustule; i++) { const [x, y0] = where(); const r = (3.6 + rnd() * 1) * k; const y = clearOfEyes(y0, r * 1.55, low); out.push(`<g data-skin="pustule">${halo(x, y, r)}${dot(x, y, r, pal.papule)}${dot(x - 0.3, y - 0.4, r * 0.45, pal.head)}</g>`); }
+    for (let i = 0; i < mix.large; i++) { const [x, y0] = inZone(a.adult ? ZONES.jaw : ZONES.cheeks, rnd); const r = (5.2 + rnd() * 1.6) * k; const y = clearOfEyes(y0, Math.max(r * 1.55, r + 1.8), low); out.push(`<g data-skin="large">${halo(x, y, r)}${dot(x, y, r + 1.8, pal.papuleEdge, ' opacity=".55"')}${dot(x, y, r, pal.papule)}${dot(x - r * 0.35, y - r * 0.35, r * 0.28, pal.shine)}</g>`); }
   }
   return out.join('');
 }
@@ -162,11 +176,12 @@ function rosaceaMarkup(r, pal, uid) {
  * @param {object|null} skin  skinLook's result
  * @param {string} skinColor  the face's skin color
  * @param {string|number} uid  this portrait's own id, for the blur filter
+ * @param {number} low  how much lower than drawn this person's eyes reach (their eye height and size), in template units
  */
-export function skinOverlayMarkup(skin, skinColor, uid = 0) {
+export function skinOverlayMarkup(skin, skinColor, uid = 0, low = 0) {
   if (!skin) return '';
   const pal = skinPalette(skinColor);
-  return `${skin.rosacea ? rosaceaMarkup(skin.rosacea, pal, uid) : ''}${skin.acne ? acneMarkup(skin.acne, pal) : ''}`;
+  return `${skin.rosacea ? rosaceaMarkup(skin.rosacea, pal, uid) : ''}${skin.acne ? acneMarkup(skin.acne, pal, low) : ''}`;
 }
 
 /**
