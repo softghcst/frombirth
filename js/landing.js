@@ -6,7 +6,7 @@ import { isDark } from './theme.js';
 
 export const LANDING_KEY = 'frombirth.landing';
 export const LANDINGS = [
-  { id: 'scrapbook', name: 'Scrapbook', blurb: 'A family album, sunset by day and starlight in dark mode' },
+  { id: 'scrapbook', name: 'Scrapbook', blurb: 'A family album: photos, crayon drawings and stitched paper' },
   { id: 'auto', name: 'Follow your theme', blurb: 'Afterglow in light mode, Midnight in dark mode' },
   { id: 'clock', name: 'Day and night', blurb: 'Afterglow from 8am, Midnight from 8pm' },
   { id: 'afterglow', name: 'Afterglow', blurb: 'A peach and lavender sunset' },

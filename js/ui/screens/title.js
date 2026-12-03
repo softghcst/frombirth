@@ -17,6 +17,8 @@ import { icon } from '../kit.js';
 import { landingNow } from '../../landing.js';
 import { pickModal } from '../modals.js';
 import * as A from '../scrapbookArt.js';
+import { rng } from '../../rng.js';
+import { randomAppearance } from '../../avatar/inherit.js';
 
 // Head and shoulders: the part of an avatar a portrait shows.
 const BUST = '40 30 440 440';
@@ -157,88 +159,99 @@ export function renderTitle(app, hooks) {
 // ---------- The Scrapbook look (the default): a family album page ----------
 
 const LOGO = '<h1 class="lp-logo-h"><img class="lp-logo" src="./assets/branding/from_birth_logo-640.png?v=hourglass" width="1261" height="1247" alt="From Birth" decoding="async" fetchpriority="high"></h1>';
+const ART = './assets/scrapbook/';
+/** A decorative picture: no text, no part in the reading order, never in the way of a tap. */
+const deco = (file, cls, w, h) => `<img class="sb-deco ${cls}" src="${ART}${file}" width="${w}" height="${h}" alt="" aria-hidden="true" decoding="async" draggable="false">`;
 
 /**
- * The landing page as a page of a family album: keepsakes around the logo, stitched paper buttons, the sync status as
- * a note, and each saved life as a memory card with its own portrait. The same buttons and data hooks as the other
- * looks, so everything works the same; only the paper is different (css/scrapbook.css, js/ui/scrapbookArt.js).
+ * The face in Design a Life's empty Polaroid: someone new each time the page is drawn (any skin, hair, features and
+ * clothes the game can make). Nobody is saved. The game's dice are borrowed and handed back exactly as they were, so
+ * nothing that happens in a life is changed by looking at the title screen.
+ */
+function designFace() {
+  const before = rng.state();
+  try {
+    rng.seed(Math.floor(Math.random() * 4294967295) + 1);
+    const gender = rng.chance(0.5) ? 'female' : 'male';
+    const age = rng.pick([5, 7, 9, 12, 16, 21, 26, 32]);
+    return avatarSvg({ age, gender, appearance: randomAppearance(null, gender), seed: `design-${rng.int(1, 1e9)}`, viewBox: BUST });
+  } finally {
+    rng.seed(before);
+  }
+}
+
+/**
+ * The landing page as a page of a family album, made of the supplied artwork (assets/scrapbook/, prepared from the
+ * masters by scripts/build-scrapbook-assets.py): the header, the paper with its binder, the stitched buttons, the
+ * sync note, the Your Lives banner, the life cards and the stickers. Every word on it is live text, and every
+ * picture of a person is drawn by the game. The same buttons and data hooks as the other looks, so everything works
+ * the same; only the paper is different (css/scrapbook.css).
  */
 function scrapbookPage(slots, graves) {
   const card = (s) => {
     const c = COUNTRIES[s.countryId];
-    const where = `<span class="sb-where">${c.flag} ${esc(c.name)}</span>`;
     const st = A.stickerFor(s.slotId);
-    const slip = A.slipFor(s.slotId);
     return `
-      <div class="lp-card sb-card" data-slip="${slip.tone}" style="--lean:${slip.lean * 0.4}deg">
+      <div class="lp-card sb-card">
         <button type="button" class="lp-card-main" data-load="${s.slotId}" aria-label="${s.dead ? 'Choose who carries on for' : 'Continue'} ${esc(s.name)}">
-          <span class="lp-face sb-polaroid" aria-hidden="true"><span class="sb-snap">${avatarSvg({ age: s.age, gender: s.gender, face: s.face ?? s.gender, appearance: s.appearance, seed: s.slotId, viewBox: BUST })}</span></span>
-          <span class="lp-who"><strong>${esc(s.name)}</strong>
-            <small class="sb-line">${A.calendar()}<span>${s.dead ? `Died at ${s.age}` : `Age ${esc(ageLabel(s.age, s.month))}`} · ${where}</span></small>
-            ${s.dead ? '' : `<small class="sb-line">${A.moneyBag()}<span>${fmtMoney(s.netWorth, c)}</span></small>`}
-            ${s.timeline ? `<small class="timeline-tag">${esc(s.timeline.name)}${s.timeline.note ? ` · parted at ${esc(ageLabel(s.timeline.age, s.timeline.month))}: ${esc(s.timeline.note)}` : ''}</small>` : ''}</span>
-          <span class="lp-go sb-continue" aria-hidden="true">${CHEVRON}<span>${s.dead ? 'Carry on' : 'Continue'}</span></span>
+          <span class="lp-face sb-photo" aria-hidden="true"><span class="sb-snap">${avatarSvg({ age: s.age, gender: s.gender, face: s.face ?? s.gender, appearance: s.appearance, seed: s.slotId, viewBox: BUST })}</span></span>
+          <span class="lp-who"><strong title="${esc(s.name)}">${esc(s.name)}</strong>
+            <small class="sb-line sb-where" title="${esc(c.name)}">${s.dead ? `Died at ${s.age}` : `Age ${esc(ageLabel(s.age, s.month))}`} · ${c.flag} ${esc(c.name)}</small>
+            ${s.dead ? '' : `<small class="sb-line sb-money">${fmtMoney(s.netWorth, c)}${s.timeline ? ` · <span class="timeline-tag">${esc(s.timeline.name)}</span>` : ''}</small>`}</span>
+          <span class="lp-go sb-continue" aria-hidden="true"><span>${s.dead ? 'Carry on' : 'Continue'}</span></span>
         </button>
         <button type="button" class="lp-more" data-more="${s.slotId}" aria-haspopup="dialog" aria-label="More for ${esc(s.name)}">⋯</button>
-        <span class="sb-sticker" data-sticker="${st.id}" aria-hidden="true">${st.svg}</span>
+        <img class="sb-sticker sb-sticker-${st.id}" data-sticker="${st.id}" src="${st.src}" alt="" aria-hidden="true" decoding="async" draggable="false">
       </div>`;
   };
   const grave = (g, i) => {
     const c = COUNTRIES[g.countryId];
     const face = g.portrait ? avatarSvg({ age: g.ageAtDeath, gender: g.portrait.gender ?? g.gender, appearance: g.portrait.appearance, seed: g.portrait.seed ?? g.id, viewBox: BUST }) : '<span class="sb-dove">🕊️</span>';
+    const line = EPITAPH_BY_ID[g.epitaphIds?.[0]]?.title ?? `Died of ${g.causeOfDeath}`;
     return `
-      <div class="lp-card sb-card sb-past" data-slip="lilac">
+      <div class="lp-card sb-card sb-past">
         <button type="button" class="lp-card-main" data-grave="${i}" aria-label="The life of ${esc(g.fullName)}">
-          <span class="lp-face grave sb-polaroid" aria-hidden="true"><span class="sb-snap">${face}</span></span>
-          <span class="lp-who"><strong>${esc(g.fullName)}</strong>
-            <small class="sb-line">${A.dove()}<span>${g.birthYear}–${g.deathYear} · ${c ? `${c.flag} ` : ''}${esc(EPITAPH_BY_ID[g.epitaphIds?.[0]]?.title ?? `Died of ${g.causeOfDeath}`)}</span></small></span>
-          <span class="lp-go sb-continue sb-quiet" aria-hidden="true">${CHEVRON}<span>Age ${g.ageAtDeath}</span></span>
+          <span class="lp-face grave sb-photo" aria-hidden="true"><span class="sb-snap">${face}</span></span>
+          <span class="lp-who"><strong title="${esc(g.fullName)}">${esc(g.fullName)}</strong>
+            <small class="sb-line">${g.birthYear}–${g.deathYear} · Age ${g.ageAtDeath}</small>
+            <small class="sb-line" title="${esc(line)}">${c ? `${c.flag} ` : ''}${esc(line)}</small></span>
+          <span class="lp-go sb-continue" aria-hidden="true"><span>Read</span></span>
         </button>
       </div>`;
   };
   return `
-    <main class="title-screen sb-page" data-landing="scrapbook">
-      <div class="sb-spine" aria-hidden="true">${'<span class="sb-ring"></span>'.repeat(6)}</div>
+    <main class="title-screen sb-page" data-landing="scrapbook"><div class="sb-sheet">
+      ${deco('torn-paper.webp', 'sb-torn', 200, 1334)}
+      <div class="sb-binder" aria-hidden="true"></div>
+      <header class="lp-hero sb-hero">
+        <img class="sb-header-art" src="${ART}header.webp" width="1240" height="580" alt="" aria-hidden="true" fetchpriority="high" draggable="false">
+        ${LOGO}
+        <p class="lp-tagline sb-tagline">Your life. Your choices. Your story.</p>
+      </header>
       <div class="sb-leaf">
-        <header class="lp-hero sb-hero">
-          <div class="sb-scene" aria-hidden="true">${A.landscape(false)}${A.landscape(true)}</div>
-          <div class="sb-keepsakes" aria-hidden="true">
-            <span class="sb-photo sb-photo-house">${A.housePhoto()}<span class="sb-tape"></span></span>
-            <span class="sb-photo sb-photo-family">${A.familyPhoto()}<span class="sb-tape sb-tape-pink"></span></span>
-            <span class="sb-note sb-doodle-family">${A.familyDoodle()}<span class="sb-tape sb-tape-lilac"></span></span>
-            <span class="sb-note sb-doodle-house">${A.houseDoodle()}<span class="sb-tape sb-tape-blue"></span></span>
-            <span class="sb-deco sb-daisies-top">${A.daisies()}</span>
-            <span class="sb-deco sb-leaves-top">${A.leaves()}</span>
-            <span class="sb-twinkle sb-tw1"></span><span class="sb-twinkle sb-tw2"></span><span class="sb-twinkle sb-tw3"></span>
-          </div>
-          ${LOGO}
-          <p class="lp-tagline sb-ribbon"><span>Your life. Your choices. Your story.</span></p>
-        </header>
         <div class="lp-actions">
-          <button type="button" class="lp-btn lp-primary sb-btn sb-gingham" data-random>
-            <span class="lp-art" aria-hidden="true">${A.die()}${A.sparkle('sb-spark sb-spark-l')}</span><span class="lp-label">Begin a Random Life</span>
-            <span class="sb-tape sb-tape-tl" aria-hidden="true"></span><span class="sb-tape sb-tape-br" aria-hidden="true"></span></button>
-          <button type="button" class="lp-btn lp-secondary sb-btn sb-peach" data-design>
-            <span class="lp-art" aria-hidden="true"><span class="avatar-wrap sb-polaroid">${avatarSvg({ age: 9, gender: 'female', seed: 'design-a-life', viewBox: BUST })}</span><span class="sb-pencil">${A.pencil()}</span></span>
-            <span class="lp-label">Design a Life</span><span class="sb-spark-r" aria-hidden="true">${A.sparkle('sb-spark')}</span></button>
+          <button type="button" class="lp-btn lp-primary sb-art-btn sb-random" data-random><span class="lp-label">Begin a Random Life</span></button>
+          <button type="button" class="lp-btn lp-secondary sb-art-btn sb-design" data-design>
+            <span class="sb-photo sb-design-photo" aria-hidden="true"><span class="sb-snap">${designFace()}</span></span><span class="lp-label">Design a Life</span></button>
           <div class="lp-utils">
-            <button type="button" class="lp-util sb-chip sb-blue" data-world><span class="sb-chip-art" aria-hidden="true">${A.globe()}</span>The World</button>
-            <button type="button" class="lp-util sb-chip sb-sage" data-settings><span class="sb-chip-art" aria-hidden="true">${A.gear()}</span>Settings</button>
+            <button type="button" class="lp-util sb-art-btn sb-world" data-world><span class="lp-label">The World</span></button>
+            <button type="button" class="lp-util sb-art-btn sb-settings" data-settings><span class="lp-label">Settings</span></button>
           </div>
         </div>
-        ${cloud.signedIn() ? `<p class="muted sync-line sb-sync" data-sync-line>${A.cloudIcon()}<span>${esc(cloudLine())}</span></p>` : ''}
-        <section class="lp-section sb-section" aria-labelledby="lp-lives">
-          <h2 id="lp-lives" class="sb-heading"><span class="sb-clip" aria-hidden="true">${A.paperclip()}</span><span class="sb-heading-text">Your Lives</span></h2>
+        ${cloud.signedIn() ? `<p class="sync-line sb-sync" data-sync-line><span>${esc(cloudLine())}</span></p>` : ''}
+        <section class="lp-section sb-section sb-lives" aria-labelledby="lp-lives">
+          ${deco('leaves.webp', 'sb-leaves', 420, 377)}
+          <h2 id="lp-lives" class="sb-banner"><span>Your Lives</span></h2>
           <div class="sb-stack">${slots.map(card).join('') || `<div class="lp-empty sb-empty"><strong>Your next life is waiting.</strong><p>Begin a random life or design your own story.</p></div>`}</div>
+          ${deco('crayons.webp', 'sb-crayons', 420, 299)}
         </section>
         <section class="lp-section sb-section" aria-labelledby="lp-past">
-          <h2 id="lp-past" class="sb-heading sb-heading-past"><span class="sb-heading-text">Past Lives</span></h2>
+          <h2 id="lp-past" class="sb-banner sb-banner-past"><span>Past Lives</span></h2>
           <div class="sb-stack">${graves.map(grave).join('') || `<div class="lp-empty sb-empty">${BOOK}<p>Your stories will live on here.</p></div>`}</div>
           ${graves.length ? `<button type="button" class="lp-epitaphs sb-epitaphs" data-epitaphs>Epitaphs Earned: ${epitaphsEarned().length} of ${EPITAPHS.length}</button>` : ''}
         </section>
-        <div class="sb-foot" aria-hidden="true"><span class="sb-deco sb-daisies-foot">${A.daisies()}</span><span class="sb-deco sb-crayons">${A.crayons()}</span></div>
       </div>
-    </main>`;
+    </div></main>`;
 }
 
 /** The timelines of one life, side by side: where each has got to. */

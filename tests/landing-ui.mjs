@@ -40,6 +40,37 @@ const toTitle = async (page) => {
   await page.waitForSelector('[data-random]', { timeout: 60000 });
 };
 const look = (page) => page.evaluate(() => document.querySelector('.title-screen')?.dataset.landing);
+// The Scrapbook, measured: every picture loaded, the artwork at its own proportions, the words inside their paper, the
+// faces inside their cards, the stickers clear of the words and the buttons, and no decoration in the way of a tap.
+const scrapbookLayout = (page) => page.evaluate(() => {
+  const bad = [];
+  const R = (e) => e.getBoundingClientRect();
+  const inside = (a, b, slack = 1) => a.left >= b.left - slack && a.right <= b.right + slack && a.top >= b.top - slack && a.bottom <= b.bottom + slack;
+  const hit = (a, b) => a.left < b.right - 0.5 && a.right > b.left + 0.5 && a.top < b.bottom - 0.5 && a.bottom > b.top + 0.5;
+  for (const i of document.querySelectorAll('.title-screen img')) if (!(i.complete && i.naturalWidth > 0)) bad.push(`picture not loaded: ${i.getAttribute('src')}`);
+  for (const [sel, ratio] of [['[data-random]', 1080 / 260], ['[data-design]', 1080 / 236], ['.sb-hero', 1240 / 580], ['.sb-banner', 720 / 199]]) {
+    const r = R(document.querySelector(sel)); if (Math.abs(r.width / r.height - ratio) > 0.03) bad.push(`${sel} is not at its artwork's proportions (${(r.width / r.height).toFixed(3)})`);
+  }
+  for (const l of document.querySelectorAll('.sb-art-btn .lp-label, .sb-banner > span, .sb-tagline')) {
+    const box = l.closest('button, h2, header');
+    if (!inside(R(l), R(box))) bad.push(`words outside their paper: ${l.textContent}`);
+    if (l.scrollWidth > l.clientWidth + 1) bad.push(`words cut off: ${l.textContent}`);
+  }
+  for (const c of document.querySelectorAll('.sb-card')) {
+    const cr = R(c);
+    if (Math.abs(cr.width / cr.height - 1080 / 307) > 0.03) bad.push('a card is not at its artwork\'s proportions');
+    if (!inside(R(c.querySelector('.lp-face')), cr)) bad.push('a face is outside its card');
+    const parts = [...c.querySelectorAll('strong, .sb-line, .sb-continue, .lp-more')];
+    for (const e of parts) if (!inside(R(e), cr)) bad.push(`outside its card: ${e.className || e.tagName}`);
+    const st = c.querySelector('.sb-sticker');
+    if (st) for (const e of parts) if (hit(R(st), R(e))) bad.push(`a sticker covers ${e.className || e.tagName}`);
+  }
+  for (const d of document.querySelectorAll('.sb-deco, .sb-binder, .sb-sticker')) {
+    if (getComputedStyle(d).pointerEvents !== 'none') bad.push(`a decoration takes taps: ${d.className}`);
+    if (d.getAttribute('aria-hidden') !== 'true') bad.push(`a decoration is read aloud: ${d.className}`);
+  }
+  return bad;
+});
 const stored = (page) => page.evaluate(() => Object.fromEntries(Object.keys(localStorage).sort().map((k) => [k, localStorage.getItem(k)])));
 const freshPage = async (o = {}) => {
   const page = await browser.newPage({ viewport: o.viewport ?? { width: 390, height: 844 }, deviceScaleFactor: o.shot ? 2 : 1, colorScheme: o.scheme ?? 'light' });
@@ -99,7 +130,7 @@ check(JSON.stringify(layouts.afterglow) === JSON.stringify(layouts.midnight) && 
   check(await page.locator('.lpk-opt[role="radio"]').count() === 6 && await page.locator('.lpk-opt[aria-checked="true"]').getAttribute('data-landing-opt') === 'auto', 'six choices, with the one picked checked');
   check(/default/i.test(await page.locator('[data-landing-opt="scrapbook"]').innerText()), 'the Scrapbook is marked as the default');
   check(/light mode/.test(await page.locator('[data-landing-opt="auto"]').innerText()) && /8pm/.test(await page.locator('[data-landing-opt="clock"]').innerText()), 'each says plainly what it follows');
-  check(await page.evaluate(() => [...document.querySelectorAll('.lpk-thumb')].every((t) => /hero_|scrapbook-thumb/.test(getComputedStyle(t).backgroundImage) || t.classList.contains('lpk-auto'))), 'each shows a picture of its scene');
+  check(await page.evaluate(() => [...document.querySelectorAll('.lpk-thumb')].every((t) => /hero_|scrapbook\/header/.test(getComputedStyle(t).backgroundImage) || t.classList.contains('lpk-auto'))), 'each shows a picture of its scene');
   await page.locator('[data-landing-opt="daydream"]').click();
   check(await page.locator('.lpk-opt[aria-checked="true"]').getAttribute('data-landing-opt') === 'daydream', 'Daydream is chosen');
   await page.locator('[data-landing-opt="daydream"]').focus();
@@ -202,20 +233,37 @@ for (const [width, landing] of [[320, null], [360, null], [375, null], [390, nul
   check(await look(page) === (landing ?? 'scrapbook'), `${width}px: drawn as ${landing ?? 'the Scrapbook'}`);
   check(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1 && [...document.querySelectorAll('.lp-btn, .lp-util, .lp-card')].every((e) => e.getBoundingClientRect().right <= window.innerWidth + 1)), `${width}px: nothing scrolls sideways or is clipped`);
   const h = await page.evaluate(() => document.querySelector('[data-random]').getBoundingClientRect().height);
-  check(h >= 56 && h <= 68, `${width}px${landing ? ` (${landing})` : ''}: the main button is a comfortable size (${h})`);
+  if (landing) check(h >= 56 && h <= 68, `${width}px (${landing}): the main button is a comfortable size (${h})`);
+  else {
+    check(h >= 56, `${width}px: the main button is a comfortable size (${h})`);
+    const bad = await scrapbookLayout(page);
+    check(!bad.length, `${width}px: the Scrapbook's artwork, words, faces and stickers are in place (${bad.join('; ')})`);
+    const small = await page.evaluate(() => [...document.querySelectorAll('[data-world], [data-settings], .lp-card-main, .lp-more')].filter((e) => { const r = e.getBoundingClientRect(); return r.height < 40 || r.width < 40; }).length);
+    check(!small, `${width}px: every button is big enough to tap (${small} too small)`);
+  }
   await page.close();
 }
 
 // 5. The Scrapbook itself: real lives as memory cards, stickers that stay put, the sync note only when signed in, the
-// starlit page in dark mode, the past lives and epitaphs, and a page that stays a page on a desktop.
+// same artwork in dark mode, the past lives and epitaphs, and a page that stays a page on a desktop.
 {
   const page = await freshPage({ shot: true });
   // The cloud is never reached: a signed-in session is made up below, and nothing should go out for it.
   await page.route(/supabase\.co/, (r) => r.abort());
   await page.reload(); await toTitle(page);
   check(!(await page.locator('[data-sync-line]').count()) && !/@/.test(await page.locator('.title-screen').innerText()), 'signed out: no sync note, and no email anywhere');
-  check(await page.evaluate(() => getComputedStyle(document.querySelector('.sb-day')).display !== 'none' && getComputedStyle(document.querySelector('.sb-night')).display === 'none'), 'a light device shows the sunset scene');
-  check(await page.evaluate(() => document.querySelector('.sb-keepsakes').getAttribute('aria-hidden') === 'true' && document.querySelector('.sb-spine').getAttribute('aria-hidden') === 'true'), 'the photos, doodles and binder are hidden from screen readers');
+  check(await page.evaluate(() => /scrapbook\/page\.webp/.test(getComputedStyle(document.querySelector('.sb-sheet')).backgroundImage) && document.querySelector('.sb-header-art').getAttribute('aria-hidden') === 'true'), 'the supplied paper and header, kept out of the reading order');
+  // Design a Life's Polaroid: a new face each time the page is drawn, nobody saved, and the game's dice left as they were.
+  const designFaces = [];
+  for (let i = 0; i < 3; i++) {
+    const before = await page.evaluate(async () => (await import('/js/rng.js')).rng.state());
+    await page.click('[data-settings]'); await page.locator('#modal-root [data-cancel]').last().click(); await page.waitForTimeout(200);
+    const after = await page.evaluate(async () => ({ dice: (await import('/js/rng.js')).rng.state(), face: document.querySelector('.sb-design-photo svg')?.outerHTML ?? '', saves: localStorage.length }));
+    check(after.dice === before, 'drawing the Design a Life face leaves the game\'s dice as they were');
+    designFaces.push(after.face);
+  }
+  check(designFaces.every(Boolean) && new Set(designFaces).size > 1, 'Design a Life shows a new face each time the page is drawn');
+  check(await page.locator('.lp-card').count() === 0, 'and that face is never saved as a life');
   const saved = await page.evaluate(async () => {
     const { createLife } = await import('/js/engine/characterGen.js');
     const { saveGame, addToGraveyard } = await import('/js/save.js');
@@ -259,15 +307,14 @@ for (const [width, landing] of [[320, null], [360, null], [375, null], [390, nul
   // Signed in: the note shows the real status line, with the account's own email.
   await page.evaluate(() => localStorage.setItem('frombirth.session', JSON.stringify({ access_token: 'a', refresh_token: 'r', expires_at: Date.now() / 1000 + 3600, user: { id: 'u', email: 'reader@example.test' } })));
   await page.goto(`http://localhost:${port}/index.html`); await toTitle(page);
-  const line = await page.evaluate(async () => { const { cloudLine } = await import('/js/ui/settings.js'); const el = document.querySelector('[data-sync-line]'); return { text: el?.innerText.trim(), want: cloudLine(), icon: !!el?.querySelector('svg') }; });
-  check(line.text && line.text.startsWith('reader@example.test') && line.icon, `signed in: the sync note shows this account's status (${line.text})`);
-  // Dark mode: the starlit page, and the cards on dark paper.
+  const line = await page.evaluate(async () => { const { cloudLine } = await import('/js/ui/settings.js'); const el = document.querySelector('[data-sync-line]'); return { text: el?.innerText.trim(), want: cloudLine(), art: /cloud-sync/.test(el ? getComputedStyle(el).backgroundImage : '') }; });
+  check(line.text && line.text === line.want && line.text.startsWith('reader@example.test') && line.art, `signed in: the supplied sync note shows this account's real status (${line.text})`);
+  // Dark mode: the album is the same paper (its artwork is never darkened or filtered), so its plum writing stays readable.
   await page.evaluate(async () => (await import('/js/theme.js')).setTheme('dark'));
   await page.reload(); await toTitle(page);
-  const dark = await page.evaluate(() => ({ night: getComputedStyle(document.querySelector('.sb-night')).display !== 'none', day: getComputedStyle(document.querySelector('.sb-day')).display,
-    ink: getComputedStyle(document.querySelector('.sb-card strong')).color }));
-  check(dark.night && dark.day === 'none', 'dark mode shows the starlit scene');
-  check(/rgb\((2[0-9]{2}), (2[0-9]{2}), (2[0-9]{2})\)/.test(dark.ink), `and light writing on the dark cards (${dark.ink})`);
+  const dark = await page.evaluate(() => ({ ink: getComputedStyle(document.querySelector('.sb-card strong')).color,
+    filtered: [...document.querySelectorAll('.sb-sheet, .sb-header-art, .sb-art-btn, .sb-card, .sb-banner')].filter((e) => !['none', ''].includes(getComputedStyle(e).filter) || +getComputedStyle(e).opacity < 1).length }));
+  check(dark.ink === 'rgb(74, 26, 79)' && !dark.filtered, `dark mode: the same artwork, unfiltered, with plum writing (${dark.ink}, ${dark.filtered} filtered)`);
   check(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), 'dark: nothing scrolls sideways');
   if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/landing-scrapbook-dark.png` });
   check(!page.errors.length, `scrapbook: no page errors (${page.errors.join('; ')})`);
@@ -285,13 +332,14 @@ for (const [width, landing] of [[320, null], [360, null], [375, null], [390, nul
     const bare = await browser.newPage({ viewport: { width: 320, height: 640 }, colorScheme: scheme });
     await bare.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
     await bare.goto(`http://localhost:${port}/index.html`); await bare.evaluate(() => localStorage.clear()); await bare.reload(); await toTitle(bare);
-    check(await bare.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1 && [...document.querySelectorAll('.lp-btn, .lp-util, .sb-ribbon > span')].every((e) => e.getBoundingClientRect().right <= innerWidth + 1)), `320px ${scheme}, without the web fonts: nothing scrolls sideways`);
+    check(await bare.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1 && [...document.querySelectorAll('.lp-btn, .lp-util, .sb-tagline, .sb-card')].every((e) => e.getBoundingClientRect().right <= innerWidth + 1)), `320px ${scheme}, without the web fonts: nothing scrolls sideways`);
     await bare.close();
   }
-  // Reduced motion: nothing twinkles.
+  // Reduced motion: the buttons do not move when pressed.
   const still = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
   await still.goto(`http://localhost:${port}/index.html`); await still.evaluate(() => localStorage.clear()); await still.reload(); await toTitle(still);
-  check(await still.evaluate(() => [...document.querySelectorAll('.sb-twinkle')].every((t) => getComputedStyle(t).animationName === 'none')), 'with reduced motion, nothing twinkles');
+  const moving = await still.evaluate(() => [...document.querySelectorAll('.sb-art-btn')].map((t) => getComputedStyle(t).transitionDuration).filter((d) => d.split(',').some((x) => parseFloat(x) > 0.01)));
+  check(!moving.length, `with reduced motion, the buttons do not move (${moving})`);
   await still.close();
 }
 

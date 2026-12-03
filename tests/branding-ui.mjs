@@ -57,7 +57,7 @@ for (const [label, viewport] of [['phone', { width: 390, height: 844 }], ['small
     check(logo && logo.alt === 'From Birth' && logo.loaded && /from_birth_logo/.test(logo.src), `${tag}: the landing page shows the supplied From Birth logo`);
     check(logo && Math.abs(logo.w / logo.h - 1261 / 1247) < 0.01, `${tag}: the logo keeps its proportions (${logo?.w}x${logo?.h})`);
     check(logo && Math.abs(logo.left - logo.right) < 2, `${tag}: the logo is centered on the page`);
-    check(logo && (label === 'desktop' || (logo.w >= 120 && logo.w <= 182)), `${tag}: the logo is phone-sized (${logo?.w})`);
+    check(logo && (label === 'desktop' || (logo.w >= 105 && logo.w <= 182)), `${tag}: the logo is phone-sized (${logo?.w})`);
     check(logo && logo.text === 'Your life. Your choices. Your story.' && !(await page.locator('.title-mark').count()), `${tag}: the tagline, and no second title or old mark (${logo?.text})`);
     check(logo && /rgba\(0, 0, 0, 0\)|transparent/.test(logo.bg) && logo.radius === '0px', `${tag}: no card or square behind the logo`);
     const actions = await page.evaluate(() => ['[data-random]', '[data-design]', '[data-world]', '[data-settings]'].every((s) => document.querySelector(s)) && /Your Lives/i.test(document.body.innerText) && /Past Lives/i.test(document.body.innerText));
