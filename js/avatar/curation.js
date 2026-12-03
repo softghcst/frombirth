@@ -259,7 +259,7 @@ export const KID_EYES = {
     eyes_kid_girl_06_hooded: ['european', 'east_asian', 'mena', 'indigenous_americas', 'central_asian'],
     eyes_kid_girl_07_upturned: ['east_asian', 'southeast_asian', 'latino', 'mena', 'european'],
     eyes_kid_girl_09_downturned: ['european', 'south_asian', 'african', 'latino', 'indigenous_australian'],
-    eyes_kid_girl_10_narrow: ['east_asian', 'central_asian', 'indigenous_americas', 'southeast_asian'],
+    eyes_kid_girl_10_doe: ['south_asian', 'mena', 'latino', 'european', 'african'],
     eyes_kid_girl_11_wide_round: ['african', 'pacific_islander', 'latino', 'south_asian', 'indigenous_australian'],
   },
   male: {
@@ -270,7 +270,7 @@ export const KID_EYES = {
     eyes_kid_boy_05_hooded: ['european', 'east_asian', 'mena', 'indigenous_americas', 'central_asian'],
     eyes_kid_boy_06_upturned: ['east_asian', 'southeast_asian', 'latino', 'mena', 'european'],
     eyes_kid_boy_07_downturned: ['european', 'south_asian', 'african', 'latino', 'indigenous_australian'],
-    eyes_kid_boy_08_narrow: ['east_asian', 'central_asian', 'indigenous_americas', 'southeast_asian'],
+    eyes_kid_boy_08_doe: ['south_asian', 'mena', 'latino', 'european', 'african'],
     eyes_kid_boy_09_wide_round: ['african', 'pacific_islander', 'latino', 'south_asian', 'indigenous_australian'],
   },
 };
