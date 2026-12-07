@@ -7,6 +7,10 @@ painted shadows stay), scaled to a size that is sharp on a phone, and saved as W
   - the two empty Polaroids (Design a Life, the saved-life card) each give a mask of the photo window, taken from the
     window's own pixels, so a portrait shows only where the empty photo was (the pencil and the tape stay on top).
 
+The buttons and the life card are also made longer (to the proportions of the agreed design), by showing a stretch of
+their own plain middle twice: see widen(). Their ends (the dice, the Polaroids, the pencil, the tape, the icons) are
+untouched.
+
 Usage: python3 scripts/build-scrapbook-assets.py <folder with the supplied PNGs>
 Writes assets/scrapbook/ and prints the geometry the CSS uses (in percent of each cropped image).
 """
@@ -14,6 +18,7 @@ import json
 import sys
 from pathlib import Path
 
+import numpy as np
 from PIL import Image, ImageFilter
 
 SRC = Path(sys.argv[1])
@@ -64,9 +69,38 @@ def photo_window(im, seed, tolerance=90):
     return mask
 
 
-def card_like(name, out, width, seed=None):
+def widen(im, ratio, start, end, overlap=40):
+    """Make a long, flat piece (a button, the life card) longer, to `ratio` (width / height), without stretching it:
+    a stretch of its own plain middle (between `start` and `end`, as shares of its width) is shown twice. The length
+    repeated is the one, near what is needed, at which the texture (gingham, stitches, paper) lines up with itself, and
+    the join is faded over `overlap` pixels, so it does not show. Everything left of the middle keeps its place."""
+    w, h = im.size
+    want = round(h * ratio) - w
+    if want <= 0:
+        return im, 0
+    a = np.asarray(im).astype(np.float32)
+    m = round(start * w)
+    limit = round(end * w) - overlap - m
+    best = None
+    for d in range(max(overlap, want - round(.06 * w)), min(limit, want + round(.06 * w)) + 1):
+        diff = np.abs(a[:, m + d:m + d + overlap] - a[:, m:m + overlap]).mean()
+        if best is None or diff < best[0]:
+            best = (diff, d)
+    assert best, f'not enough plain middle to lengthen this piece ({want}px wanted)'
+    d = best[1]
+    out = np.zeros((h, w + d, 4), np.float32)
+    out[:, :m + d] = a[:, :m + d]
+    out[:, m + d + overlap:] = a[:, m + overlap:]
+    t = (np.arange(overlap, dtype=np.float32) + 1) / (overlap + 1)
+    out[:, m + d:m + d + overlap] = a[:, m + d:m + d + overlap] * (1 - t)[None, :, None] + a[:, m:m + overlap] * t[None, :, None]
+    return Image.fromarray(out.round().clip(0, 255).astype(np.uint8), 'RGBA'), d
+
+
+def card_like(name, out, width, seed=None, longer=None):
     im = Image.open(SRC / name).convert('RGBA')
     cropped, (ox, oy) = crop(im)
+    if longer:
+        cropped, _ = widen(cropped, *longer)
     info = {}
     if seed:
         mask = photo_window(im, seed)
@@ -132,12 +166,12 @@ spine.save(OUT / 'page-binder.webp', 'WEBP', quality=86, method=6)
 geometry['page-binder.webp'] = {'w': spine.width, 'h': spine.height, 'share_of_page': round(RING_REACH / page.width, 5),
                                 'spine_edge': round(SPINE_EDGE / page.width, 5)}
 
-card_like('button_random_life.png', 'button-random.webp', 1080)
-card_like('button_design_life.png', 'button-design.webp', 1080, seed=(380, 400))
-card_like('button_world.png', 'button-world.webp', 640)
-card_like('button_settings.png', 'button-settings.webp', 640)
+card_like('button_random_life.png', 'button-random.webp', 1200, longer=(5.44, .36, .84))
+card_like('button_design_life.png', 'button-design.webp', 1200, seed=(380, 400), longer=(5.8, .36, .8))
+card_like('button_world.png', 'button-world.webp', 640, longer=(4.45, .4, .9))
+card_like('button_settings.png', 'button-settings.webp', 640, longer=(4.23, .42, .9))
 card_like('button_continue.png', 'button-continue.webp', 420)
-card_like('saved_life_card.png', 'life-card.webp', 1080, seed=(270, 330))
+card_like('saved_life_card.png', 'life-card.webp', 1200, seed=(270, 330), longer=(4.5, .27, .72))
 card_like('cloud_sync.png', 'cloud-sync.webp', 1080)
 card_like('your_lives_banner.png', 'your-lives.webp', 720)
 card_like('decoration_leaves.png', 'leaves.webp', 420)

@@ -196,8 +196,8 @@ function scrapbookPage(slots, graves) {
         <button type="button" class="lp-card-main" data-load="${s.slotId}" aria-label="${s.dead ? 'Choose who carries on for' : 'Continue'} ${esc(s.name)}">
           <span class="lp-face sb-photo" aria-hidden="true"><span class="sb-snap">${avatarSvg({ age: s.age, gender: s.gender, face: s.face ?? s.gender, appearance: s.appearance, seed: s.slotId, viewBox: BUST })}</span></span>
           <span class="lp-who"><strong title="${esc(s.name)}">${esc(s.name)}</strong>
-            <small class="sb-line sb-where" title="${esc(c.name)}">${s.dead ? `Died at ${s.age}` : `Age ${esc(ageLabel(s.age, s.month))}`} · ${c.flag} ${esc(c.name)}</small>
-            ${s.dead ? '' : `<small class="sb-line sb-money">${fmtMoney(s.netWorth, c)}${s.timeline ? ` · <span class="timeline-tag">${esc(s.timeline.name)}</span>` : ''}</small>`}</span>
+            <small class="sb-line sb-where" title="${esc(c.name)}">${A.CALENDAR}${s.dead ? `Died at ${s.age}` : `Age ${esc(ageLabel(s.age, s.month))}`} · ${c.flag} ${esc(c.name)}</small>
+            ${s.dead ? '' : `<small class="sb-line sb-money">${A.MONEY_BAG}${fmtMoney(s.netWorth, c)}${s.timeline ? ` · <span class="timeline-tag">${esc(s.timeline.name)}</span>` : ''}</small>`}</span>
           <span class="lp-go sb-continue" aria-hidden="true"><span>${s.dead ? 'Carry on' : 'Continue'}</span></span>
         </button>
         <button type="button" class="lp-more" data-more="${s.slotId}" aria-haspopup="dialog" aria-label="More for ${esc(s.name)}">⋯</button>

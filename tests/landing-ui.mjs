@@ -48,7 +48,7 @@ const scrapbookLayout = (page) => page.evaluate(() => {
   const inside = (a, b, slack = 1) => a.left >= b.left - slack && a.right <= b.right + slack && a.top >= b.top - slack && a.bottom <= b.bottom + slack;
   const hit = (a, b) => a.left < b.right - 0.5 && a.right > b.left + 0.5 && a.top < b.bottom - 0.5 && a.bottom > b.top + 0.5;
   for (const i of document.querySelectorAll('.title-screen img')) if (!(i.complete && i.naturalWidth > 0)) bad.push(`picture not loaded: ${i.getAttribute('src')}`);
-  for (const [sel, ratio] of [['[data-random]', 1080 / 257], ['[data-design]', 1080 / 231], ['.sb-hero', 1240 / 580], ['.sb-banner', 720 / 196]]) {
+  for (const [sel, ratio] of [['[data-random]', 1200 / 222], ['[data-design]', 1200 / 210], ['.sb-hero', 1240 / 580], ['.sb-banner', 720 / 196]]) {
     const r = R(document.querySelector(sel)); if (Math.abs(r.width / r.height - ratio) > 0.03) bad.push(`${sel} is not at its artwork's proportions (${(r.width / r.height).toFixed(3)})`);
   }
   for (const l of document.querySelectorAll('.sb-art-btn .lp-label, .sb-banner > span, .sb-tagline')) {
@@ -58,7 +58,7 @@ const scrapbookLayout = (page) => page.evaluate(() => {
   }
   for (const c of document.querySelectorAll('.sb-card')) {
     const cr = R(c);
-    if (Math.abs(cr.width / cr.height - 1080 / 303) > 0.03) bad.push('a card is not at its artwork\'s proportions');
+    if (Math.abs(cr.width / cr.height - 1200 / 280) > 0.03) bad.push('a card is not at its artwork\'s proportions');
     if (!inside(R(c.querySelector('.lp-face')), cr)) bad.push('a face is outside its card');
     const parts = [...c.querySelectorAll('strong, .sb-line, .sb-continue, .lp-more')];
     for (const e of parts) if (!inside(R(e), cr)) bad.push(`outside its card: ${e.className || e.tagName}`);
@@ -235,7 +235,8 @@ for (const [width, landing] of [[320, null], [360, null], [375, null], [390, nul
   const h = await page.evaluate(() => document.querySelector('[data-random]').getBoundingClientRect().height);
   if (landing) check(h >= 56 && h <= 68, `${width}px (${landing}): the main button is a comfortable size (${h})`);
   else {
-    check(h >= 56, `${width}px: the main button is a comfortable size (${h})`);
+    // (The Scrapbook's button keeps its artwork's proportions, so it is a little shorter on the narrowest phones: still well over 44px.)
+    check(h >= 48, `${width}px: the main button is a comfortable size (${h})`);
     const bad = await scrapbookLayout(page);
     check(!bad.length, `${width}px: the Scrapbook's artwork, words, faces and stickers are in place (${bad.join('; ')})`);
     const small = await page.evaluate(() => [...document.querySelectorAll('[data-world], [data-settings], .lp-card-main, .lp-more')].filter((e) => { const r = e.getBoundingClientRect(); return r.height < 40 || r.width < 40; }).length);
