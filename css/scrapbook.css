@@ -50,9 +50,9 @@ body:has(.title-screen[data-landing="scrapbook"]) { background: var(--sb-desk, #
    face is turned to the photo's tilt, and kept whole inside it. */
 .sb-scope .sb-photo { position: absolute; left: var(--px); top: var(--py); width: var(--pw); height: var(--ph); overflow: hidden; pointer-events: none;
   border-radius: 0; background: none; display: block; -webkit-mask: var(--mask) center / 100% 100% no-repeat; mask: var(--mask) center / 100% 100% no-repeat; }
-.sb-scope .sb-photo .sb-snap { position: absolute; left: 0; top: 43%; width: 100%; aspect-ratio: 1; display: block; transform: translateY(-50%) rotate(-5deg) scale(.9); }
+.sb-scope .sb-photo .sb-snap { position: absolute; left: 0; top: 42%; width: 100%; aspect-ratio: 1; display: block; transform: translateY(-50%) rotate(-5deg) scale(.95); }
 .sb-scope .sb-photo .sb-snap svg { display: block; width: 100%; height: 100%; }
-.sb-scope .sb-design-photo .sb-snap { top: 44%; transform: translateY(-50%) rotate(-9deg) scale(.9); }
+.sb-scope .sb-design-photo .sb-snap { top: 45%; transform: translateY(-50%) rotate(-9deg) scale(.93); }
 
 /* ---------- The account note: the torn strip with its cloud; the account and its state written beside the cloud ---------- */
 .sb-scope .sb-sync { border-radius: 3cqw; text-align: center; }
