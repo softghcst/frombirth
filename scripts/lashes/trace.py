@@ -9,7 +9,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 M = json.load(open(os.path.join(ROOT, 'assets', 'clothes_templates', 'lashes', 'measurements.json')))
 INK = '#23140f'
 # how far each shape's lashes are raised from where they were drawn (picture pixels), as agreed
-RAISE = {'01_round': 30}
+RAISE = {}
 
 def inverse(m):
     a, b, c, d, e, f = m; det = a * d - b * c
