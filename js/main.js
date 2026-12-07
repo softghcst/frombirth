@@ -13,7 +13,7 @@ import { roleLabel } from './engine/relationships.js';
 import { saveGame, loadGame, deleteSlot, getGraveyard, updateGrave, undoDepth, popUndo, removeGrave } from './save.js';
 import { normalize } from './avatar/catalog.js';
 import * as cloud from './sync/cloud.js';
-import { askNewPassword, cloudLine } from './ui/settings.js';
+import { askNewPassword, cloudLine, cloudBanner } from './ui/settings.js';
 import { alignWorld } from './engine/eras.js';
 import { resetWorld } from './engine/history.js';
 import { applyTheme } from './theme.js';
@@ -110,7 +110,13 @@ if (session.seen() && !refreshed) resume();
 else { session.markSeen(); if (noticeDue()) renderNotice(app, showTitle); else showTitle(); }
 // Dialogs sit above the page, so the list of lives can be redrawn underneath one.
 cloud.onPulled(() => { if (onTitle) showTitle(); });
-cloud.onStatus((s) => { const line = document.querySelector('[data-sync-line]'); if (line) (line.querySelector('span') ?? line).textContent = cloudLine(s); });
+cloud.onStatus((s) => {
+  const line = document.querySelector('[data-sync-line]');
+  if (!line) return;
+  // The Scrapbook's account note is a button: its words, its full text for a screen reader, and what a tap does.
+  if (line.dataset.syncLine === 'banner') { const b = cloudBanner(s); line.querySelector('span').textContent = b.text; line.title = b.text; line.dataset.act = b.act; }
+  else line.textContent = cloudLine(s);
+});
 cloud.startAutoSync();
 if (arrived === 'recovery') askNewPassword();
 

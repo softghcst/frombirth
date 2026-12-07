@@ -2,7 +2,7 @@
 import { birthGlobeOn, openBirthGlobe } from '../birthGlobe.js';
 import { idolWork } from '../../engine/kpop.js';
 import { openWorld } from '../world.js';
-import { openSettings, cloudLine } from '../settings.js';
+import { openSettings, cloudLine, cloudBanner, openAccount } from '../settings.js';
 import * as cloud from '../../sync/cloud.js';
 import { esc, fmtMoney } from '../../util.js';
 import { COUNTRIES } from '../../data/countries.js';
@@ -15,7 +15,7 @@ import { EPITAPHS, EPITAPH_BY_ID } from '../../data/epitaphs.js';
 import { ageLabel } from '../../engine/turns.js';
 import { icon } from '../kit.js';
 import { landingNow } from '../../landing.js';
-import { pickModal } from '../modals.js';
+import { pickModal, openModal } from '../modals.js';
 import * as A from '../scrapbookArt.js';
 import { rng } from '../../rng.js';
 import { randomAppearance } from '../../avatar/inherit.js';
@@ -81,7 +81,7 @@ export function renderTitle(app, hooks) {
   }).join('');
 
   const look = landingNow();
-  if (look === 'scrapbook') app.innerHTML = scrapbookPage(slots, graves);
+  if (look === 'scrapbook') app.innerHTML = scrapbookPage(slots);
   else app.innerHTML = `
     <main class="title-screen" data-landing="${look}">
       <div class="lp-hero">
@@ -111,7 +111,10 @@ export function renderTitle(app, hooks) {
     hooks.onPlay(life);
   });
   app.querySelector('[data-design]').addEventListener('click', () => hooks.onDesign());
-  app.querySelector('.title-screen').addEventListener('click', async (e) => {
+  // The album (More Lives, Past Lives) shows the same cards as the page, so one handler serves both.
+  let album = null;
+  const shut = () => { album?.close(); album = null; };
+  const onClick = async (e) => {
     const cmp = e.target.closest('[data-compare]');
     if (cmp) return compareTimelines(cmp.dataset.compare);
     const more = e.target.closest('[data-more]');
@@ -122,7 +125,7 @@ export function renderTitle(app, hooks) {
       const act = await pickModal({ title: slot.name, cancel: 'Back', options: [{ value: 'open', label: slot.dead ? 'Choose who carries on' : 'Continue this life' },
         ...(multi ? [{ value: 'compare', label: 'Compare timelines', sub: 'Every telling of this life, side by side' }] : []),
         { value: 'delete', label: 'Delete this life', sub: slot.dead ? 'The grave stays.' : 'No grave is made.' }] });
-      if (act === 'open') { const st = loadGame(slot.slotId); if (st) hooks.onPlay(st); }
+      if (act === 'open') { const st = loadGame(slot.slotId); if (st) { shut(); hooks.onPlay(st); } }
       if (act === 'compare') compareTimelines(slot.timeline.root);
       if (act !== 'delete') return undefined;
       const sure = await confirmModal({
@@ -130,18 +133,26 @@ export function renderTitle(app, hooks) {
         body: slot.dead ? 'The grave stays, but nobody will carry this family on. This cannot be undone.' : 'This saved life will be removed without a grave. This cannot be undone.',
         yes: 'Delete', danger: true,
       });
-      if (sure) { deleteSlot(slot.slotId); renderTitle(app, hooks); }
+      if (sure) { deleteSlot(slot.slotId); shut(); renderTitle(app, hooks); }
       return undefined;
     }
     const load = e.target.closest('[data-load]');
     const del = e.target.closest('[data-delete]');
     const grave = e.target.closest('[data-grave]');
+    const open = e.target.closest('[data-album]');
+    if (open) { album = openAlbum(open.dataset.album, slots, graves, onClick); return undefined; }
+    // The account note: sign in, try the sync again, or open the account, whichever its words offer.
+    const note = e.target.closest('[data-sync-line="banner"]');
+    if (note) {
+      if (note.dataset.act === 'retry') { cloud.syncNow(); return undefined; }
+      return openAccount({ onChange: () => renderTitle(app, hooks) }).then(() => renderTitle(app, hooks));
+    }
     if (e.target.closest('[data-epitaphs]')) return openEpitaphCollection();
     if (e.target.closest('[data-world]')) return openWorld({ choose: 'Begin a life here', onChoose: (id) => hooks.onPlay(createLife({ countryId: id })) });
     if (e.target.closest('[data-settings]')) return openSettings({ onChange: () => renderTitle(app, hooks) }).then(() => renderTitle(app, hooks));
     if (load) {
       const state = loadGame(load.dataset.load);
-      if (state) hooks.onPlay(state);
+      if (state) { shut(); hooks.onPlay(state); }
     } else if (del) {
       const slot = slots.find((s) => s.slotId === del.dataset.delete);
       const sure = await confirmModal({
@@ -149,19 +160,17 @@ export function renderTitle(app, hooks) {
         body: slot.dead ? 'The grave stays, but nobody will carry this family on. This cannot be undone.' : 'This saved life will be removed without a grave. This cannot be undone.',
         yes: 'Delete', danger: true,
       });
-      if (sure) { deleteSlot(slot.slotId); renderTitle(app, hooks); }
+      if (sure) { deleteSlot(slot.slotId); shut(); renderTitle(app, hooks); }
     } else if (grave) {
+      shut();
       hooks.onViewGrave(graves[Number(grave.dataset.grave)]);
     }
-  });
+    return undefined;
+  };
+  app.querySelector('.title-screen').addEventListener('click', onClick);
 }
 
 // ---------- The Scrapbook look (the default): a family album page ----------
-
-const LOGO = '<h1 class="lp-logo-h"><img class="lp-logo" src="./assets/branding/from_birth_logo-640.png?v=hourglass" width="1261" height="1247" alt="From Birth" decoding="async" fetchpriority="high"></h1>';
-const ART = './assets/scrapbook/';
-/** A decorative picture: no text, no part in the reading order, never in the way of a tap. */
-const deco = (file, cls, w, h) => `<img class="sb-deco ${cls}" src="${ART}${file}" width="${w}" height="${h}" alt="" aria-hidden="true" decoding="async" draggable="false">`;
 
 /**
  * The face in Design a Life's empty Polaroid: someone new each time the page is drawn (any skin, hair, features and
@@ -180,78 +189,106 @@ function designFace() {
   }
 }
 
-/**
- * The landing page as a page of a family album, made of the supplied artwork (assets/scrapbook/, prepared from the
- * masters by scripts/build-scrapbook-assets.py): the header, the paper with its binder, the stitched buttons, the
- * sync note, the Your Lives banner, the life cards and the stickers. Every word on it is live text, and every
- * picture of a person is drawn by the game. The same buttons and data hooks as the other looks, so everything works
- * the same; only the paper is different (css/scrapbook.css).
- */
-function scrapbookPage(slots, graves) {
-  const card = (s) => {
-    const c = COUNTRIES[s.countryId];
-    const st = A.stickerFor(s.slotId);
-    return `
-      <div class="lp-card sb-card">
-        <button type="button" class="lp-card-main" data-load="${s.slotId}" aria-label="${s.dead ? 'Choose who carries on for' : 'Continue'} ${esc(s.name)}">
-          <span class="lp-face sb-photo" aria-hidden="true"><span class="sb-snap">${avatarSvg({ age: s.age, gender: s.gender, face: s.face ?? s.gender, appearance: s.appearance, seed: s.slotId, viewBox: BUST })}</span></span>
-          <span class="lp-who"><strong title="${esc(s.name)}">${esc(s.name)}</strong>
-            <small class="sb-line sb-where" title="${esc(c.name)}">${A.CALENDAR}${s.dead ? `Died at ${s.age}` : `Age ${esc(ageLabel(s.age, s.month))}`} · ${c.flag} ${esc(c.name)}</small>
-            ${s.dead ? '' : `<small class="sb-line sb-money">${A.MONEY_BAG}${fmtMoney(s.netWorth, c)}${s.timeline ? ` · <span class="timeline-tag">${esc(s.timeline.name)}</span>` : ''}</small>`}</span>
-          <span class="lp-go sb-continue" aria-hidden="true"><span>${s.dead ? 'Carry on' : 'Continue'}</span></span>
-        </button>
-        <button type="button" class="lp-more" data-more="${s.slotId}" aria-haspopup="dialog" aria-label="More for ${esc(s.name)}">⋯</button>
-        <img class="sb-sticker sb-sticker-${st.id}" data-sticker="${st.id}" src="${st.src}" alt="" aria-hidden="true" decoding="async" draggable="false">
-      </div>`;
-  };
-  const grave = (g, i) => {
-    const c = COUNTRIES[g.countryId];
-    const face = g.portrait ? avatarSvg({ age: g.ageAtDeath, gender: g.portrait.gender ?? g.gender, appearance: g.portrait.appearance, seed: g.portrait.seed ?? g.id, viewBox: BUST }) : '<span class="sb-dove">🕊️</span>';
-    const line = EPITAPH_BY_ID[g.epitaphIds?.[0]]?.title ?? `Died of ${g.causeOfDeath}`;
-    return `
-      <div class="lp-card sb-card sb-past">
-        <button type="button" class="lp-card-main" data-grave="${i}" aria-label="The life of ${esc(g.fullName)}">
-          <span class="lp-face grave sb-photo" aria-hidden="true"><span class="sb-snap">${face}</span></span>
-          <span class="lp-who"><strong title="${esc(g.fullName)}">${esc(g.fullName)}</strong>
-            <small class="sb-line">${g.birthYear}–${g.deathYear} · Age ${g.ageAtDeath}</small>
-            <small class="sb-line" title="${esc(line)}">${c ? `${c.flag} ` : ''}${esc(line)}</small></span>
-          <span class="lp-go sb-continue" aria-hidden="true"><span>Read</span></span>
-        </button>
-      </div>`;
-  };
+/** Words for a screen reader (and for anything that reads the page's text) where the picture already shows them. */
+const said = (text) => `<span class="lp-label sb-vh">${text}</span>`;
+/** The stitched Continue button: its picture has the word; any other word goes on the plain one. */
+const goButton = (word) => (word === 'Continue' ? `<span class="lp-go sb-continue" aria-hidden="true">${A.art('button-continue.webp', 420, 135)}</span>`
+  : `<span class="lp-go sb-continue sb-continue-plain" aria-hidden="true"><span>${word}</span></span>`);
+
+/** One saved life, on the paper of its place (the page's three, or the album's). */
+function lifeCard(s, place, cls = '') {
+  const c = COUNTRIES[s.countryId];
+  const where = `${s.dead ? `Died at ${s.age}` : `Age ${ageLabel(s.age, s.month)}`} · ${c.name}`;
+  const money = fmtMoney(s.netWorth, c);
   return `
-    <main class="title-screen sb-page" data-landing="scrapbook"><div class="sb-sheet">
-      ${deco('torn-paper.webp', 'sb-torn', 200, 1382)}
-      <div class="sb-binder" aria-hidden="true"></div>
+    <div class="lp-card sb-card ${cls}" data-paper="${place.paper}">
+      ${A.art(place.file, place.w, place.h)}
+      <button type="button" class="lp-card-main" data-load="${s.slotId}" aria-label="${s.dead ? 'Choose who carries on for' : 'Continue'} ${esc(s.name)}, ${esc(where)}${s.dead ? '' : `, ${esc(money)}`}">
+        <span class="lp-face sb-photo" aria-hidden="true"><span class="sb-snap">${avatarSvg({ age: s.age, gender: s.gender, face: s.face ?? s.gender, appearance: s.appearance, seed: s.slotId, viewBox: BUST })}</span></span>
+        <span class="lp-who"><strong title="${esc(s.name)}">${esc(s.name)}</strong>
+          <small class="sb-line sb-where" title="${esc(where)}">${A.CALENDAR}${s.dead ? `Died at ${s.age}` : `Age ${esc(ageLabel(s.age, s.month))}`} · ${c.flag} ${esc(c.name)}</small>
+          ${s.dead ? '' : `<small class="sb-line sb-money" title="${esc(money)}">${A.MONEY_BAG}${money}${s.timeline ? ` · <span class="timeline-tag">${esc(s.timeline.name)}</span>` : ''}</small>`}</span>
+        ${goButton(s.dead ? 'Carry on' : 'Continue')}
+      </button>
+      <button type="button" class="lp-more" data-more="${s.slotId}" aria-haspopup="dialog" aria-label="More for ${esc(s.name)}">⋯</button>
+      ${place.deco.map((d) => A.deco(...d)).join('')}
+    </div>`;
+}
+
+/** One finished life, in the album. */
+function graveCard(g, i, place) {
+  const c = COUNTRIES[g.countryId];
+  const face = g.portrait ? avatarSvg({ age: g.ageAtDeath, gender: g.portrait.gender ?? g.gender, appearance: g.portrait.appearance, seed: g.portrait.seed ?? g.id, viewBox: BUST }) : '<span class="sb-dove">🕊️</span>';
+  const line = EPITAPH_BY_ID[g.epitaphIds?.[0]]?.title ?? `Died of ${g.causeOfDeath}`;
+  return `
+    <div class="lp-card sb-card sb-past" data-paper="${place.paper}">
+      ${A.art(place.file, place.w, place.h)}
+      <button type="button" class="lp-card-main" data-grave="${i}" aria-label="The life of ${esc(g.fullName)}">
+        <span class="lp-face grave sb-photo" aria-hidden="true"><span class="sb-snap">${face}</span></span>
+        <span class="lp-who"><strong title="${esc(g.fullName)}">${esc(g.fullName)}</strong>
+          <small class="sb-line">${A.CALENDAR}${g.birthYear}–${g.deathYear} · Age ${g.ageAtDeath}</small>
+          <small class="sb-line" title="${esc(line)}">${c ? `${c.flag} ` : ''}${esc(line)}</small></span>
+        ${goButton('Read')}
+      </button>
+    </div>`;
+}
+
+/**
+ * The landing page as one page of a family album (assets/scrapbook/page.webp: the scene, the binding and its rings,
+ * the flowers, the torn paper, the crayons and the corners are all in that one picture, which is never stretched,
+ * repeated or cut short). Every piece on it (the logo, the tagline, the stitched buttons, the account note, the Your
+ * Lives banner, up to three life cards) is the supplied artwork, set on the page by its visible body at the spot
+ * measured for it (css/scrapbook-art.css). The pictures carry their own words, so each control also carries them as
+ * text for a screen reader; every person's face, name and details are drawn live by the game. The same buttons and
+ * data hooks as the other looks, so everything works the same.
+ */
+function scrapbookPage(slots) {
+  const shown = slots.slice(0, A.LIVES_ON_PAGE);
+  const note = cloudBanner();
+  return `
+    <main class="title-screen sb-page sb-scope" data-landing="scrapbook"><div class="sb-sheet">
       <header class="lp-hero sb-hero">
-        <img class="sb-header-art" src="${ART}header.webp" width="1240" height="580" alt="" aria-hidden="true" fetchpriority="high" draggable="false">
-        ${LOGO}
-        <p class="lp-tagline sb-tagline">Your life. Your choices. Your story.</p>
+        <h1 class="lp-logo-h sb-piece sb-logo"><img class="lp-logo" src="${A.ART}from_birth_logo-landing.webp" width="760" height="799" alt="From Birth" decoding="async" fetchpriority="high" draggable="false"></h1>
+        <p class="lp-tagline sb-piece sb-tagline">${A.art('tagline.webp', 1100, 164)}${said('Your life. Your choices. Your story.')}</p>
       </header>
-      <div class="sb-leaf">
-        <div class="lp-actions">
-          <button type="button" class="lp-btn lp-primary sb-art-btn sb-random" data-random><span class="lp-label">Begin a Random Life</span></button>
-          <button type="button" class="lp-btn lp-secondary sb-art-btn sb-design" data-design>
-            <span class="sb-photo sb-design-photo" aria-hidden="true"><span class="sb-snap">${designFace()}</span></span><span class="lp-label">Design a Life</span></button>
-          <div class="lp-utils">
-            <button type="button" class="lp-util sb-art-btn sb-world" data-world><span class="lp-label">The World</span></button>
-            <button type="button" class="lp-util sb-art-btn sb-settings" data-settings><span class="lp-label">Settings</span></button>
-          </div>
+      <button type="button" class="lp-btn lp-primary sb-piece sb-art-btn sb-random" data-random>${A.art('button-random.webp', 1200, 305)}${said('Begin a Random Life')}</button>
+      <button type="button" class="lp-btn lp-secondary sb-piece sb-art-btn sb-design" data-design>${A.art('button-design.webp', 1200, 267)}
+        <span class="sb-photo sb-design-photo" aria-hidden="true"><span class="sb-snap">${designFace()}</span></span>${said('Design a Life')}</button>
+      <button type="button" class="lp-util sb-piece sb-art-btn sb-world" data-world>${A.art('button-world.webp', 640, 165)}${said('The World')}</button>
+      <button type="button" class="lp-util sb-piece sb-art-btn sb-settings" data-settings>${A.art('button-settings.webp', 640, 180)}${said('Settings')}</button>
+      <button type="button" class="sb-piece sb-art-btn sb-sync" data-sync-line="banner" data-act="${note.act}" title="${esc(note.text)}">${A.art('cloud-sync.webp', 1100, 106)}<span>${esc(note.text)}</span></button>
+      <section class="sb-lives" aria-labelledby="lp-lives">
+        <h2 id="lp-lives" class="sb-piece sb-banner">${A.art('your-lives.webp', 760, 174)}${said('Your Lives')}</h2>
+        <div class="sb-chips">
+          ${slots.length > shown.length ? `<button type="button" class="sb-chip" data-album="lives" aria-haspopup="dialog"><span>More Lives</span></button>` : ''}
+          <button type="button" class="sb-chip" data-album="past" aria-haspopup="dialog"><span>Past Lives</span></button>
         </div>
-        ${cloud.signedIn() ? `<p class="sync-line sb-sync" data-sync-line><span>${esc(cloudLine())}</span></p>` : ''}
-        <section class="lp-section sb-section sb-lives" aria-labelledby="lp-lives">
-          ${deco('leaves.webp', 'sb-leaves', 420, 376)}
-          <h2 id="lp-lives" class="sb-banner"><span>Your Lives</span></h2>
-          <div class="sb-stack">${slots.map(card).join('') || `<div class="lp-empty sb-empty"><strong>Your next life is waiting.</strong><p>Begin a random life or design your own story.</p></div>`}</div>
-          ${deco('crayons.webp', 'sb-crayons', 420, 299)}
-        </section>
-        <section class="lp-section sb-section" aria-labelledby="lp-past">
-          <h2 id="lp-past" class="sb-banner sb-banner-past"><span>Past Lives</span></h2>
-          <div class="sb-stack">${graves.map(grave).join('') || `<div class="lp-empty sb-empty">${BOOK}<p>Your stories will live on here.</p></div>`}</div>
-          ${graves.length ? `<button type="button" class="lp-epitaphs sb-epitaphs" data-epitaphs>Epitaphs Earned: ${epitaphsEarned().length} of ${EPITAPHS.length}</button>` : ''}
-        </section>
-      </div>
+        ${shown.map((s, i) => lifeCard(s, A.PLACES[i], `sb-piece sb-place-${A.PLACES[i].paper}`)).join('')
+          || `<div class="lp-empty sb-empty sb-piece sb-place-top"><strong>Your next life is waiting.</strong><p>Begin a random life or design your own story.</p></div>`}
+      </section>
     </div></main>`;
+}
+
+/**
+ * The album: the saved lives that do not fit on the page (More Lives), or the finished ones (Past Lives), as a list
+ * that scrolls, however many there are. The same cards, faces and buttons as the page, on the album's own papers.
+ * Closing it (Close, Escape, a tap outside) puts the focus back on the button that opened it.
+ * @returns {{close:Function}}
+ */
+function openAlbum(kind, slots, graves, onClick) {
+  const paper = (i) => A.ALBUM_PAPERS[i % A.ALBUM_PAPERS.length];
+  const rest = slots.slice(A.LIVES_ON_PAGE);
+  const body = kind === 'lives' ? rest.map((s, i) => lifeCard(s, paper(i))).join('')
+    : graves.map((g, i) => graveCard(g, i, paper(i))).join('') || `<div class="lp-empty sb-empty">${BOOK}<p>Your stories will live on here.</p></div>`;
+  const m = openModal(`
+    <div class="sb-album-head"><h2 class="sb-album-title">${kind === 'lives' ? 'Your Lives' : 'Past Lives'}</h2>
+      <button type="button" class="sb-album-close" data-close aria-label="Close">✕</button></div>
+    <div class="sb-album-list">${body}</div>
+    ${kind === 'past' && graves.length ? `<button type="button" class="lp-epitaphs sb-epitaphs" data-epitaphs>Epitaphs Earned: ${epitaphsEarned().length} of ${EPITAPHS.length}</button>` : ''}`,
+  { dismissable: true, back: false });
+  m.el.classList.add('sb-album', 'sb-scope');
+  m.el.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) m.close(); else onClick(e); });
+  return m;
 }
 
 /** The timelines of one life, side by side: where each has got to. */

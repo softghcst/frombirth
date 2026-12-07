@@ -1,27 +1,36 @@
-// The Scrapbook landing page's stickers: the five supplied ones (assets/scrapbook/sticker-*.webp, cut from the supplied
-// sticker sheet by scripts/build-scrapbook-assets.py). Each saved life is given one from its own save id, so the same
-// life always wears the same sticker.
+// The Scrapbook landing page's artwork (assets/scrapbook/, prepared from the supplied pictures by
+// scripts/build-scrapbook-assets.py, which also writes where each piece sits: css/scrapbook-art.css).
 
-export const STICKER_IDS = ['star', 'rainbow', 'ball', 'flower', 'heart'];
+export const ART = './assets/scrapbook/';
 
-/** A small, stable hash of a string (FNV-1a). */
-export function hashOf(str) {
-  let h = 2166136261;
-  for (const ch of String(str)) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619); }
-  return h >>> 0;
-}
+/** A decorative picture: no text, no part in the reading order, never in the way of a tap. */
+export const deco = (file, cls, w, h) => `<img class="sb-deco ${cls}" src="${ART}${file}" width="${w}" height="${h}" alt="" aria-hidden="true" decoding="async" draggable="false">`;
 
-/** The sticker for a saved life: the same one every time for the same save. */
-export function stickerFor(slotId) {
-  const id = STICKER_IDS[hashOf(slotId) % STICKER_IDS.length];
-  return { id, src: `./assets/scrapbook/sticker-${id}.webp` };
-}
+/** A piece's own picture (its words and drawings are part of it), behind whatever the game draws on it. */
+export const art = (file, w, h, alt = '') => `<img class="sb-art" src="${ART}${file}" width="${w}" height="${h}" alt="${alt}"${alt ? '' : ' aria-hidden="true"'} decoding="async" draggable="false">`;
 
-// The little drawn icons on a life card's lines (a calendar for the age, a money bag for the money), in the card's ink.
-const icon = (body) => `<svg class="sb-ico" viewBox="0 0 20 20" aria-hidden="true" focusable="false">${body}</svg>`;
-export const CALENDAR = icon('<rect x="2.5" y="4" width="15" height="13.5" rx="2.5" fill="#FBE6D2" stroke="#8A5A6E" stroke-width="1.5"/>'
-  + '<path d="M2.5 8.2h15" stroke="#8A5A6E" stroke-width="1.5"/><path d="M6.5 2.5v3M13.5 2.5v3" stroke="#8A5A6E" stroke-width="1.6" stroke-linecap="round"/>'
-  + '<g fill="#C77B8E"><circle cx="6.5" cy="11.5" r="1"/><circle cx="10" cy="11.5" r="1"/><circle cx="13.5" cy="11.5" r="1"/><circle cx="6.5" cy="14.6" r="1"/><circle cx="10" cy="14.6" r="1"/></g>');
-export const MONEY_BAG = icon('<path d="M7.2 5.6C4 8 2.6 11.4 3.2 14.3 3.8 17 6.4 18 10 18s6.2-1 6.8-3.7c.6-2.9-.8-6.3-4-8.7z" fill="#E9B04E" stroke="#8A5A22" stroke-width="1.4" stroke-linejoin="round"/>'
-  + '<path d="M7.2 5.6 6 2.6c1.3.5 2.6.5 4 0 1.4.5 2.7.5 4 0l-1.2 3z" fill="#E9B04E" stroke="#8A5A22" stroke-width="1.4" stroke-linejoin="round"/>'
-  + '<text x="10" y="15" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="7.5" fill="#7A4A16">$</text>');
+/** How many saved lives the page itself shows; the rest are in the More Lives album. */
+export const LIVES_ON_PAGE = 3;
+
+/**
+ * The three places for a life on the page, top to bottom: each has its own paper (they are cut to sit one above the
+ * other, the last one above the page's own bottom layers) and its own stickers and doodles.
+ */
+export const PLACES = [
+  { paper: 'top', file: 'card-top.webp', w: 1200, h: 343,
+    deco: [['sticker-flower.webp', 'sb-st-flower', 220, 298], ['sticker-star.webp', 'sb-st-star', 220, 213], ['doodle-heart-1.webp', 'sb-doodle', 160, 111]] },
+  { paper: 'middle', file: 'card-middle.webp', w: 1200, h: 258,
+    deco: [['sticker-rainbow.webp', 'sb-st-rainbow', 320, 217], ['doodle-heart-2.webp', 'sb-doodle', 160, 102]] },
+  { paper: 'bottom', file: 'card-bottom.webp', w: 1200, h: 273,
+    deco: [['sticker-ball.webp', 'sb-st-ball', 240, 238], ['doodle-heart-3.webp', 'sb-doodle sb-doodle-3', 160, 127]] },
+];
+
+/** The papers of the album's cards (More Lives, Past Lives), in turn. */
+export const ALBUM_PAPERS = [
+  { paper: 'rose', file: 'card-rose.webp', w: 1200, h: 336, deco: [] },
+  { paper: 'blue', file: 'card-blue.webp', w: 1200, h: 345, deco: [] },
+];
+
+/** The little pictures beside a life's age and its money. */
+export const CALENDAR = `<img class="sb-ico" src="${ART}icon-calendar.webp" width="96" height="89" alt="" aria-hidden="true" draggable="false">`;
+export const MONEY_BAG = `<img class="sb-ico" src="${ART}icon-money.webp" width="96" height="95" alt="" aria-hidden="true" draggable="false">`;

@@ -43,6 +43,21 @@ export function cloudLine(s = cloud.status()) {
   return `${s.email} · ${s.pending ? 'changes waiting to send' : `synced ${ago(s.syncedAt)}`}`;
 }
 
+/**
+ * The account note on the Scrapbook landing page: what it says, and what a tap on it does. It only ever reports what
+ * is so: "synced" comes from the last sync that worked, and saves are always kept on this device first.
+ * @returns {{text:string, act:'signin'|'retry'|'account'}}
+ */
+export function cloudBanner(s = cloud.status()) {
+  if (!s.configured) return { text: 'Progress saved on this device', act: 'account' };
+  if (!s.signedIn) return { text: 'Sign in to save your progress', act: 'signin' };
+  if (s.busy) return { text: 'Saving your progress…', act: 'account' };
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return { text: 'Progress saved on this device', act: 'account' };
+  if (s.error) return { text: 'Sync paused · Tap to retry', act: 'retry' };
+  if (s.pending) return { text: `${s.email} · Changes waiting to send`, act: 'retry' };
+  return { text: `${s.email} · ${s.syncedAt ? `Synced ${ago(s.syncedAt)}` : 'Not synced yet'}`, act: s.syncedAt ? 'account' : 'retry' };
+}
+
 /** Time per turn: a year (the default), six months or three months. */
 async function openTime(hooks) {
   const now = stepOf();
@@ -140,7 +155,7 @@ export function openLandingPage() {
   return new Promise((resolve) => {
     const m = openModal('<div data-landingpick></div>', { dismissable: true, title: 'Landing Page', onDismiss: () => resolve() });
     const root = m.el.querySelector('[data-landingpick]');
-    const thumb = (id) => (id === 'scrapbook' ? '<span class="lpk-thumb lpk-scrap" style="background-image:url(./assets/scrapbook/header.webp)"></span>'
+    const thumb = (id) => (id === 'scrapbook' ? '<span class="lpk-thumb lpk-scrap" style="background-image:url(./assets/scrapbook/page.webp)"></span>'
       : id === 'auto' || id === 'clock'
       ? '<span class="lpk-thumb lpk-auto"><span style="background-image:url(./assets/branding/hero_afterglow-thumb.webp)"></span><span style="background-image:url(./assets/branding/hero_midnight-thumb.webp)"></span></span>'
       : `<span class="lpk-thumb" style="background-image:url(./assets/branding/hero_${id}-thumb.webp)"></span>`);
@@ -457,7 +472,7 @@ function openLoad(hooks) {
 
 // ---------- Cloud saves ----------
 
-async function openAccount(hooks) {
+export async function openAccount(hooks = {}) {
   if (!cloud.configured()) {
     return messageModal({ title: 'Cloud saves', body: 'Cloud saves are not switched on for this copy of the game yet. Until they are, use Transfer saves to move your lives between devices.' });
   }
