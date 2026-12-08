@@ -35,6 +35,7 @@ check(/<title>From Birth<\/title>/.test(html) && /apple-mobile-web-app-title" co
 check(/apple-touch-icon" sizes="180x180" href="\.\/icons\/apple-touch-icon\.png\?v=hourglass"/.test(html) && /favicon-32\.png\?v=hourglass/.test(html), 'the install and tab icons are Afterglow');
 // New artwork under the same file names: every icon and logo URL carries the branding version, and the offline cache is renamed.
 const { BRAND_VERSION, iconSrc } = await import('../js/appIcon.js');
+const { unpackJSON } = await import('../js/lz.js'); // saves are compressed in storage
 check(BRAND_VERSION === 'hourglass' && iconSrc('midnight', 256) === 'icons/icon-midnight-256.png?v=hourglass', 'the icons the app shows carry the branding version');
 check(mf.icons.every((i) => i.src.endsWith('?v=hourglass')) && titleJs.includes('from_birth_logo-640.png?v=hourglass') && !/(favicon-\d+|apple-touch-icon|icon-\d+)\.png"/.test(html), 'the manifest, the page and the landing logo ask for the new artwork');
 check(/const CACHE = 'frombirth-v2'/.test(readFileSync(`${root}sw.js`, 'utf8')), 'the offline cache is renamed, so cached signpost art is dropped');
@@ -74,7 +75,7 @@ mem.set('frombirth.graveyard', JSON.stringify([{ id: 'g2' }]));
 const n = save.carryOldName([localStorage]);
 check(n === 4 && ![...mem.keys()].some((k) => k.startsWith('pathways.')), `old keys carried over and then cleared (${n})`);
 check(mem.get('frombirth.slot.a') === '{"slot":"a"}' && mem.get('frombirth.theme') === 'dark', 'a saved life and a setting keep their data');
-check(JSON.parse(mem.get('frombirth.index')).map((x) => x.slotId).sort().join() === 'a,b' && JSON.parse(mem.get('frombirth.graveyard')).length === 2, 'lists of lives and graves are merged, not overwritten');
+check(unpackJSON(mem.get('frombirth.index')).map((x) => x.slotId).sort().join() === 'a,b' && unpackJSON(mem.get('frombirth.graveyard')).length === 2, 'lists of lives and graves are merged, not overwritten');
 const snap = JSON.stringify([...mem]);
 check(save.carryOldName([localStorage]) === 0 && JSON.stringify([...mem]) === snap, 'running it again changes nothing');
 const lives = save.listSlots().map((x) => x.slotId).sort().join();

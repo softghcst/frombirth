@@ -2,6 +2,7 @@
 import { faceGenderOf } from './avatar/render.js';
 import { settle as settleHood } from './engine/neighborhood.js';
 import { rng } from './rng.js';
+import { packJSON, unpackJSON } from './lz.js';
 import { fameOf } from './engine/fame.js';
 import { ensureCareer } from './engine/worklife.js';
 import { netWorth } from './engine/finance.js';
@@ -72,19 +73,36 @@ carryOldName();
 /** (The earlier name for carryOldName: it now carries old data over instead of clearing it.) */
 export const forgetOldName = carryOldName;
 
+// Saves are compressed in storage (js/lz.js): a grown life is a seventh of the size, so many more fit in the room a
+// browser gives. Saves written before this are plain JSON, and are read as they are.
 function read(key, fallback) {
   try {
     const raw = localStorage.getItem(key);
-    return raw ? JSON.parse(raw) : fallback;
+    return raw ? unpackJSON(raw) : fallback;
   } catch { return fallback; }
 }
 
 function write(key, value) {
-  try { localStorage.setItem(key, JSON.stringify(value)); }
+  // The undo history is a list of turns each compressed once, when it was taken (pushUndo): not compressed again.
+  try { localStorage.setItem(key, key.startsWith(K_UNDO) ? JSON.stringify(value) : packJSON(value)); }
   catch { return false; }
   // Saved lives and the graveyard travel to other devices; the age-down history does not.
   if (!key.startsWith(K_UNDO)) changed();
   return true;
+}
+
+/**
+ * Asks the browser to keep the saves for good: without this a browser may clear a site's storage to free space, and
+ * Safari may clear it after a week without a visit. Asked once per visit; the browser decides (installed and
+ * often-used sites are usually granted). Returns whether storage is kept for good, or null where it cannot be asked.
+ */
+export async function askToKeep() {
+  try {
+    const s = globalThis.navigator?.storage;
+    if (!s?.persist) return null;
+    if (await s.persisted?.()) return true;
+    return await s.persist();
+  } catch { return null; }
 }
 
 /** Bring older saves up to the current schema. */
@@ -325,12 +343,13 @@ export function pushUndo(state) {
   // Only the life being played keeps its history: it is large, and browser storage is small.
   try { for (const key of Object.keys(localStorage)) if (key.startsWith(K_UNDO) && key !== K_UNDO + state.slotId) localStorage.removeItem(key); } catch { /* storage unavailable */ }
   const list = read(K_UNDO + state.slotId, []);
-  list.push(JSON.stringify(state));
+  // Each turn kept compressed, with where it stands, so the Age down button can say so without unpacking a whole life.
+  list.push({ age: state.player.age, month: state.month ?? 0, s: packJSON(state) });
   // Three years back, however long a turn is (engine/turns.js): four turns a year with three-month turns.
   const perYear = 12 / ([6, 3].includes(state.settings?.step) ? state.settings.step : 12);
   while (list.length > UNDO_YEARS * perYear) list.shift();
   // Never more than a share of the browser's storage: the life's own save must always have room.
-  while (list.length > 1 && list.reduce((n, x) => n + x.length, 0) > UNDO_BUDGET) list.shift();
+  while (list.length > 1 && list.reduce((n, x) => n + turnText(x).length, 0) > UNDO_BUDGET) list.shift();
   while (list.length && !write(K_UNDO + state.slotId, list)) list.shift();
   if (!list.length) { try { localStorage.removeItem(K_UNDO + state.slotId); } catch { /* storage unavailable */ } }
 }
@@ -343,8 +362,12 @@ export const UNDO_BUDGET = 2500000;
 export function peekUndo(slotId) {
   const list = read(K_UNDO + slotId, []);
   if (!list.length) return null;
-  try { const s = JSON.parse(list[list.length - 1]); return { age: s.player.age, month: s.month ?? 0 }; } catch { return null; }
+  const last = list[list.length - 1];
+  if (typeof last === 'object' && last) return { age: last.age, month: last.month ?? 0 };
+  try { const s = unpackJSON(last); return { age: s.player.age, month: s.month ?? 0 }; } catch { return null; }
 }
+/** A turn in the undo history as stored text: a compressed one ({ age, month, s }), or the plain JSON of older ones. */
+const turnText = (x) => (typeof x === 'string' ? x : x.s);
 /** How many turns can be taken back for this life. */
 export const undoDepth = (slotId) => read(K_UNDO + slotId, []).length;
 /** Takes back the most recent turn (a year, or six or three months of one): returns the life as it was before it, or null. */
@@ -353,7 +376,7 @@ export function popUndo(slotId) {
   const raw = list.pop();
   if (!raw) return null;
   write(K_UNDO + slotId, list);
-  const state = migrate(JSON.parse(raw));
+  const state = migrate(unpackJSON(turnText(raw)));
   rng.seed(state.rngSeed);
   alignWorld(state); // a year taken back has that year's prices again
   return state;

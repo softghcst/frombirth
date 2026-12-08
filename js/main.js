@@ -10,7 +10,7 @@ import { noticeDue, renderNotice, session } from './ui/screens/notice.js';
 import { mountGame } from './ui/shell.js';
 import { heirs, continueAs } from './engine/legacy.js';
 import { roleLabel } from './engine/relationships.js';
-import { saveGame, loadGame, deleteSlot, getGraveyard, updateGrave, undoDepth, popUndo, removeGrave } from './save.js';
+import { saveGame, loadGame, deleteSlot, getGraveyard, updateGrave, undoDepth, popUndo, removeGrave, askToKeep } from './save.js';
 import { normalize } from './avatar/catalog.js';
 import * as cloud from './sync/cloud.js';
 import { askNewPassword, cloudLine } from './ui/settings.js';
@@ -112,6 +112,7 @@ else { session.markSeen(); if (noticeDue()) renderNotice(app, showTitle); else s
 cloud.onPulled(() => { if (onTitle) showTitle(); });
 cloud.onStatus((s) => { const line = document.querySelector('[data-sync-line]'); if (line) line.textContent = cloudLine(s); });
 cloud.startAutoSync();
+askToKeep(); // the browser is asked to keep the saves for good, not clear them to free space (js/save.js)
 if (arrived === 'recovery') askNewPassword();
 
 // Offline support: once the service worker is running, hand it every file

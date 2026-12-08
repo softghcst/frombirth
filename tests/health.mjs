@@ -7,6 +7,7 @@ const mem = new Map();
 globalThis.localStorage = { getItem: (k) => (mem.has(k) ? mem.get(k) : null), setItem: (k, v) => mem.set(k, String(v)), removeItem: (k) => mem.delete(k) };
 
 const { store } = await import('../js/state.js');
+const { unpackJSON } = await import('../js/lz.js'); // saves are compressed in storage
 const { rng } = await import('../js/rng.js');
 const { createLife } = await import('../js/engine/characterGen.js');
 const { advanceYear } = await import('../js/engine/yearProcessor.js');
@@ -522,7 +523,7 @@ section('history: services, therapies, medicines and diagnoses only in their own
   p.birth = ['dyslexia'];
   const iq = p.stats.intellect;
   saveGame(store.state);
-  const raw = JSON.parse(mem.get(`frombirth.slot.${store.state.slotId}`));
+  const raw = unpackJSON(mem.get(`frombirth.slot.${store.state.slotId}`));
   delete raw.player.health;
   mem.set(`frombirth.slot.${store.state.slotId}`, JSON.stringify(raw));
   const back = loadGame(store.state.slotId);

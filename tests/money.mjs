@@ -10,6 +10,7 @@ globalThis.localStorage = { getItem: (k) => (disk.has(k) ? disk.get(k) : null), 
 Object.defineProperty(globalThis.localStorage, Symbol.iterator, { value: () => disk.keys() });
 
 const { store } = await import('../js/state.js');
+const { unpackJSON } = await import('../js/lz.js'); // saves are compressed in storage
 const { rng } = await import('../js/rng.js');
 const { createLife } = await import('../js/engine/characterGen.js');
 const { advanceYear } = await import('../js/engine/yearProcessor.js');
@@ -430,7 +431,7 @@ p.finance.accounts = { EUR: 250 };
 delete store.state.ledger; delete p.flags.firstPay;
 const oldWorth = (() => { const s = store.state; return s.player.finance.cash - 3000; })();
 saveGame(store.state);
-const raw = JSON.parse(disk.get(`frombirth.slot.${store.state.slotId}`));
+const raw = unpackJSON(disk.get(`frombirth.slot.${store.state.slotId}`));
 check(!raw.ledger, 'the old save has no ledger');
 store.state = loadGame(store.state.slotId); p = store.state.player;
 check(!!store.state.ledger && txs().length === 1 && txs()[0].cat === 'opening' && txs()[0].src === 'migration', 'an old save opens with one opening entry, marked as carried over');

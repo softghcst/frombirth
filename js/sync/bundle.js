@@ -7,6 +7,7 @@
 // deleted (deletions are remembered for a while as "tombstones").
 // The "age down" history is left out: it is large, and only makes sense on
 // the device where the years were lived.
+import { packJSON, unpackJSON } from '../lz.js';
 
 const K_INDEX = 'frombirth.index';
 const K_SLOT = 'frombirth.slot.';
@@ -23,10 +24,10 @@ export const onChanged = (fn) => listeners.add(fn);
 export function changed() { for (const fn of listeners) { try { fn(); } catch { /* a listener failing must not stop a save */ } } }
 
 function read(key, fallback) {
-  try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch { return fallback; }
+  try { const raw = localStorage.getItem(key); return raw ? unpackJSON(raw) : fallback; } catch { return fallback; }
 }
 function write(key, value) {
-  try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; }
+  try { localStorage.setItem(key, packJSON(value)); return true; } catch { return false; } // compressed, as js/save.js writes them
 }
 
 // ---------- Tombstones ----------
