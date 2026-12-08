@@ -130,20 +130,21 @@ page.save(OUT / 'page.webp', 'WEBP', quality=90, method=6)
 piece('landing_logo.png', 'from_birth_logo-landing.webp', 760, '.sb-logo', body='box', place={'x': 301, 'w': 340, 'y': 24})
 piece('tagline.png', 'tagline.webp', 1100, '.sb-tagline', place={'x': 140, 'w': 682, 'cy': 425})
 piece('button_random_life.png', 'button-random.webp', 1200, '.sb-random', place={'x': 85, 'w': 800, 'cy': 585})
-piece('button_design_life.png', 'button-design.webp', 1200, '.sb-design', seed=(436, 317), place={'x': 85, 'w': 800, 'cy': 793})
+piece('button_design_life.png', 'button-design.webp', 1200, '.sb-design', seed=(436, 317), place={'x': 85, 'w': 800, 'cy': 772})
 # The World and Settings: the same height, side by side from 110 to 850 with a 26px gap.
 ratios = [body_by_alpha(Image.open(SRC / n).convert('RGBA')) for n in ('button_world.png', 'button_settings.png')]
 ratios = [(b[2] - b[0]) / (b[3] - b[1]) for b in ratios]
 util_h = (850 - 110 - 26) / sum(ratios)
-piece('button_world.png', 'button-world.webp', 640, '.sb-world', place={'x': 110, 'h': util_h, 'cy': 977})
-piece('button_settings.png', 'button-settings.webp', 640, '.sb-settings', place={'right': 850, 'h': util_h, 'cy': 977})
-piece('cloud_sync.png', 'cloud-sync.webp', 1100, '.sb-sync', place={'x': 180, 'w': 580, 'cy': 1107})
-piece('your_lives_banner.png', 'your-lives.webp', 760, '.sb-banner', place={'x': 58, 'w': 362, 'cy': 1245})
-css.append(f'.sb-chips {{ --y: {cqw(1245 - 55)}; }}')
+piece('button_world.png', 'button-world.webp', 640, '.sb-world', place={'x': 110, 'h': util_h, 'cy': 956})
+piece('button_settings.png', 'button-settings.webp', 640, '.sb-settings', place={'right': 850, 'h': util_h, 'cy': 956})
+piece('cloud_sync.png', 'cloud-sync.webp', 1100, '.sb-sync', place={'x': 180, 'w': 580, 'cy': 1086})
+piece('your_lives_banner.png', 'your-lives.webp', 760, '.sb-banner', place={'x': 58, 'w': 362, 'cy': 1255})
+css.append(f'.sb-chips {{ --y: {cqw(1255 - 55)}; }}')
 piece('button_continue.png', 'button-continue.webp', 420, '.sb-continue')
 
 # ---------- The cards: the three places on the page, and two more papers for the More Lives album ----------
-CARD_X, CARD_W, CARD_TOP, CARD_GAP = 62, 826, 1312, 60
+# (The gap is between the cream panels' own edges: 17 of 941 is 7px on a 390px phone.)
+CARD_X, CARD_W, CARD_TOP, CARD_GAP = 62, 826, 1322, 17
 y = CARD_TOP
 for name, seed in (('top', (321, 366)), ('middle', (331, 368)), ('bottom', (316, 334))):
     r = piece(f'card_{name}.png', f'card-{name}.webp', 1200, f'.sb-card[data-paper="{name}"]', body='cream', seed=seed)

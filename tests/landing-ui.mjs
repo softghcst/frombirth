@@ -65,7 +65,7 @@ const scrapbookLayout = (page) => page.evaluate(async () => {
   cards.forEach((c, i) => {
     const cr = R(c);
     if (i && (Math.abs(cr.left - R(cards[0]).left) > 1 || Math.abs(cr.width - R(cards[0]).width) > 1)) bad.push('the cards are not the same width');
-    if (i && (cr.top - R(cards[i - 1]).bottom < 0 || cr.top - R(cards[i - 1]).bottom > cr.height * .5)) bad.push('the cards overlap or are far apart');
+    if (i && (cr.top - R(cards[i - 1]).bottom < 4 || cr.top - R(cards[i - 1]).bottom > Math.max(8.2, cr.height * .1))) bad.push(`the cards are not one tight stack (${(cr.top - R(cards[i - 1]).bottom).toFixed(1)}px between cream edges; 6 to 8 at 390px)`);
     if (!inside(R(c.querySelector('.lp-face')), cr)) bad.push('a face is outside its card');
     const snap = c.querySelector('.sb-snap svg'); if (snap && !inside(R(snap), cr, 3)) bad.push('a portrait spills out of its card');
     const parts = [...c.querySelectorAll('strong, .sb-line, .sb-continue, .lp-more')];
