@@ -98,8 +98,12 @@ const mother = () => npc(rec().birthParentIds.find((id) => npc(id)?.flags.birthK
     years(q.age < rec().placementAge - 1 ? rec().placementAge - 1 - q.age : 0);
     const mine = () => P().npcIds.map(npc).filter((x) => x?.alive && (x.flags.tag === 'teacher' || ['classmate', 'friend'].includes(x.role)));
     const before = mine().map((x) => x.id);
+    // The birth household (a parent's partner) does not come along. Neighbors are not checked: in the same town, the
+    // new family's neighbors can be the same people, met again.
+    const oldHome = P().npcIds.map(npc).filter((x) => x?.alive && ['stepparent', 'stepsibling'].includes(x.role) && !x.flags.adoptiveParent).map((x) => x.id);
     years(2);
     check(rec().status === 'final' && before.length > 0 && before.every((id) => !npc(id)?.alive || P().npcIds.includes(id)), `adopted at ${rec().placementAge}: the teachers, classmates and friends the child had are still in their life (${before.length})`);
+    check(!oldHome.some((id) => P().npcIds.includes(id) && ['stepparent', 'stepsibling'].includes(npc(id)?.role)), `and none of the birth household came along (${oldHome.length} before)`);
   }
   section('adopted during childhood: a coherent timeline and a real placement', n);
 }

@@ -52,6 +52,23 @@ const year = () => { advanceYear(); store.state.pendingEvents = []; const p = st
   section('solo: an audition, a contract (money, years, a genre), a record a year with no songs needed, a stage name');
 }
 
+// A deal whose album comes early still pays every year it promised (each year's money is paid the year after).
+{
+  life();
+  let r; let tries = 0;
+  const indies = music.labelChoices().filter((x) => x.label.tier !== 'major');
+  while (!r?.offer && tries < 30) { music.musicOf().musicActs.labelAuditions = 0; r = music.soloAudition('vocals', indies[tries % indies.length].label.id); tries++; }
+  music.acceptSoloOffer();
+  const a = music.myAct();
+  const d = a.deal;
+  music.record('album', { title: 'Early', subgenre: subgenresOf(a.genre)[0] });
+  music.release(a.releases[0]);
+  d.albumsOwed = 0;
+  for (let y = 0; y < d.until - d.signed + 3; y++) year();
+  const want = Array.from({ length: d.until - d.signed }, (_, i) => d.signed + 1 + i);
+  check(want.every((y) => (d.paidYears ?? []).includes(y)) && !a.deal, `a deal finished early pays every year it promised, then ends (paid ${JSON.stringify(d.paidYears)}, for ${d.signed + 1}-${d.until})`);
+}
+
 // 2. A band: found by what you play; a drummer cannot go solo; members can be asked to leave.
 {
   const p = life(24, 30);

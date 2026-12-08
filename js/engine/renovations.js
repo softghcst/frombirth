@@ -9,7 +9,7 @@ import { fmtMoney, localMoney } from '../util.js';
 import { rng } from '../rng.js';
 import { keyedDice } from './keyedDice.js';
 import { book } from './ledger.js';
-import { properties, revalue, placeOf } from './realEstate.js';
+import { properties, revalue } from './realEstate.js';
 import { RENOVATIONS, RENOVATION_BY_ID, SPACE, CONTRACTOR_TIERS, REMOVE_COST, COMFORT_CAP } from '../data/renovations.js';
 import { traitK } from './traits.js';
 import { storyBeat } from './storyDirector.js';
@@ -55,7 +55,8 @@ export function contractors(a) {
 export function quote(a, renoId, tierId = 'solid') {
   const r = RENOVATION_BY_ID[renoId];
   const t = CONTRACTOR_TIERS.find((x) => x.id === tierId) ?? CONTRACTOR_TIERS[1];
-  const floor = localMoney(r.min, placeOf(a));
+  // In the player's own money, like the home's worth (a home abroad is valued at today's rate): never the local currency.
+  const floor = localMoney(r.min, country());
   return Math.round(Math.max(a.value * r.cost, floor) * t.price);
 }
 

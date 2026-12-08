@@ -341,7 +341,7 @@ function traditionName(occasion, holiday, last) {
 }
 /** What keeping a tradition costs its host for a year, in local money (less in a home with a good kitchen). */
 function traditionCost(t, guests, c) {
-  const k = homePerk('kitchen') ? KITCHEN : 1;
+  const k = homePerk('kitchen') && !OCCASIONS[t.occasion]?.away ? KITCHEN : 1; // a trip, or a stay at the grandparents', is not in your kitchen
   if (t.holiday) { const h = HOLIDAYS.find((x) => x.id === t.holiday); return Math.round(localCost((h?.cost ?? 100) + (h?.perGuest ?? 0) * guests, c) * k); }
   const o = OCCASIONS[t.occasion];
   return Math.round(localCost(o?.cost != null ? o.cost + (o.perGuest ?? 0) * guests : 150, c) * k);
@@ -352,7 +352,7 @@ const socialRoom = (item) => (item.occasion === 'game_night' && (homePerk('game_
   || (item.occasion === 'dinner_party' && (homePerk('wine_cellar') || homePerk('home_theater') || homePerk('man_cave')));
 function homeDiscount(item) {
   if (familyPays()) return 1; // a child's family hosts in their own home, not the player's
-  if ((item.holiday || item.traditionId || OCCASIONS[item.occasion]?.kind === 'family') && item.occasion !== 'visit_grandparents' && homePerk('kitchen')) return KITCHEN;
+  if ((item.holiday || item.traditionId || OCCASIONS[item.occasion]?.kind === 'family') && !OCCASIONS[item.occasion]?.away && homePerk('kitchen')) return KITCHEN;
   return socialRoom(item) ? 0.8 : 1;
 }
 
@@ -361,7 +361,7 @@ function foundTradition(item, people) {
   const t = { id: `trad_${store.state.year}_${traditions().length + 1}`, occasion: item.occasion, holiday: item.holiday ?? null,
     name: traditionName(item.occasion, item.holiday, p.lastName),
     founded: store.state.year, founder: { id: p.id, name: `${p.firstName} ${p.lastName}` }, hostId: YOU, participants: [YOU, ...people.map((n) => n.id)],
-    lastYear: store.state.year, count: 1, skipped: [], history: [{ year: store.state.year, text: `First kept, hosted by ${p.firstName}.` }], status: 'active' };
+    lastYear: store.state.year, count: 1, youKept: 1, skipped: [], history: [{ year: store.state.year, text: `First kept, hosted by ${p.firstName}.` }], status: 'active' };
   traditions().push(t);
   yearState().done[`tradition:${t.id}`] = true; // begun this year is kept this year
   return t;
@@ -372,6 +372,7 @@ function keepTradition(t, people, by) {
   t.count += 1;
   for (const n of people) if (!t.participants.includes(n.id)) t.participants.push(n.id);
   if (by === YOU && !t.participants.includes(YOU)) t.participants.push(YOU);
+  if (t.participants.includes(YOU)) t.youKept = (t.youKept ?? 0) + 1; // the years the player was part of it (life goals read this, not its age)
   if ([5, 10, 25, 50, 75, 100].includes(t.count)) {
     t.history.push({ year: store.state.year, text: `Kept for the ${ordinal(t.count)} time.` });
     if (t.participants.includes(YOU)) milestone(`${t.name}: kept for the ${ordinal(t.count)} time.`, 'family');
@@ -519,7 +520,7 @@ function makeFamilyTradition(state, kind, host, participants, founded) {
   const p = state.player;
   const t = { id: `trad_${founded}_${(state.traditions ??= []).length + 1}`, occasion: kind.occasion, holiday: kind.holiday,
     name: traditionName(kind.occasion, kind.holiday, host.lastName ?? p.lastName), founded, founder: { id: host.id, name: `${host.firstName} ${host.lastName ?? ''}`.trim() },
-    hostId: host.id, participants: [...new Set(participants)], lastYear: state.year - 1, count: Math.max(1, state.year - founded), skipped: [],
+    hostId: host.id, participants: [...new Set(participants)], lastYear: state.year - 1, count: Math.max(1, state.year - founded), youKept: 0, skipped: [],
     history: [{ year: founded, text: `Begun by ${host.firstName}.` }], status: 'active' };
   state.traditions.push(t);
   return t;
@@ -600,7 +601,10 @@ function ownHomeChoice(what, cast) {
   const p = player();
   const t = traditions().find((x) => x.status === 'active' && x.hostId === cast.host && x.ownAsked === store.state.year);
   if (!t || what !== 'start' || p.age < 18) return null;
-  const copy = makeFamilyTradition(store.state, { occasion: t.occasion, holiday: t.holiday }, { id: YOU, firstName: p.firstName, lastName: p.lastName }, [YOU, ...ownHousehold()], store.state.year);
+  // Your own household comes; living alone, the family you kept it with comes to yours instead (a tradition of one would fade at once).
+  const mine = ownHousehold();
+  const guests = mine.length ? mine : t.participants.filter((id) => id !== YOU && inLife(npc(id)));
+  const copy = makeFamilyTradition(store.state, { occasion: t.occasion, holiday: t.holiday }, { id: YOU, firstName: p.firstName, lastName: p.lastName }, [YOU, ...guests], store.state.year);
   copy.hostId = YOU; copy.founder = { id: p.id, name: `${p.firstName} ${p.lastName}` };
   copy.history = [{ year: store.state.year, text: `${p.firstName} started their own, after ${t.name}.` }];
   if (copy.name === t.name) copy.name = `${copy.name}, at your place`;

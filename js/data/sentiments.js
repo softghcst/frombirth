@@ -2,7 +2,7 @@
 // (engine/sentiments.js). Unlike a memory, which is what they remember of you and is kept for good, a feeling fades.
 //
 //   tone      good | bad: what the profile shows it as
-//   fade      strength lost a year (from 100 at most); a forgiving person's feelings fade a third faster
+//   fade      strength lost a year (from 100 at most); a gentle or kind player's fade a third faster, a stubborn one's slower
 //   decayK    how fast closeness drifts while it lasts (0.7: a third slower)
 //   argueK    how much an argument costs while it lasts
 

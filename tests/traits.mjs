@@ -81,6 +81,17 @@ function drift(traits) {
 }
 const plain = drift([]); const loyal = drift(['loyal']); const outgoing = drift(['outgoing']);
 check(loyal < plain && outgoing < plain && loyal > 0, `friends drift more slowly from the loyal and the outgoing (${loyal}, ${outgoing} against ${plain})`);
+/** How far a neglected parent drifts over twenty years. A parent drifts one point a year: a small effect must still show. */
+function parentDrift(traits) {
+  p = life(40); p.traits = traits;
+  const mom = person('parent', 45, 90); // young enough to see the twenty years through
+  for (let y = 0; y < 20; y++) { mom.lastInteractionAge = 0; mom.meters.health = 100; tickRelationships(); }
+  mumAlive &&= mom.alive;
+  return 90 - mom.meters.relationship;
+}
+let mumAlive = true;
+const pPlain = parentDrift([]); const pFam = parentDrift(['family_minded']);
+check(mumAlive && pFam < pPlain && pFam >= Math.floor(pPlain * 0.6), `a family-minded person's parents drift more slowly too, even at a point a year (${pFam} against ${pPlain} over twenty years)`);
 /** How much an argument costs, on average. */
 function row(traits) {
   let lost = 0;

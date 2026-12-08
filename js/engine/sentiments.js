@@ -57,16 +57,20 @@ export function profileLine(npc) {
 }
 export const toneOf = (s) => SENTIMENTS[s?.kind]?.tone ?? 'neutral';
 
-/** Once a year: every feeling fades a little; someone forgiving lets go a third faster. Hard ones that fade are told. */
+/** Once a year: every feeling fades a little; a forgiving player lets go faster, a stubborn one slower. Hard ones that fade are told. */
 export function tickSentiments() {
   const p = player();
   if (!p?.alive) return;
   const gone = [];
+  // These are the player's feelings, so it is the player's nature that lets them go: a gentle or kind person a third
+  // faster, a stubborn one a quarter slower.
+  const kind = p.traits?.includes('gentle') || (p.hidden?.karma ?? 50) >= 70;
+  const forgives = (kind ? 4 / 3 : 1) * (p.traits?.includes('stubborn') ? 0.75 : 1);
   for (const id of p.npcIds) {
     const npc = store.state.npcs[id];
     if (!npc?.sentiments?.length) continue;
     if (!npc.alive) { npc.sentiments = []; continue; }
-    const forgiving = (npc.flags?.heart?.forgiving ?? 50) >= 65 ? 4 / 3 : 1;
+    const forgiving = forgives;
     for (const s of npc.sentiments) {
       s.strength = Math.max(0, Math.round(s.strength - (SENTIMENTS[s.kind]?.fade ?? 8) * forgiving));
       if (!s.strength && hard(s) && (s.peak ?? 0) >= 40) gone.push(npc.firstName); // only something that mattered is told

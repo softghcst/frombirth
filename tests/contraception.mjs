@@ -614,11 +614,13 @@ section('pregnancy planning and life stages: preferences, removals, menopause ti
     const n = partner(p); n.role = 'spouse';
     store.state.settings.step = step;
     C.startMethod('coc', { provider: prov('prescribe') });
-    let bad = '';
+    let bad = ''; let switched = false;
     for (let y = 0; y < 30 && p.alive; y++) {
       const before = store.state.year;
       while (store.state.year === before && p.alive) turn();
-      if (p.age === 27 && C.primaryNow()?.methodId === 'coc') C.switchMethod(C.primaryNow().id, 'iud_copper', { provider: prov('iud') });
+      // From 27, the first year it can be done: a pill that failed means a pregnancy first, and an IUD waits until four
+      // weeks after a birth (the clinic says so, and asks again next year).
+      if (p.age >= 27 && !switched && C.primaryNow()?.methodId === 'coc') switched = C.switchMethod(C.primaryNow().id, 'iud_copper', { provider: prov('iud') }).ok;
       if (p.age === 36 && C.primaryNow()?.deviceId) C.replaceDevice(C.primaryNow().id, { provider: prov('iud') });
       const act = C.active();
       if (act.filter((r) => !C.def(r).barrier).length > 1) bad ||= `two main methods at ${p.age}`;

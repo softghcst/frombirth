@@ -56,12 +56,16 @@ const CHECKS = {
   karma: (p, n) => (p.hidden?.karma ?? 0) >= n,
   office: (p, n) => officeTier(p) >= n,
   hostTradition: () => (store.state.traditions ?? []).some((t) => t.status === 'active' && t.hostId === 'you'),
-  tradition: (p, n) => (store.state.traditions ?? []).some((t) => t.participants?.includes('you') && t.count >= n),
+  // The years the player kept it, not how old it is: a tradition born into at 30 years old is not 30 years of keeping it.
+  tradition: (p, n) => (store.state.traditions ?? []).some((t) => t.participants?.includes('you') && (t.youKept ?? 0) >= n),
   traditions: (p, n) => (store.state.traditions ?? []).filter((t) => t.status === 'active' && t.participants?.includes('you')).length >= n,
   businesses: (p, n) => (p.businesses ?? []).filter((b) => !b.closed && !b.sold && b.status !== 'closed' && b.status !== 'sold').length >= n,
   fame: (p, n) => (p.hidden?.fame ?? 0) >= n,
   sportLevel: (p, n) => sportLevel(p) >= n,
-  awards: (p, n) => myAwards(p).length >= n,
+  // Won, not nominated: an entertainment award only if it was won.
+  awards: (p, n) => myAwards(p).filter((a) => a.won).length >= n,
+  // A sport's own wins, in every sport played: titles, the league's awards, medals.
+  sportWins: (p, n) => Object.values(myAthlete()?.sports ?? {}).reduce((t, e) => t + (e.titles?.length ?? 0) + (e.awards?.length ?? 0) + (e.medals?.length ?? 0), 0) >= n,
   marriedYears: (p, n) => { const s = spouseNow(p); return !!s && s.marriedAtAge != null && p.age - s.marriedAtAge >= n; },
   romances: (p, n) => mine(p, ['partner', 'spouse', 'ex']).length >= n,
   singleAt: (p, n) => p.age >= n && (p.counters?.spouses ?? 0) === 0 && !spouseNow(p),

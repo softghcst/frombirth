@@ -243,7 +243,7 @@ function report(s) {
     const ids = store.state.pendingEvents.filter((e) => /^jn_/.test(e.id)).map((e) => e.id);
     check(ids.length <= 1, `at most one newsroom scene a year (${ids})`);
     for (const id of ids) { check(!seen.has(id), `never the same scene twice (${id})`); seen.add(id); }
-    if (!jn.isReporter(p)) break;
+    if (!jn.isReporter(p)) hireMe(p); // laid off in a bad year: back into a newsroom, as a reporter would be
   }
   check(seen.size >= 2, `newsroom scenes happen over the years (${[...seen]})`);
   const o = jn.outlet(jn.J().outletId);

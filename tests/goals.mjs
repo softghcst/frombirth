@@ -98,6 +98,30 @@ goals.chooseGoal('heartbreaker');
 for (let i = 0; i < 3; i++) person('ex', 40);
 goals.checkGoal();
 check(goals.stepsOf('heartbreaker')[0].done && goals.stepsOf('heartbreaker')[3].done && !goals.stepsOf('heartbreaker')[1].done, 'three romances, still free at 41: two steps of Heartbreaker');
+// Champion counts what was won in sport: a nomination for an acting award is not a title.
+{
+  p = life(25);
+  const sp = await import('../js/engine/sports.js');
+  goals.chooseGoal('champion');
+  const steps = () => goals.stepsOf('champion').filter((s) => s.done).length;
+  check(!goals.internals.CHECKS.sportWins(p, 1), 'no sport played: nothing won');
+  sp.takeUp('soccer');
+  const e = sp.entryOf('soccer');
+  e.level = 'pro'; e.titles = [{ year: 2020 }, { year: 2021 }]; e.awards = [{ year: 2021, name: 'Player of the Year' }];
+  goals.checkGoal();
+  check(steps() === 4, `a professional with two titles and an award: every step of Champion (${steps()})`);
+}
+// Heart of the Family counts the years the player kept a tradition, not the tradition's age.
+{
+  p = life(16);
+  const gran = person('grandparent', 70);
+  store.state.traditions = [{ id: 'trad_old', occasion: 'holiday', holiday: 'christmas', name: 'Christmas at the Smiths\'', founded: store.state.year - 30, founder: { id: gran.id, name: gran.firstName },
+    hostId: gran.id, participants: ['you', gran.id], lastYear: store.state.year - 1, count: 30, youKept: 2, skipped: [], history: [], status: 'active' }];
+  goals.chooseGoal('family_heart');
+  check(!goals.stepsOf('family_heart')[1].done, 'a tradition thirty years old, kept twice by the player, is not five years of keeping it');
+  store.state.traditions[0].youKept = 5; goals.checkGoal();
+  check(goals.stepsOf('family_heart')[1].done && !goals.stepsOf('family_heart')[3].done, 'five years kept by the player is');
+}
 section('switching keeps what was reached; career and love goals read the life');
 
 // ---------- 4. Kept in the save ----------

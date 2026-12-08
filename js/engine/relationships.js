@@ -207,7 +207,12 @@ export function tickRelationships() {
       // How fast it fades is a little the player's own nature too: the loyal and the outgoing keep friends longer (engine/traits.js).
       const k = ['friend', 'classmate', 'coworker'].includes(npc.role) ? traitK('friendDecayK') : ['partner', 'spouse'].includes(npc.role) ? traitK('partnerDecayK')
         : ['parent', 'sibling', 'grandparent', 'child', 'grandchild', 'relative', 'stepparent', 'stepsibling', 'stepchild'].includes(npc.role) ? traitK('familyDecayK') : 1;
-      npc.meters.relationship = clamp(npc.meters.relationship - Math.round(((DECAY[npc.role] ?? 2) + (npc.flags.abroad && (DECAY[npc.role] ?? 2) > 0 ? 2 : 0)) * k * sentimentDecayK(npc))); // (roles that never fade, like neighbors, do not fade by moving away either)
+      // The fraction is carried to the next year, so a small effect is real: a parent drifting 0.85 a year instead of 1
+      // drifts a point less every seven years. Whole numbers (no traits, no feelings) come out exactly as before.
+      const exact = ((DECAY[npc.role] ?? 2) + (npc.flags.abroad && (DECAY[npc.role] ?? 2) > 0 ? 2 : 0)) * k * sentimentDecayK(npc) + (npc.flags.decayCarry ?? 0);
+      const whole = Math.floor(exact + 1e-9);
+      if (Math.abs(exact - whole) > 1e-9) npc.flags.decayCarry = exact - whole; else delete npc.flags.decayCarry;
+      npc.meters.relationship = clamp(npc.meters.relationship - whole); // (roles that never fade, like neighbors, do not fade by moving away either)
     }
     if ((npc.role === 'friend' || npc.role === 'classmate') && npc.meters.relationship < 10 && !npc.flags.tag) {
       drifted.push(npc.firstName);

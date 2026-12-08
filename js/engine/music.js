@@ -941,7 +941,8 @@ export function tickMusic() {
   }
   // A deal ends when its albums are delivered and its years have run: "so much a year for so many years" is paid in
   // full, even when the albums come early (a one-album deal finished in its first year used to end unpaid).
-  if (a?.deal && a.deal.albumsOwed <= 0 && year() >= (a.deal.until ?? 0)) { a.history.push({ year: year(), text: `Finished the deal with ${ent().orgs[a.deal.labelId]?.name}.` }); a.deal = null; lines.push(`${a.name} has delivered every album the deal asked for, and is free.`); }
+  // Each year's money is paid the year after (musicLines), so the deal stays until its last year has been paid.
+  if (a?.deal && a.deal.albumsOwed <= 0 && ((a.deal.paidYears ?? []).includes(a.deal.until) || year() > (a.deal.until ?? 0) + 1)) { a.history.push({ year: year(), text: `Finished the deal with ${ent().orgs[a.deal.labelId]?.name}.` }); a.deal = null; lines.push(`${a.name} has delivered every album the deal asked for, and is free.`); }
   // Old rival records are forgotten; the player's acts' are kept.
   const keep = new Set([...musicOf(p).acts.flatMap((id) => act(id)?.releases ?? []), ...(p.fame?.songCredits ?? []).map((c) => c.releaseId), ...(musicOf(p).sessionCredits ?? []).map((c) => c.releaseId).filter(Boolean)]);
   // Records the player played on come out: a line, and a little standing among musicians.

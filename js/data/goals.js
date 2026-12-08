@@ -66,7 +66,7 @@ export const GOALS = [
     steps: [['Work in music', 'field', MUSIC], ['Known locally', 'fame', 25], ['A household name', 'fame', 60], ['Reach the top', 'fame', 85]],
     reward: { id: 'showstopper', name: 'Showstopper', desc: 'Music and the stage come a little faster.', effects: { creativeK: 1.1 } } },
   { id: 'champion', group: 'career', name: 'Champion', icon: '🏆', blurb: 'From the local club to the top of the sport.',
-    steps: [['Play a sport seriously', 'sportLevel', 1], ['Turn professional', 'sportLevel', 2], ['Win an award or a title', 'awards', 1], ['Win three', 'awards', 3]],
+    steps: [['Play a sport seriously', 'sportLevel', 1], ['Turn professional', 'sportLevel', 2], ['Win a title, an award or a medal', 'sportWins', 1], ['Win three', 'sportWins', 3]],
     reward: { id: 'competitor', name: 'Competitor', desc: 'Built for it: healthier, and sharper at work.', effects: { workPerf: 1 }, stats: { health: 4 } } },
   { id: 'bestseller', group: 'career', name: 'Bestseller', icon: '📚', blurb: 'From the first page to the top of the list.',
     steps: [['Write for a living', 'field', WORDS], ['Be promoted', 'rank', [WORDS, 1]], ['Known across the country', 'fame', 40], ['Reach the top', 'top', WORDS]],

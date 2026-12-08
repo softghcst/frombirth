@@ -332,6 +332,15 @@ section('a child at home: the family pays for occasions and for scenes, as the s
     const mine = mo.traditions().find((x) => x.hostId === 'you');
     check(mine && mine.holiday === 'thanksgiving' && mo.traditions().find((x) => x.id === 'trad_home').status === 'active', 'starting your own keeps theirs going too');
   }
+  // Living alone: the family comes to yours, and it lasts past the year it began.
+  p = life('us', 24, 100000); p.flags.livesWithParents = false;
+  const hostMom = person('parent', 55, 80); const bro = person('sibling', 22, 70);
+  mo.traditions().push({ id: 'trad_alone', occasion: 'sunday_dinner', holiday: null, name: 'Sunday dinners at the Lees\'', founded: 1990, founder: { id: hostMom.id, name: hostMom.firstName },
+    hostId: hostMom.id, participants: ['you', hostMom.id, bro.id], lastYear: store.state.year - 1, count: 30, skipped: [], history: [], status: 'active', ownAsked: store.state.year });
+  resolveChoice(getEvent('tradition_own_home'), 0, { host: hostMom.id, words: { tradition: 'Sunday dinners' } });
+  const solo = mo.traditions().find((x) => x.hostId === 'you');
+  advanceYear(); store.state.pendingEvents = []; advanceYear(); store.state.pendingEvents = [];
+  check(solo && solo.participants.length >= 2 && solo.status === 'active' && solo.count >= 2, `someone living alone who starts their own version keeps it: the family comes to theirs (${solo?.status}, ${solo?.participants.length})`);
   // A tradition is kept with someone: none founded alone, and a founded one does not fade the same year.
   p = life('us', 30, 100000);
   const ny = item('holiday:new_year');

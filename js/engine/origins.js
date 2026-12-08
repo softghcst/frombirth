@@ -522,7 +522,9 @@ function place(rec) {
   // The child's own people stay: teachers, classmates and friends from the same town and school. Only the birth family
   // (and the family's animals) leave the household. Rebuilding the list from the new family alone used to drop them all,
   // so a child adopted at seven had no teachers until middle school.
-  const ownPeople = p.npcIds.map(npcOf).filter((n) => n && n.alive && n.flags.birthOf !== p.id && n.role !== 'pet' && !together.includes(n) && !keepOpen.includes(n));
+  // Only the child's own kinds of people: not the birth home's neighbors, nor anyone of its household (a parent's partner).
+  const OWN = ['friend', 'classmate', 'mentor', 'coach', 'teammate', 'enemy', 'partner', 'acquaintance', 'member'];
+  const ownPeople = p.npcIds.map(npcOf).filter((n) => n && n.alive && OWN.includes(n.role) && n.flags.birthOf !== p.id && !together.includes(n) && !keepOpen.includes(n));
   p.npcIds = [...new Set([...parents, ...adopt.siblings, ...together, ...adopt.grandparents, ...adopt.pets, ...keepOpen, ...ownPeople].map((n) => n.id))];
   p.flags.parentsStatus = adopt.status;
   p.flags.livesWithParents = true;

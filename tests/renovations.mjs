@@ -74,6 +74,13 @@ check(!reno.addRenovation(h.id, 'wine_cellar', 'solid').ok, 'something that does
 p.finance.cash = 10;
 check(!reno.addRenovation(h.id, 'pool', 'solid').ok && reno.renovationsOf(h).length === 1, 'without the money, nothing is done');
 p.finance.cash = 50_000_000;
+// A home abroad: quoted in the player's own money, like its worth, never in the local currency.
+{
+  const away = { id: 'asset_jp', kind: 'property', catalogId: 'house', name: 'House in Tokyo', purchasePrice: 0, value: 0, boughtAtAge: 35, condition: 80, quality: 1, mortgage: null, tenant: null, countryId: 'jp', city: 'Tokyo' };
+  p.assets.push(away); estate.revalue(away);
+  check(reno.quote(away, 'pool') < away.value * 0.2 && reno.quote(away, 'treehouse') < away.value * 0.05, `a pool for a home abroad costs about what it would at home (${reno.quote(away, 'pool')} on a home worth ${away.value})`);
+  p.assets = p.assets.filter((a) => a !== away);
+}
 section('a renovation is paid for, recorded, and adds less than it costs');
 
 // ---------- 3. The space a home has ----------

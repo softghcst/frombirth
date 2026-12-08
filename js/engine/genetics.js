@@ -21,7 +21,7 @@ export const randomAppearance = (skinHint, gender) => avatarRandom(skinHint, gen
 export const randomTraits = (n = rng.int(1, 2)) => {
   const pool = TRAITS.map((t) => t.id);
   const out = [];
-  for (let i = 0; i < n && pool.length; i++) {
+  while (out.length < n && pool.length) { // as many as asked for: a clashing draw is set aside, not counted
     const id = pool.splice(rng.int(0, pool.length - 1), 1)[0];
     if (clashes(id, out)) continue; // never two opposites (an outgoing loner)
     out.push(id);

@@ -46,9 +46,11 @@ S.feel(f, 'hurt', 'they forgot your birthday', 30); S.feel(f, 'admire', 'they ra
 check(S.sentimentsOf(f).length === 2 && !S.hasSentiment(f, 'hurt'), 'at most two feelings about one person: the weakest goes');
 check(S.profileLine(f).length < 70 && /^Grateful: they covered for you again$/.test(S.profileLine(f)), `one short line for the profile ("${S.profileLine(f)}")`);
 const g = person('friend'); S.feel(g, 'hurt', 'they missed your party', 45);
-g.flags.heart = { forgiving: 90 }; const h = person('friend'); S.feel(h, 'hurt', 'they missed your party', 45); h.flags.heart = { forgiving: 10 };
-S.tickSentiments();
-check(S.strongest(g).strength < S.strongest(h).strength, 'someone forgiving lets go faster');
+p.traits = ['gentle']; S.tickSentiments(); const gentle = S.strongest(g).strength;
+const h = person('friend'); S.feel(h, 'hurt', 'they missed your party', 45); g.sentiments = [];
+p.traits = ['stubborn']; S.tickSentiments(); const stubborn = S.strongest(h).strength;
+check(gentle < stubborn, `a gentle player lets go faster than a stubborn one (${gentle} against ${stubborn})`);
+S.feel(g, 'hurt', 'they missed your party', 45); p.traits = [];
 for (let i = 0; i < 4; i++) S.tickSentiments();
 check(!S.strongest(g) && !S.strongest(h) && store.state.journal.some((e) => /has faded/.test(e.text)), 'feelings fade with the years, and a hard one fading is told');
 section('a feeling has a reason, is renewed not weakened, fades, and shows as one short line');
