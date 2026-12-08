@@ -81,7 +81,7 @@ export function renderTitle(app, hooks) {
   app.innerHTML = `
     <main class="title-screen" data-landing="${look}">
       <div class="lp-hero">
-        <h1 class="lp-logo-h"><img class="lp-logo" src="./assets/branding/from_birth_logo-640.png" width="1123" height="1401" alt="From Birth" decoding="async" fetchpriority="high"></h1>
+        <h1 class="lp-logo-h"><img class="lp-logo" src="./assets/branding/from_birth_logo-640.png?v=hourglass" width="1261" height="1247" alt="From Birth" decoding="async" fetchpriority="high"></h1>
         <p class="lp-tagline">Your life. Your choices. Your story.</p>
       </div>
       <div class="lp-actions">

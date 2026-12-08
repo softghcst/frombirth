@@ -34,6 +34,8 @@ import { makeNpc, makePet } from './npcFactory.js';
 import { addCondition, cureCondition } from './health/ailments.js';
 import { healthEffect } from './health/story.js';
 import { sceneChoice as reproChoice } from './health/contraception.js';
+import { sceneChoice as skinChoice } from './health/skin.js';
+import { sceneChoice as hormoneChoice } from './health/hormones.js';
 import { remember, parentsPay, parentsSpend } from './conditions.js';
 import { adjustPerformance, scaleSalary, fire, promote } from './career.js';
 import { hitProperty } from './realEstate.js';
@@ -247,6 +249,8 @@ export function applyEffects(effects, ctx = { cast: {} }) {
         if (p.career.partTime) p.career.partTime.salary = Math.round(p.career.partTime.salary * e.delta);
         break;
       case 'condition': addCondition(e.value); break;
+      case 'skin': { const n = skinChoice(e.value); if (n) ctx.note = ctx.note ? `${ctx.note} ${n}` : n; break; }
+      case 'hormones': { const n = hormoneChoice(e.value); if (n) ctx.note = ctx.note ? `${ctx.note} ${n}` : n; break; }
       case 'repro': { const n = reproChoice(e.value, ctx.cast); if (n) ctx.note = ctx.note ? `${ctx.note} ${n}` : n; break; }
       case 'health': { const n = healthEffect(e.value, ctx); if (n) ctx.note = ctx.note ? `${ctx.note} ${n}` : n; break; }
       case 'cure': cureCondition(e.value); break;

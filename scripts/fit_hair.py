@@ -788,6 +788,11 @@ def main():
             styles[name]['elderOk'] = root.get('data-elder-ok')
         if root.get('data-min-age'):  # a grown-up style: not offered to anyone younger (data-min-age="13" on the raw SVG)
             styles[name]['minAge'] = int(root.get('data-min-age'))
+        if os.path.exists(os.path.join(LEGACY_ART, f'{name}.svg')):
+            # An older style redrawn as a picture under its own id: grown-ups wear the new drawing, and it keeps its
+            # place among the older styles (a child still wears the older drawing on the kid head), as fit_legacy's do.
+            styles[name].update({'legacy': True, 'redrawn': True, 'type': 'any'})
+            styles[name].pop('minAge', None)
         print(f'  -> {len(fitted)} fitted: ' + ', '.join(sorted(fitted)))
     fit_legacy(base, heads, styles, written)
     # Fitted files whose raw hairstyle has gone are removed, so the folder matches the index.

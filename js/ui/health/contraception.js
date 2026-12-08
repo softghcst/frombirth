@@ -8,6 +8,7 @@ import { pickModal, confirmModal, messageModal } from '../modals.js';
 import { healthOf } from '../../engine/health/record.js';
 import { clinicianName, facility } from '../../engine/health/care.js';
 import * as C from '../../engine/health/contraception.js';
+import * as H from '../../engine/health/hormones.js';
 import { SIDE_EFFECTS, METHODS, METHOD_BY_ID } from '../../data/health/contraception.js';
 
 export const BC_TABS = [['current', 'Current method'], ['explore', 'Explore methods'], ['compare', 'Compare'], ['eligibility', 'Medical eligibility'],
@@ -27,7 +28,8 @@ const DISCLAIMER = muted('A simulation, not medical advice. Real choices about c
 /** The Reproductive health section of My Health. */
 export function reproSection(p) {
   const stage = C.lifeStage(p);
-  if (p.age < 11) return card('Reproductive health', muted('Nothing here yet. When the time comes, this is where puberty, periods and, later, family planning are looked after.'));
+  if (p.age < 8) return card('Reproductive health', muted('Nothing here yet. When the time comes, this is where puberty, periods and, later, family planning are looked after.'));
+  if (p.age < 11) return `${hormoneCard(p)}${DISCLAIMER}`;
   const c = C.cx(p);
   const act = C.active(p);
   const bleed = C.bleedingNow(p);
@@ -38,10 +40,27 @@ export function reproSection(p) {
       ${c.legacyDefault && !c.methods.length ? muted('Your life began before methods were kept one by one: the game assumes you use something. Choose a method to be specific.') : ''}
       <div class="btn-row">${btn('Open Birth Control & Family Planning', 'bc', { primary: true })}</div>`)}
     ${card('Life stage', `${kv('Stage', esc(stageWords))}${stage === 'perimenopause' ? muted('Fertility is lower, but a pregnancy is still possible: contraception is usually continued until 55, or until periods have stopped for a year (two before 50).') : ''}`)}
+    ${hormoneCard(p)}
     ${bleed ? card('Menstrual health', `${muted(esc(bleed.text))}${muted('An approximate picture: the game does not follow the cycle day by day.')}`) : ''}
     ${C.playerScope(p) ? card('Your own practice', muted(`As a ${esc({ obgyn: 'obstetrician-gynecologist', gp: 'family physician', urologist: 'urologist', doctor: 'physician' }[C.playerScope(p).profession])}, you can provide for your patients: ${esc(C.playerScope(p).services.map((s) => ({ counsel: 'counseling', prescribe: 'prescriptions', injection: 'injections', iud: 'IUD placement', implant: 'implant placement and removal', tubal: 'tubal sterilization', vasectomy: 'vasectomy' })[s]).join(', '))}. Your contraception patients come to you at work, on your medical career's screen. Your own care is with another clinician.`)) : ''}
     ${p.age < 18 ? card('For young people', muted(`Good, confidential information about puberty, periods, relationships and contraception is for everyone. Whether a young person can get contraception without a parent depends on where they live: ${esc(consentWords(p))}`)) : ''}
     ${DISCLAIMER}`;
+}
+/** Puberty (while it is going on) and PCOS (once a clinician has named it): engine/health/hormones.js. */
+function hormoneCard(p) {
+  const st = H.pubertyStage(p);
+  const rows = [];
+  if (p.age <= 22 && st.id !== 'grown') rows.push(kv('Puberty', esc(st.label)), muted(esc(st.about)));
+  const x = H.pcosNow(p);
+  if (x?.dx) {
+    const shows = [x.features.irregular && 'irregular periods', x.features.skin && 'acne-prone skin', x.features.hair && 'extra hair growth on the face or body'].filter(Boolean);
+    rows.push(kv('Diagnosis', `${esc(x.dx.name.charAt(0).toUpperCase() + x.dx.name.slice(1))}, ${esc(store.state.npcs[x.dx.providerId] ? clinicianName(store.state.npcs[x.dx.providerId]) : 'a clinician')}`));
+    if (shows.length) rows.push(kv('How it shows for you', esc(shows.join(', '))));
+    rows.push(muted('PCOS is common and different for everyone. A combined pill is one common option (the same pill as in birth control, counted once); acne care is in Skin & Dermatology; hair removal is a personal choice, never a must.'));
+  }
+  const canAsk = H.bornFemale(p) && p.age >= 12;
+  if (!rows.length && !canAsk) return '';
+  return card('Hormones', `${rows.join('')}${canAsk ? `<div class="btn-row">${btn('Talk to a doctor about periods', 'cycleVisit')}</div>` : ''}`, ' data-hormones');
 }
 function consentWords(p) {
   return { uk: 'here, a young person can usually be seen confidentially.', jp: 'here, a parent or guardian is usually involved.' }[p.countryId] ?? 'the rules vary, and a sexual health service can explain them.';
@@ -245,6 +264,7 @@ export function bcFlows({ p, after, draw, nav, api }) {
     return after(r);
   }
   return {
+    cycleVisit: () => after(H.cycleVisit(p)),
     bc: () => { ensure(); nav.page = 'bc'; draw(); },
     bcGo: (arg) => { ensure().tab = arg; draw(); },
     bcConsult: async () => { const o = await pickProvider('counsel', 'A consultation'); return o ? after(C.consult(o, 'options', p)) : draw(true); },

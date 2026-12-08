@@ -39,6 +39,10 @@ check(card().Gender === 'Man' && !card().Inside && !card().Exploring, 'a man who
 const { advanceYear } = await import('../js/engine/yearProcessor.js');
 const { deathRoll } = await import('../js/engine/death.js');
 deathRoll.spared = true;
+// These checks follow one life under one country's rules: the family stays put (a move abroad can end in a country
+// where none of this is offered, which is checked elsewhere).
+const { ROOTS } = await import('../js/data/economy.js');
+ROOTS.familyLeaves = 0;
 const year = () => { const p = store.state.player; p.stats.health = Math.max(p.stats.health, 80); advanceYear(); p.legal.pending = null; p.legal.incarceration = null; };
 const fresh = (o) => { let s; do { s = createLife({ countryId: 'us', ...o }); } while (s.player.royal); store.state = s; return s.player; };
 const exploreAll = () => { for (const x of who.exploreOptions().filter((o) => !o.why && o.id !== 'counselor').slice(0, 2)) who.explore(x.id); };
