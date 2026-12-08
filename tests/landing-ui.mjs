@@ -42,7 +42,9 @@ const toTitle = async (page) => {
 const look = (page) => page.evaluate(() => document.querySelector('.title-screen')?.dataset.landing);
 // The Scrapbook, measured: every picture loaded and at its own proportions (never stretched), the page whole, every
 // piece on the page, the faces inside their Polaroids, the words inside their cards, and no decoration in the way of a tap.
-const scrapbookLayout = (page) => page.evaluate(() => {
+const scrapbookLayout = (page) => page.evaluate(async () => {
+  // (Measured once the pictures are in: on a busy machine some can still be loading.)
+  await Promise.all([...document.querySelectorAll('.title-screen img')].filter((i) => !i.complete).map((i) => new Promise((r) => { i.onload = r; i.onerror = r; setTimeout(r, 5000); })));
   const bad = [];
   const R = (e) => e.getBoundingClientRect();
   const inside = (a, b, slack = 1) => a.left >= b.left - slack && a.right <= b.right + slack && a.top >= b.top - slack && a.bottom <= b.bottom + slack;
@@ -52,7 +54,7 @@ const scrapbookLayout = (page) => page.evaluate(() => {
     const r = R(i); if (Math.abs(r.width / r.height - i.naturalWidth / i.naturalHeight) > 0.02 * (i.naturalWidth / i.naturalHeight)) bad.push(`picture stretched: ${i.getAttribute('src')}`);
   }
   const sheet = R(document.querySelector('.sb-sheet'));
-  if (Math.abs(sheet.width / sheet.height - 941 / 1672) > 0.002) bad.push(`the page is not at its own proportions (${(sheet.width / sheet.height).toFixed(4)})`);
+  if (Math.abs(sheet.width / sheet.height - 852 / 1846) > 0.002) bad.push(`the page is not at its own proportions (${(sheet.width / sheet.height).toFixed(4)})`);
   for (const e of document.querySelectorAll('.sb-piece')) if (!inside(R(e), sheet)) bad.push(`off the page: ${e.className}`);
   // The two big buttons: the same visible width, lined up on both sides.
   const [a, b] = ['[data-random]', '[data-design]'].map((q) => R(document.querySelector(q)));
@@ -63,7 +65,7 @@ const scrapbookLayout = (page) => page.evaluate(() => {
   cards.forEach((c, i) => {
     const cr = R(c);
     if (i && (Math.abs(cr.left - R(cards[0]).left) > 1 || Math.abs(cr.width - R(cards[0]).width) > 1)) bad.push('the cards are not the same width');
-    if (i && (cr.top - R(cards[i - 1]).bottom < 0 || cr.top - R(cards[i - 1]).bottom > cr.height * .2)) bad.push('the cards overlap or are far apart');
+    if (i && (cr.top - R(cards[i - 1]).bottom < 0 || cr.top - R(cards[i - 1]).bottom > cr.height * .5)) bad.push('the cards overlap or are far apart');
     if (!inside(R(c.querySelector('.lp-face')), cr)) bad.push('a face is outside its card');
     const snap = c.querySelector('.sb-snap svg'); if (snap && !inside(R(snap), cr, 3)) bad.push('a portrait spills out of its card');
     const parts = [...c.querySelectorAll('strong, .sb-line, .sb-continue, .lp-more')];

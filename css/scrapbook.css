@@ -1,6 +1,6 @@
 /* ==========================================================================
    The Scrapbook landing page (the default look): one page of a family album.
-   The page is a single picture (assets/scrapbook/page.webp, 941 x 1672: the scene, the binding and rings, the
+   The page is a single picture (assets/scrapbook/page.webp, a tall phone's shape, 9 : 19.5: the scene, the binding and rings, the
    flowers, the torn paper, the crayons and the corners), shown whole at its own proportions: never stretched, never
    repeated, never cut short. Every piece on it is the supplied artwork, placed by its visible body at the spot
    measured for it (css/scrapbook-art.css, written by scripts/build-scrapbook-assets.py). All sizes are in cqw
@@ -19,7 +19,7 @@ body:has(.title-screen[data-landing="scrapbook"]) { background: var(--sb-desk, #
 @media (min-width: 600px) { .title-screen[data-landing="scrapbook"] { margin: 18px auto; border-radius: 6px; box-shadow: 0 18px 40px -22px rgba(90, 45, 20, .45); } }
 
 /* The sheet: the page picture at its own proportions. Everything else sits on it, measured against its width. */
-.sb-sheet { position: relative; isolation: isolate; container-type: inline-size; aspect-ratio: 941 / 1672; overflow: hidden;
+.sb-sheet { position: relative; isolation: isolate; container-type: inline-size; aspect-ratio: var(--page-ar); overflow: hidden;
   background: url("../assets/scrapbook/page.webp") 0 0 / 100% 100% no-repeat #F6D9B5; }
 
 /* A piece: its box is its visible body, where the build script measured it; its whole picture (shadow, tape, scraps,
@@ -62,7 +62,7 @@ body:has(.title-screen[data-landing="scrapbook"]) { background: var(--sb-desk, #
 /* ---------- Your Lives: the banner, and the small buttons for the album beside it ---------- */
 .sb-scope .sb-lives { position: static; margin: 0; padding: 0; max-width: none; }
 .sb-scope .sb-banner { font-size: 0; }
-.sb-scope .sb-chips { position: absolute; left: 52.5cqw; top: 103.4cqw; width: 34.5cqw; height: 10.4cqw; display: flex; justify-content: flex-end; align-items: stretch; gap: .6cqw; }
+.sb-scope .sb-chips { position: absolute; left: 52.5cqw; top: var(--y); width: 34.5cqw; height: 10.4cqw; display: flex; justify-content: flex-end; align-items: stretch; gap: .6cqw; }
 /* (The button is the whole height of the gap between the note and the cards, so it is easy to tap; the stitched label is smaller.) */
 .sb-scope .sb-chip { flex: 0 1 auto; min-width: 0; display: grid; place-items: center; margin: 0; padding: 0 .6cqw; border: 0; border-radius: 3cqw; background: none; cursor: pointer;
   font-family: var(--sb-round); -webkit-tap-highlight-color: transparent; }
