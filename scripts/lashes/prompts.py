@@ -30,21 +30,21 @@ for shape, m in M.items():
     L, R = m['left'], m['right']
     brow_gap = min(L['top'][1], R['top'][1]) - 85
     out.append(f'''
-## {NAME[shape]}: upload `woman_lashes_{shape}.png`
+## {NAME[shape]}: upload `woman_lashes_{shape}.png` and `lash_style_reference.png`
 
 ````text
-This image is a close-up of a cartoon woman's face (eyes, eyebrows and nose) on a transparent background, from a 2D life-simulation game. Draw ONLY a set of EYELASHES for her two eyes, in the classic cute cartoon style (like a Disney or Pixar heroine): a fan of 3 bold, gracefully curved lashes flicking up and out from the OUTER corner of each eye like a cat-eye wing, the outermost the longest, plus 2 smaller lashes just before them on the outer half of the upper lid, getting shorter toward the middle of the eye. The inner half of the lid has no lashes. Each lash is a smooth tapered stroke: about 10 pixels thick where it starts on the lid, curving up and outward, narrowing to a fine point. Bold enough to read clearly when the face is shown small. The two eyes are mirror images of each other. No lashes on the lower lids. NOT separate blobs, claws or comma shapes; NOT evenly spaced spikes all around the eye; NOT thin hairlines.
+I'm attaching two images. Image 1 is a close-up of a cartoon woman's face (eyes, eyebrows and nose) on a transparent background, from a 2D life-simulation game. Image 2 shows three example faces with the eyelashes I want: the STYLE REFERENCE. Draw ONLY eyelashes for the two eyes in image 1, in the same style as image 2: about 6 to 7 lashes per eye along the outer two-thirds of the upper lid, each a smooth stroke that grows out of the lid line, curves up and out, and ends with a small curl at the tip. Short near the middle of the eye, getting longer toward the outer corner, where the last lashes sweep out past the corner like a soft wing. Even spacing, a natural fan, flowing curves. Medium thickness: thicker where they meet the lid, tapering to fine curled tips. The two eyes are mirror images of each other. No lashes on the lower lids, none on the inner third of the lid. NOT straight spikes, NOT blobs or comma shapes, NOT tiny dots.
 
 EXACT SIZE AND POSITION (the image is 1254 x 1254 pixels; x is from the left, y is from the top):
-- Output a PNG exactly 1254 x 1254 pixels with a REAL transparent background (an alpha channel). Do NOT draw a white background or a gray and white checkerboard. Do NOT redraw the face or the eyes: output ONLY the lashes, and everything else must be fully transparent, so it lines up when laid on top of my image. Do not move, scale or recenter anything.
+- Output a PNG exactly 1254 x 1254 pixels with a REAL transparent background (an alpha channel). Do NOT draw a white background or a gray and white checkerboard. Do NOT redraw the face or the eyes: output ONLY the lashes, and everything else must be fully transparent, so it lines up when laid on top of image 1. Do not move, scale or recenter anything.
 - The eye on the image's left: its outer corner is at {P(L['outer'])}, its inner corner at {P(L['inner'])}, and the top of its upper lid at {P(L['top'])}.
 - The eye on the image's right: its outer corner is at {P(R['outer'])}, its inner corner at {P(R['inner'])}, and the top of its upper lid at {P(R['top'])}.
 - Every lash grows out of the OUTER (upper) edge of the dark upper lid line, starting on it and going UP and OUT, away from the eye, with no gap. Never draw on or below the lid line, and never inside the eye (on the white or the iris).
-- The 3 lashes at the outer corner are 45 to 75 pixels long; the 2 smaller ones 25 to 40 pixels. They must stay well below the eyebrows: nothing above y = {brow_gap}.
+- The lashes are 25 to 40 pixels long near the middle of the eye and 50 to 75 pixels long at the outer corner. They must stay well below the eyebrows: nothing above y = {brow_gap}.
 
 STYLE:
 - ONE flat color, near-black #23140f (the same as the eye's outline), with crisp, smooth edges. NO gradient, NO shading, NO outline, NO highlight, NO texture, NO glow. Nothing else in the image.
-- Cute and simple, matching the rounded cartoon style of the face: bold but elegant and pretty, not spiky, not heavy false lashes.
+- Cute and simple, matching the rounded cartoon style of the face: pretty, curled and feminine like image 2, not spiky, not heavy false lashes.
 ````
 ''')
 open(os.path.join(ROOT, 'assets', 'CHATGPT_LASHES_PROMPT.md'), 'w').write(''.join(out))
