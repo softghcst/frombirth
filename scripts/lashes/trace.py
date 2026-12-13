@@ -36,6 +36,8 @@ def trace(mask):
 
 for shape in sys.argv[1:]:
     m = M[shape]; im = Image.open(os.path.join(ROOT, 'assets', 'lashes_src', f'{shape}.png')).convert('RGBA')
+    # the generator sometimes returns a slightly different size: brought back to the template's frame
+    if im.size != (1254, 1254): im = im.resize((1254, 1254), Image.LANCZOS)
     W = im.width; k = W / 1254
     # the lashes: dark and solid (a white or see-through background is dropped)
     px = im.load(); mask = Image.new('L', im.size, 0); q = mask.load()
