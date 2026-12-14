@@ -35,7 +35,7 @@ def trace(mask):
     return out
 
 for shape in sys.argv[1:]:
-    m = M[shape]; im = Image.open(os.path.join(ROOT, 'assets', 'lashes_src', f'{shape}.png')).convert('RGBA')
+    m = M[shape]; im = Image.open(os.environ.get('LASH_SRC') or os.path.join(ROOT, 'assets', 'lashes_src', f'{shape}.png')).convert('RGBA')
     # the generator sometimes returns a slightly different size: brought back to the template's frame
     if im.size != (1254, 1254): im = im.resize((1254, 1254), Image.LANCZOS)
     W = im.width; k = W / 1254
