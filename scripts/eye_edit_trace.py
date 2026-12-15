@@ -54,7 +54,14 @@ for name in sys.argv[1:]:
         m = ndi.binary_opening(layer[k], iterations=1) if k in ('white', 'iris') else layer[k]
         if not m.any(): continue
         paths = trace_mask(m)
-        body.append(f'<g transform="matrix({u:.6f} 0 0 {u:.6f} {vx:.4f} {vy:.4f})">' + ''.join(f'<path style="{styles[k]}" d="{d}"/>' for d in paths) + '</g>')
+        # into the eye's own coordinates (paths are absolute M/C/Z), so the file reads like the others
+        def place(d):
+            n = iter(re.findall(r'-?\d+\.?\d*|[A-Za-z]', d)); out = []
+            for t in n:
+                if t.isalpha(): out.append(t); continue
+                out.append(f'{float(t) * u + vx:.2f} {float(next(n)) * u + vy:.2f}')
+            return ' '.join(out)
+        body.extend(f'<path style="{styles[k]}" d="{place(d)}"/>' for d in paths)
     # the crease sits behind everything, as before
     svg = re.sub(r'<g id="art">[\s\S]*</g>\s*</svg>', '<g id="art">' + ''.join(crease) + ''.join(body) + '</g></svg>', old)
     open(os.environ.get('EYE_OUT') or src, 'w').write(svg)
